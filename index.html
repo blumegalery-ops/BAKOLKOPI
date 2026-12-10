@@ -374,16 +374,215 @@ async function halPeriksa() {
   <div class="card tbl"><h2 style="margin-top:0">Peserta dengan biaya Rp 0 (${nol.length})</h2><table><thead><tr><th>Kegiatan</th><th>Nama</th><th>Status</th></tr></thead><tbody>${nol.map(r => `<tr><td>${link(r.kegiatan_id)} ${tgl(r.kegiatan.tgl_berangkat)} ${esc(String(r.kegiatan.acara).slice(0, 50))}</td><td>${esc(r.nama_cetak)}</td><td>${badge(r.kegiatan.status)}</td></tr>`).join('') || '<tr><td colspan="3" class="mut">Tidak ada.</td></tr>'}</tbody></table></div>`;
 }
 
-// ======================= Master data (lihat saja) =======================
-function halMaster(tab) {
-  const M = S.master;
-  const tabs = [['pegawai', 'Pegawai'], ['pejabat', 'Pejabat'], ['tujuan', 'Tujuan'], ['kendaraan', 'Kendaraan']];
-  let isi = '';
-  if (tab === 'pegawai') isi = `<table><thead><tr><th>Nama</th><th>NIP</th><th>Jenis</th><th>Gol</th><th>Eselon</th><th>Jabatan</th></tr></thead><tbody>${M.peg.map(p => `<tr><td>${esc(p.nama)}</td><td>${esc(p.nip || '')}</td><td>${p.jenis === 'ASN' ? 'ASN' : 'Non-ASN'}</td><td>${esc(p.riwayat?.golongan || '')}</td><td>${p.riwayat?.eselon || ''}</td><td>${esc(p.riwayat?.jabatan || '')}</td></tr>`).join('')}</tbody></table>`;
-  if (tab === 'pejabat') isi = `<table><thead><tr><th>Peran</th><th>Nama</th><th>Subbagian</th><th>Berlaku</th></tr></thead><tbody>${M.pej.map(p => `<tr><td>${p.peran}</td><td>${esc(M.peg_by[p.pegawai_id]?.nama)}</td><td>${esc(M.sub_by[p.sub_bagian_id]?.kode || '')}</td><td>${tgl(p.berlaku_dari)}${p.berlaku_sampai ? ' – ' + tgl(p.berlaku_sampai) : ' –'}</td></tr>`).join('')}</tbody></table>`;
-  if (tab === 'tujuan') isi = `<table><thead><tr><th>Nama</th><th>Tingkat</th><th>Provinsi</th><th>D/L</th></tr></thead><tbody>${M.tuj.map(t => `<tr><td>${esc(t.nama)}</td><td>${t.tingkat === 'KECAMATAN' ? 'Kecamatan' : 'Kab/Kota'}</td><td>${esc(t.provinsi || '')}</td><td>${t.kode_dn}</td></tr>`).join('')}</tbody></table>`;
-  if (tab === 'kendaraan') isi = `<table><thead><tr><th>Jenis</th><th>Nopol</th></tr></thead><tbody>${M.kend.map(v => `<tr><td>${esc(v.jenis)}</td><td>${esc(v.nopol)}</td></tr>`).join('')}</tbody></table>`;
-  kerangka('master', `<h1>Master data</h1><div class="tab">${tabs.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" onclick="location.hash='#/master/${k}'">${t}</button>`).join('')}</div><div class="card tbl">${isi}</div><p class="mut">Tampilan baca saja. Perubahan master data (pegawai, pejabat, tarif) sementara dilakukan lewat SQL Editor; halaman edit menyusul.</p>`);
+// ======================= Master data =======================
+const ESELON = ['II', 'III', 'IV', 'V'];
+const PERAN_PEJ = ['KPA', 'PPTK', 'BENDAHARA', 'ASISTEN_ADM_UMUM', 'SEKDA'];
+const tglBerlaku = r => tgl(r.berlaku_dari) + (r.berlaku_sampai ? ' – ' + tgl(r.berlaku_sampai) : ' – sekarang');
+const opsiPeg = () => [...S.master.peg].sort((a, b) => a.nama.localeCompare(b.nama)).map(p => [p.id, p.nama + (p.aktif ? '' : ' (nonaktif)')]);
+const opsiSub = () => S.master.sub.map(s => [s.id, s.kode]);
+const MSPEC = {
+  pejabat: {
+    judul: 'Pejabat', tabel: 'pejabat', urut: ['berlaku_dari', false],
+    info: 'Untuk mengganti pejabat: isi "Berlaku sampai" pada pejabat lama, lalu tambahkan pejabat baru dengan "Berlaku dari" setelahnya. Kegiatan yang sudah diverifikasi tidak ikut berubah.',
+    kolom: [['Peran', r => r.peran], ['Nama', r => esc(S.master.peg_by[r.pegawai_id]?.nama || '')], ['Subbagian', r => esc(S.master.sub_by[r.sub_bagian_id]?.kode || '')], ['Sebutan jabatan', r => esc(r.jabatan_label || '')], ['Berlaku', tglBerlaku]],
+    field: () => [
+      { k: 'peran', t: 'Peran', tipe: 'select', opsi: PERAN_PEJ.map(x => [x, x]), wajib: 1 },
+      { k: 'pegawai_id', t: 'Pegawai', tipe: 'select', opsi: opsiPeg(), num: 1, wajib: 1 },
+      { k: 'sub_bagian_id', t: 'Subbagian (khusus PPTK)', tipe: 'select', opsi: opsiSub(), num: 1, kosong: 1 },
+      { k: 'jabatan_label', t: 'Sebutan jabatan (opsional)', tipe: 'text' },
+      { k: 'berlaku_dari', t: 'Berlaku dari', tipe: 'date', wajib: 1 }, { k: 'berlaku_sampai', t: 'Berlaku sampai', tipe: 'date' }]
+  },
+  kecamatan: {
+    judul: 'Pejabat kecamatan', tabel: 'pejabat_kecamatan', urut: ['berlaku_dari', false],
+    info: 'Camat/pejabat penandatangan di kecamatan tujuan (muncul pada SPD lembar belakang). Bila jabatan dikosongkan atau berisi "belum diisi", baris jabatan tidak dicetak.',
+    kolom: [['Kecamatan', r => esc(S.master.tuj.find(t => t.id === r.tujuan_id)?.nama || '')], ['Nama', r => esc(r.nama)], ['NIP', r => esc(r.nip || '')], ['Jabatan', r => esc(r.jabatan || '')], ['Berlaku', tglBerlaku]],
+    field: () => [
+      { k: 'tujuan_id', t: 'Kecamatan', tipe: 'select', opsi: S.master.tuj.filter(t => t.tingkat === 'KECAMATAN').map(t => [t.id, t.nama]), num: 1, wajib: 1 },
+      { k: 'nama', t: 'Nama (dengan gelar)', tipe: 'text', wajib: 1 }, { k: 'nip', t: 'NIP', tipe: 'text' },
+      { k: 'jabatan', t: 'Jabatan (mis. Camat Gringsing)', tipe: 'text', wajib: 1 },
+      { k: 'berlaku_dari', t: 'Berlaku dari', tipe: 'date', wajib: 1 }, { k: 'berlaku_sampai', t: 'Berlaku sampai', tipe: 'date' }]
+  },
+  tujuan: {
+    judul: 'Tujuan', tabel: 'tujuan', urut: ['nama', true], cari: r => r.nama + ' ' + (r.provinsi || ''),
+    info: 'Tujuan yang sudah dipakai kegiatan tidak bisa dihapus; nonaktifkan saja (hapus centang Aktif).',
+    kolom: [['Nama', r => esc(r.nama)], ['Tingkat', r => r.tingkat === 'KECAMATAN' ? 'Kecamatan' : 'Kab/Kota'], ['Kab. induk', r => esc(r.kab_induk || '')], ['Provinsi', r => esc(r.provinsi || '')], ['D/L', r => r.kode_dn], ['Aktif', r => r.aktif ? 'Ya' : 'Tidak']],
+    field: () => [
+      { k: 'nama', t: 'Nama', tipe: 'text', wajib: 1 }, { k: 'tingkat', t: 'Tingkat', tipe: 'select', opsi: [['KECAMATAN', 'Kecamatan'], ['KAB_KOTA', 'Kab/Kota']], wajib: 1 },
+      { k: 'kab_induk', t: 'Kabupaten induk (kecamatan; mis. Kabupaten Batang)', tipe: 'text' }, { k: 'provinsi', t: 'Provinsi', tipe: 'text' },
+      { k: 'aktif', t: 'Aktif', tipe: 'check', bawaan: true }]
+  },
+  tarif: {
+    judul: 'Tarif harian', tabel: 'tarif_harian', urut: ['berlaku_dari', false], cari: r => S.master.tuj.find(t => t.id === r.tujuan_id)?.nama || '', batas: 150,
+    info: 'Uang harian per tujuan dan eselon. Untuk tarif baru: isi "Berlaku sampai" pada tarif lama, lalu tambah tarif baru. Kegiatan yang sudah diverifikasi tidak ikut berubah.',
+    kolom: [['Tujuan', r => esc(S.master.tuj.find(t => t.id === r.tujuan_id)?.nama || '')], ['Eselon', r => r.eselon], ['Nominal', r => rp(r.nominal)], ['Berlaku', tglBerlaku]],
+    field: () => [
+      { k: 'tujuan_id', t: 'Tujuan', tipe: 'select', opsi: S.master.tuj.map(t => [t.id, t.nama]), num: 1, wajib: 1 },
+      { k: 'eselon', t: 'Eselon', tipe: 'select', opsi: ESELON.map(x => [x, x]), wajib: 1 }, { k: 'nominal', t: 'Nominal (Rp)', tipe: 'number', wajib: 1 },
+      { k: 'berlaku_dari', t: 'Berlaku dari', tipe: 'date', wajib: 1 }, { k: 'berlaku_sampai', t: 'Berlaku sampai', tipe: 'date' }]
+  },
+  rekening: {
+    judul: 'Kode rekening / tahun anggaran', tabel: 'rekening_subbagian', urut: ['tahun', false],
+    info: 'Kode rekening per subbagian untuk tiap tahun anggaran. Saat tahun anggaran baru, tambahkan baris baru dengan tahun tersebut. Dokumen memakai tahun tanggal berangkat kegiatan.',
+    kolom: [['Tahun', r => r.tahun], ['Subbagian', r => esc(S.master.sub_by[r.sub_bagian_id]?.kode || '')], ['Kode rekening dalam daerah', r => esc(r.kode_rek_dalam || '')], ['Kode rekening luar daerah', r => esc(r.kode_rek_luar || '')]],
+    field: () => [
+      { k: 'tahun', t: 'Tahun anggaran', tipe: 'number', wajib: 1, bawaan: new Date().getFullYear() + 1 }, { k: 'sub_bagian_id', t: 'Subbagian', tipe: 'select', opsi: opsiSub(), num: 1, wajib: 1 },
+      { k: 'kode_rek_dalam', t: 'Kode rekening dalam daerah', tipe: 'text' }, { k: 'kode_rek_luar', t: 'Kode rekening luar daerah', tipe: 'text' }]
+  },
+  kendaraan: {
+    judul: 'Kendaraan', tabel: 'kendaraan', urut: ['id', true],
+    kolom: [['Jenis', r => esc(r.jenis)], ['Nopol', r => esc(r.nopol)]],
+    field: () => [{ k: 'jenis', t: 'Jenis', tipe: 'text', wajib: 1, bawaan: 'Dinas' }, { k: 'nopol', t: 'Nomor polisi', tipe: 'text', wajib: 1 }]
+  },
+  pengaturan: {
+    judul: 'Pengaturan', tabel: 'pengaturan_tarif', urut: ['berlaku_dari', false],
+    info: 'Parameter perhitungan yang berlaku menurut tanggal (mis. nominal Non-ASN luar daerah). Ubah dengan hati-hati.',
+    kolom: [['Kunci', r => esc(r.kunci)], ['Nilai', r => esc(r.nilai)], ['Berlaku', tglBerlaku], ['Alasan', r => esc(r.alasan || '')]],
+    field: () => [{ k: 'kunci', t: 'Kunci', tipe: 'text', wajib: 1 }, { k: 'nilai', t: 'Nilai', tipe: 'text', wajib: 1 },
+      { k: 'berlaku_dari', t: 'Berlaku dari', tipe: 'date', wajib: 1 }, { k: 'berlaku_sampai', t: 'Berlaku sampai', tipe: 'date' }, { k: 'alasan', t: 'Alasan', tipe: 'text' }]
+  }
+};
+const MTABS = [['pegawai', 'Pegawai'], ['pejabat', 'Pejabat'], ['kecamatan', 'Pejabat kecamatan'], ['tujuan', 'Tujuan'], ['tarif', 'Tarif harian'], ['rekening', 'Kode rekening'], ['kendaraan', 'Kendaraan'], ['pengaturan', 'Pengaturan']];
+
+function inputField(f, v) {
+  const id = 'mf-' + f.k, val = v ?? (f.bawaan ?? '');
+  if (f.tipe === 'select') return `<select id="${id}">${f.kosong || !f.wajib ? '<option value="">—</option>' : ''}${f.opsi.map(([a, b]) => `<option value="${esc(a)}" ${String(a) === String(val) ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+  if (f.tipe === 'check') return `<label style="color:var(--ink);font-size:14px"><input type="checkbox" id="${id}" ${val === true || val === 'true' ? 'checked' : ''}> ${esc(f.t)}</label>`;
+  return `<input id="${id}" type="${f.tipe === 'date' ? 'date' : f.tipe === 'number' ? 'number' : 'text'}" style="width:100%" value="${esc(val ?? '')}">`;
+}
+function bacaField(f) {
+  const el = $('#mf-' + f.k); let v;
+  if (f.tipe === 'check') return el.checked;
+  v = el.value.trim();
+  if (f.wajib && v === '') throw { message: `${f.t} wajib diisi.` };
+  if (v === '') return null;
+  return f.tipe === 'number' || f.num ? Number(v) : v;
+}
+function formField(fields, row) {
+  return `<div class="grid">${fields.map(f => f.tipe === 'check' ? `<div style="align-self:end">${inputField(f, row?.[f.k])}</div>` : `<div><label>${esc(f.t)}${f.wajib ? ' *' : ''}</label>${inputField(f, row?.[f.k])}</div>`).join('')}</div>`;
+}
+function pesanDB(e) {
+  const m = (e && (e.message || e.details)) || String(e);
+  if (/tumpang_tindih|exclusion/i.test(m)) return 'Rentang tanggal bertumpuk dengan data lain yang sama. Isi "Berlaku sampai" pada data lama terlebih dahulu.';
+  if (/foreign key|violates foreign/i.test(m)) return 'Data ini sudah dipakai di tempat lain sehingga tidak bisa dihapus. Gunakan nonaktif / akhiri masa berlakunya.';
+  if (/duplicate key|unique/i.test(m)) return 'Data dengan isian yang sama sudah ada.';
+  return m;
+}
+
+async function halMaster(tab) {
+  if (!MTABS.some(t => t[0] === tab)) tab = 'pegawai';
+  const admin = boleh('ADMIN');
+  const tabs = `<div class="tab">${MTABS.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" onclick="location.hash='#/master/${k}'">${t}</button>`).join('')}</div>`;
+  kerangka('master', `<h1>Master data</h1>${tabs}<div class="mut">Memuat…</div>`);
+  try { if (tab === 'pegawai') return await masterPegawai(tabs, admin); return await masterUmum(tab, tabs, admin); } catch (e) { galat(e); }
+}
+
+async function masterUmum(tab, tabs, admin) {
+  const sp = MSPEC[tab];
+  let rows = await q(db.from(sp.tabel).select('*').order(sp.urut[0], { ascending: sp.urut[1] }));
+  const dasar = rows.length; let cari = '';
+  const gambar = () => {
+    let r = rows; if (sp.cari && cari) r = r.filter(x => sp.cari(x).toLowerCase().includes(cari.toLowerCase()));
+    const dipotong = sp.batas && r.length > sp.batas; if (dipotong) r = r.slice(0, sp.batas);
+    $('#m-isi').innerHTML = `<table><thead><tr>${sp.kolom.map(c => `<th>${c[0]}</th>`).join('')}${admin ? '<th></th>' : ''}</tr></thead><tbody>${r.map(x => `<tr>${sp.kolom.map(c => `<td>${c[1](x)}</td>`).join('')}${admin ? `<td style="white-space:nowrap"><button data-e="${x.id}">Ubah</button> <button class="bad" data-h="${x.id}">Hapus</button></td>` : ''}</tr>`).join('') || `<tr><td colspan="9" class="mut">Belum ada data.</td></tr>`}</tbody></table>${dipotong ? `<p class="mut">Menampilkan ${sp.batas} dari ${dasar} baris; gunakan pencarian untuk mempersempit.</p>` : ''}`;
+    $('#m-isi').querySelectorAll('[data-e]').forEach(b => b.onclick = () => form(rows.find(x => x.id == b.dataset.e)));
+    $('#m-isi').querySelectorAll('[data-h]').forEach(b => b.onclick = async () => {
+      const x = rows.find(y => y.id == b.dataset.h);
+      if (!confirm('Hapus data ini?\n\n' + sp.kolom.slice(0, 3).map(c => String(c[1](x)).replace(/<[^>]+>/g, '')).join(' · '))) return;
+      const ok = await aksi(async () => { try { await q(db.from(sp.tabel).delete().eq('id', x.id)); return true; } catch (e) { throw { message: pesanDB(e) }; } }, 'Data dihapus');
+      if (ok) { await muatMaster(); halMaster(tab); }
+    });
+  };
+  const form = (row) => {
+    const f = sp.field();
+    $('#m-form').innerHTML = `<div class="card" style="border-color:var(--pri)"><h2 style="margin-top:0">${row ? 'Ubah' : 'Tambah'} — ${sp.judul}</h2>${formField(f, row)}<div class="row" style="margin-top:12px"><button class="pri" id="m-simpan">Simpan</button><button id="m-batal">Batal</button></div></div>`;
+    $('#m-batal').onclick = () => { $('#m-form').innerHTML = ''; };
+    $('#m-simpan').onclick = async () => {
+      const ok = await aksi(async () => {
+        const v = {}; f.forEach(x => { v[x.k] = bacaField(x); });
+        try { await q(row ? db.from(sp.tabel).update(v).eq('id', row.id) : db.from(sp.tabel).insert(v)); } catch (e) { throw { message: pesanDB(e) }; }
+        return true;
+      }, 'Tersimpan');
+      if (ok) { await muatMaster(); halMaster(tab); }
+    };
+    $('#m-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  kerangka('master', `<h1>Master data</h1>${tabs}${sp.info ? `<p class="mut">${esc(sp.info)}</p>` : ''}
+   <div class="row" style="margin-bottom:10px">${sp.cari ? '<input id="m-cari" placeholder="Cari…" style="width:240px">' : ''}${admin ? '<button class="pri" id="m-tambah">+ Tambah</button>' : ''}</div><div id="m-form"></div><div class="card tbl" id="m-isi"></div>
+   ${admin ? '' : '<p class="mut">Tampilan baca saja. Hanya akun Admin yang dapat mengubah master data.</p>'}`);
+  gambar();
+  if ($('#m-cari')) $('#m-cari').oninput = e => { cari = e.target.value; gambar(); };
+  if (admin) $('#m-tambah').onclick = () => form(null);
+}
+
+async function masterPegawai(tabs, admin) {
+  let cari = '', semua = false;
+  const gambar = () => {
+    let r = S.master.peg.filter(p => semua || p.aktif); if (cari) r = r.filter(p => (p.nama + ' ' + (p.nip || '')).toLowerCase().includes(cari.toLowerCase()));
+    r = [...r].sort((a, b) => a.nama.localeCompare(b.nama));
+    $('#m-isi').innerHTML = `<table><thead><tr><th>Nama</th><th>NIP</th><th>Jenis</th><th>Gol</th><th>Eselon</th><th>Jabatan</th><th>Status</th>${admin ? '<th></th>' : ''}</tr></thead><tbody>${r.map(p => `<tr><td>${esc(p.nama)}</td><td>${esc(p.nip || '')}</td><td>${p.jenis === 'ASN' ? 'ASN' : 'Non-ASN'}</td><td>${esc(p.riwayat?.golongan || '')}</td><td>${p.riwayat?.eselon || ''}</td><td>${esc(p.riwayat?.jabatan || '')}</td><td>${p.aktif ? '' : '<span class="mut">nonaktif</span>'}</td>${admin ? `<td style="white-space:nowrap"><button data-e="${p.id}">Ubah</button> <button class="bad" data-h="${p.id}">Hapus</button></td>` : ''}</tr>`).join('') || '<tr><td colspan="8" class="mut">Tidak ada data.</td></tr>'}</tbody></table><p class="mut">${r.length} pegawai ditampilkan.</p>`;
+    $('#m-isi').querySelectorAll('[data-e]').forEach(b => b.onclick = () => form(S.master.peg_by[b.dataset.e]));
+    $('#m-isi').querySelectorAll('[data-h]').forEach(b => b.onclick = () => hapus(S.master.peg_by[b.dataset.h]));
+  };
+  const hapus = async (p) => {
+    if (!confirm(`Hapus pegawai ${p.nama}?\nBila pernah dipakai pada kegiatan, pegawai tidak dapat dihapus (gunakan Ubah → hapus centang Aktif).`)) return;
+    const ok = await aksi(async () => {
+      for (const [t, kol] of [['peserta', 'pegawai_id'], ['pejabat', 'pegawai_id'], ['pengguna', 'pegawai_id']]) {
+        const r = await q(db.from(t).select('id', { count: 'exact', head: false }).eq(kol, p.id).limit(1));
+        if (r.length) throw { message: `Pegawai ini masih terpakai di ${t === 'peserta' ? 'data kegiatan' : t === 'pejabat' ? 'daftar pejabat' : 'akun pengguna'}. Nonaktifkan saja lewat Ubah.` };
+      }
+      await q(db.from('pegawai_riwayat').delete().eq('pegawai_id', p.id));
+      await q(db.from('pegawai').delete().eq('id', p.id));
+      return true;
+    }, 'Pegawai dihapus');
+    if (ok) { await muatMaster(); halMaster('pegawai'); }
+  };
+  const form = (p) => {
+    const r = p?.riwayat || {}, baru = !p;
+    const rf = [
+      { k: 'nama_lengkap', t: 'Nama lengkap (dengan gelar)', tipe: 'text', wajib: 1 }, { k: 'golongan', t: 'Golongan (mis. III/c)', tipe: 'text' }, { k: 'pangkat', t: 'Pangkat (mis. Penata)', tipe: 'text' },
+      { k: 'jabatan', t: 'Jabatan', tipe: 'text' }, { k: 'sebutan_laporan', t: 'Sebutan pada laporan', tipe: 'text' },
+      { k: 'eselon', t: 'Eselon (Non-ASN: V)', tipe: 'select', opsi: ESELON.map(x => [x, x]), wajib: 1, bawaan: 'V' }, { k: 'is_kabag', t: 'Kepala Bagian', tipe: 'check' }];
+    const pf = [{ k: 'jenis', t: 'Jenis', tipe: 'select', opsi: [['ASN', 'ASN'], ['NON_ASN', 'Non-ASN']], wajib: 1 }, { k: 'nip', t: 'NIP (ASN wajib)', tipe: 'text' },
+      { k: 'tgl_lahir', t: 'Tanggal lahir', tipe: 'date' }, { k: 'aktif', t: 'Aktif', tipe: 'check', bawaan: true }];
+    $('#m-form').innerHTML = `<div class="card" style="border-color:var(--pri)"><h2 style="margin-top:0">${baru ? 'Tambah pegawai' : 'Ubah pegawai'}</h2>${formField(pf, p)}<h2>Data kepegawaian</h2>
+      ${baru ? '' : `<div class="row" style="margin-bottom:8px"><label style="color:var(--ink);font-size:14px"><input type="radio" name="mode" value="koreksi" checked> Koreksi data saat ini (salah ketik)</label>
+       <label style="color:var(--ink);font-size:14px"><input type="radio" name="mode" value="baru"> Perubahan baru (naik pangkat/pindah jabatan), berlaku mulai</label><input type="date" id="m-mulai" value="${new Date().toISOString().slice(0, 10)}"></div>`}
+      ${baru ? '<div style="margin-bottom:8px"><label>Berlaku dari</label><input type="date" id="m-mulai" value="2026-01-01"></div>' : ''}
+      ${formField(rf, r)}<div class="row" style="margin-top:12px"><button class="pri" id="m-simpan">Simpan</button><button id="m-batal">Batal</button></div></div>`;
+    $('#m-batal').onclick = () => { $('#m-form').innerHTML = ''; };
+    $('#m-simpan').onclick = async () => {
+      const ok = await aksi(async () => {
+        const pv = {}; pf.forEach(x => { pv[x.k] = bacaField(x); }); const rv = {}; rf.forEach(x => { rv[x.k] = bacaField(x); });
+        if (pv.jenis === 'ASN' && !pv.nip) throw { message: 'NIP wajib untuk ASN.' };
+        const mulai = $('#m-mulai')?.value; if (!mulai && (baru || document.querySelector('input[name=mode]:checked')?.value === 'baru')) throw { message: 'Tanggal mulai berlaku wajib diisi.' };
+        const dup = e => { throw { message: pesanDB(e) }; };
+        if (baru) {
+          const id = (await q(db.from('pegawai').insert(pv).select('id').then(x => x, dup)))[0].id;
+          try { await q(db.from('pegawai_riwayat').insert({ ...rv, pegawai_id: id, berlaku_dari: mulai })); } catch (e) { await db.from('pegawai').delete().eq('id', id); dup(e); }
+        } else {
+          await q(db.from('pegawai').update(pv).eq('id', p.id)).catch(dup);
+          const mode = document.querySelector('input[name=mode]:checked').value;
+          if (mode === 'koreksi') await q(db.from('pegawai_riwayat').update(rv).eq('id', r.id)).catch(dup);
+          else {
+            if (r.id && mulai <= r.berlaku_dari) throw { message: 'Tanggal berlaku harus setelah tanggal mulai data saat ini (' + tgl(r.berlaku_dari) + ').' };
+            const prev = new Date(Date.parse(mulai) - 86400000).toISOString().slice(0, 10);
+            if (r.id) await q(db.from('pegawai_riwayat').update({ berlaku_sampai: prev }).eq('id', r.id)).catch(dup);
+            await q(db.from('pegawai_riwayat').insert({ ...rv, pegawai_id: p.id, berlaku_dari: mulai })).catch(dup);
+          }
+        }
+        return true;
+      }, 'Tersimpan');
+      if (ok) { await muatMaster(); halMaster('pegawai'); }
+    };
+    $('#m-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  kerangka('master', `<h1>Master data</h1>${tabs}<p class="mut">Pegawai tidak dihapus bila pernah dipakai; nonaktifkan agar tidak muncul di pilihan baru. Perubahan pangkat/jabatan dicatat sebagai riwayat baru sehingga kegiatan lama tidak berubah.</p>
+   <div class="row" style="margin-bottom:10px"><input id="m-cari" placeholder="Cari nama / NIP…" style="width:240px"><label style="color:var(--ink);font-size:14px"><input type="checkbox" id="m-semua"> tampilkan yang nonaktif</label>${admin ? '<button class="pri" id="m-tambah">+ Tambah pegawai</button>' : ''}</div>
+   <div id="m-form"></div><div class="card tbl" id="m-isi"></div>${admin ? '' : '<p class="mut">Tampilan baca saja. Hanya akun Admin yang dapat mengubah master data.</p>'}`);
+  gambar();
+  $('#m-cari').oninput = e => { cari = e.target.value; gambar(); };
+  $('#m-semua').onchange = e => { semua = e.target.checked; gambar(); };
+  if (admin) $('#m-tambah').onclick = () => form(null);
 }
 
 // ======================= Cetak dokumen =======================
@@ -429,7 +628,9 @@ async function dataCetak(id) {
   const ket = Object.fromEntries(pegs.map(p => [p.id, p.ket_spd]));
   const pjST = k.pejabat_surat_tugas || await q(db.rpc('snapshot_pejabat', { p_sub: k.sub_bagian_id, p_tanggal: k.tgl_surat_tugas || k.tgl_berangkat }));
   const pjSPD = k.pejabat_spd || await q(db.rpc('snapshot_pejabat', { p_sub: k.sub_bagian_id, p_tanggal: k.tgl_berangkat }));
-  const sub = S.master.sub_by[k.sub_bagian_id];
+  let sub = S.master.sub_by[k.sub_bagian_id];
+  const rk = await db.from('rekening_subbagian').select('kode_rek_dalam,kode_rek_luar').eq('sub_bagian_id', k.sub_bagian_id).eq('tahun', +String(k.tgl_berangkat).slice(0, 4));
+  if (!rk.error && rk.data && rk.data[0]) sub = { ...sub, kode_rek_dalam: rk.data[0].kode_rek_dalam, kode_rek_luar: rk.data[0].kode_rek_luar };
   const kend = S.master.kend.find(x => x.id === k.kendaraan_id);
   const tpl = await q(db.from('templat_dokumen').select('jenis,kunci,isi'));
   let camat = [];
@@ -519,14 +720,15 @@ function spdBelakang(D) {
   const kpa = pjSPD.KPA, tj = tujuan.map(t => t.nama).join(', ');
   const luar = k.kode_dn === 'L';
   const cm = !luar && camat[0] ? camat[0] : null;
-  const ttdCamat = cm ? `${esc(cm.jabatan)}<div class="ruang"></div><b><u>${esc(cm.nama)}</u></b><br>${esc(cm.nip || '')}` : '<div class="ruang" style="height:90px"></div>';
+  const adaJab = cm && cm.jabatan && cm.jabatan.trim() && cm.jabatan.trim() !== '-' && !/belum diisi/i.test(cm.jabatan);
+  const ttdCamat = cm ? `<div class="c">${adaJab ? esc(cm.jabatan) : ''}<div class="ruang"></div><b><u>${esc(cm.nama)}</u></b>${cm.nip ? '<br>NIP.' + esc(cm.nip) : ''}</div>` : '<div class="ruang" style="height:90px"></div>';
   const blok = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
   const kosong = (r) => blok(`${r}.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<br>Pada Tanggal :<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<div class="ruang" style="height:60px"></div>`, `Berangkat Dari :<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<br>Pada Tanggal :<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<div class="ruang" style="height:50px"></div>`);
   return `<section class="kertas spd belakang"><table class="g bl">
    <tr><td>&nbsp;</td><td>I. Berangkat Dari &nbsp;&nbsp;&nbsp;&nbsp;: Batang<br>&nbsp;&nbsp;&nbsp;(Tempat Kedudukan)<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${esc(tj)}<br>Pada Tanggal &nbsp;&nbsp;&nbsp;&nbsp;: ${tglP(k.tgl_berangkat)}
      <p class="c">Kepala Bagian Prokompim Setda Kab. Batang,</p><div class="ruang"></div><p class="c"><b><u>${esc(kpa?.nama || '…')}</u></b><br>NIP.${esc(kpa?.nip || '')}</p></td></tr>
-   ${blok(`II.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${luar ? '' : esc(tj)}<br>Pada Tanggal &nbsp;: ${luar ? '' : tglP(k.tgl_berangkat)}<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<p class="c">${ttdCamat}</p>`,
-     `Berangkat Dari &nbsp;: ${luar ? '' : esc(tj)}<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${luar ? '' : 'Batang'}<br>Pada Tanggal &nbsp;&nbsp;: ${luar ? '' : tglP(k.tgl_kembali)}<br>Kepala:<p class="c">${ttdCamat}</p>`)}
+   ${blok(`II.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${luar ? '' : esc(tj)}<br>Pada Tanggal &nbsp;: ${luar ? '' : tglP(k.tgl_berangkat)}<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:${ttdCamat}`,
+     `Berangkat Dari &nbsp;: ${luar ? '' : esc(tj)}<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${luar ? '' : 'Batang'}<br>Pada Tanggal &nbsp;&nbsp;: ${luar ? '' : tglP(k.tgl_kembali)}<br>Kepala:${ttdCamat}`)}
    ${kosong('III')}${kosong('IV')}${kosong('V')}
    ${blok(`VI.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Batang<br>&nbsp;&nbsp;&nbsp;(Tempat Kedudukan)<br>Pada Tanggal &nbsp;: ${tglP(k.tgl_kembali)}<p class="c">Kuasa Pengguna Anggaran,</p><div class="ruang"></div><p class="c"><b><u>${esc(kpa?.nama || '…')}</u></b><br>NIP.${esc(kpa?.nip || '')}</p>`,
      `Telah diperiksa dengan keterangan bahwa perjalanan tersebut di atas perintah pejabat yang berwenang dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.<p class="c">Kuasa Pengguna Anggaran</p><div class="ruang"></div><p class="c"><b><u>${esc(kpa?.nama || '…')}</u></b><br>NIP.${esc(kpa?.nip || '')}</p>`)}
@@ -766,7 +968,7 @@ async function halCetak(id, dok) {
         const dep = [], belakang = [];
         for (let i = 0; i < Math.max(utama.length, potong.length); i++) {
           const p = utama[i] || utama[0];
-          const f = spdDepan(D, p, potong[i] || [], i * 3);
+          const f = spdDepan(D, p, potong[i] || [], 0);
           if (i < utama.length) { dep.push(f + spdBelakang(D)); } else dep.push(f);   // lembar lanjutan pengikut: hanya halaman depan
         }
         html = dep.join('');
