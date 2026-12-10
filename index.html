@@ -87,7 +87,7 @@ async function muatMaster() {
     q(db.from('sub_bagian').select('id,kode,nama,kode_rek_dalam,kode_rek_luar').order('id')),
     q(db.from('kendaraan').select('id,jenis,nopol').order('id')),
     q(db.from('tujuan').select('id,nama,tingkat,kode_dn,provinsi,aktif').order('nama')),
-    q(db.from('pegawai').select('id,jenis,nip,aktif').order('id')),
+    q(db.from('pegawai').select('id,jenis,nip,tgl_lahir,ket_spd,aktif').order('id')),
     q(db.from('pegawai_riwayat').select('id,pegawai_id,nama_lengkap,golongan,jabatan,eselon,is_kabag,berlaku_dari,berlaku_sampai').order('berlaku_dari')),
     q(db.from('pejabat').select('id,peran,pegawai_id,sub_bagian_id,jabatan_label,berlaku_dari,berlaku_sampai').order('id'))
   ]);
@@ -546,7 +546,7 @@ async function masterPegawai(tabs, admin) {
       { k: 'jabatan', t: 'Jabatan', tipe: 'text' }, { k: 'sebutan_laporan', t: 'Sebutan pada laporan', tipe: 'text' },
       { k: 'eselon', t: 'Eselon (Non-ASN: V)', tipe: 'select', opsi: ESELON.map(x => [x, x]), wajib: 1, bawaan: 'V' }, { k: 'is_kabag', t: 'Kepala Bagian', tipe: 'check' }];
     const pf = [{ k: 'jenis', t: 'Jenis', tipe: 'select', opsi: [['ASN', 'ASN'], ['NON_ASN', 'Non-ASN']], wajib: 1 }, { k: 'nip', t: 'NIP (ASN wajib)', tipe: 'text' },
-      { k: 'tgl_lahir', t: 'Tanggal lahir', tipe: 'date' }, { k: 'aktif', t: 'Aktif', tipe: 'check', bawaan: true }];
+      { k: 'tgl_lahir', t: 'Tanggal lahir', tipe: 'date' }, { k: 'ket_spd', t: 'Keterangan pada SPD kolom Pengikut (mis. Protokoler)', tipe: 'text' }, { k: 'aktif', t: 'Aktif', tipe: 'check', bawaan: true }];
     $('#m-form').innerHTML = `<div class="card" style="border-color:var(--pri)"><h2 style="margin-top:0">${baru ? 'Tambah pegawai' : 'Ubah pegawai'}</h2>${formField(pf, p)}<h2>Data kepegawaian</h2>
       ${baru ? '' : `<div class="row" style="margin-bottom:8px"><label style="color:var(--ink);font-size:14px"><input type="radio" name="mode" value="koreksi" checked> Koreksi data saat ini (salah ketik)</label>
        <label style="color:var(--ink);font-size:14px"><input type="radio" name="mode" value="baru"> Perubahan baru (naik pangkat/pindah jabatan), berlaku mulai</label><input type="date" id="m-mulai" value="${new Date().toISOString().slice(0, 10)}"></div>`}
