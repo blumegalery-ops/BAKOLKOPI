@@ -61,7 +61,8 @@ tr.klik{cursor:pointer}tr.klik:hover{background:var(--chip)}
 .sug{border:1px solid var(--line);border-radius:8px;max-height:200px;overflow:auto;background:var(--card)}
 .sug div{padding:6px 10px;cursor:pointer}.sug div:hover{background:var(--chip)}
 @media (max-width:640px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
-@media (max-width:720px){.sm-hide{display:none}.pagu-t th,.pagu-t td{padding:7px 3px;font-size:12.5px}.pagu-t td:first-child,.pagu-t th:first-child{max-width:64px;white-space:normal}}
+.pagu-t tr.grp td{background:var(--chip);padding-top:8px;padding-bottom:8px}.pagu-t small{overflow-wrap:anywhere}
+@media (max-width:720px){.sm-hide{display:none}.pagu-t th,.pagu-t td{padding:7px 3px;font-size:12.5px}.pagu-t tr:not(.grp) td:first-child,.pagu-t th:first-child{max-width:72px;white-space:normal}.pagu-t .rek{display:none}}
 /* --- Tampilan HP / layar sempit --- */
 @media (max-width:720px){
  body{font-size:15px}
@@ -267,8 +268,8 @@ async function halDetail(id) {
   const tot = ps.reduce((a, p) => ({ h: a.h + +p.harian, t: a.t + +p.transport, i: a.i + +p.inap, k: a.k + +p.kontribusi, r: a.r + +p.representasi, j: a.j + +p.jumlah }), { h: 0, t: 0, i: 0, k: 0, r: 0, j: 0 });
   const edit = ['DRAFT', 'DIKEMBALIKAN'].includes(k.status);
   const kend = S.master.kend.find(x => x.id === k.kendaraan_id);
-  const rowPagu = pgr && k.jenis === 'SPPD' && k.kode_dn ? pgr.find(x => x.jenis === k.kode_dn) : null;
-  if (rowPagu && rowPagu.pagu !== null && edit && tot.j > 0 && rowPagu.komitmen + tot.j > rowPagu.pagu) warn.push(`Biaya kegiatan ini ${rp(tot.j)} melebihi sisa pagu DIPA Perjalanan Dinas ${JENIS_DN[k.kode_dn]} ${k.tahun} (sisa ${rp(Math.max(0, rowPagu.sisa))}). Pengajuan akan ditolak sampai Bendahara memperbarui pagu.`);
+  const rowPagu = pgr && k.jenis === 'SPPD' && k.kode_dn ? pgr.find(x => x.jenis === k.kode_dn && x.sub_bagian_id === k.sub_bagian_id) : null;
+  if (rowPagu && rowPagu.pagu !== null && edit && tot.j > 0 && rowPagu.komitmen + tot.j > rowPagu.pagu) warn.push(`Biaya kegiatan ini ${rp(tot.j)} melebihi sisa pagu DIPA Perjalanan Dinas ${JENIS_DN[k.kode_dn]} ${rowPagu.sub_nama} ${k.tahun} (sisa ${rp(Math.max(0, rowPagu.sisa))}). Pengajuan akan ditolak sampai Bendahara memperbarui pagu.`);
   const tombol = [];
   if (boleh('ADMIN', 'OPERATOR')) {
     if (edit) tombol.push(`<a class="btn" href="#/ubah/${id}">Ubah</a>`);
@@ -297,7 +298,7 @@ async function halDetail(id) {
   <dt>Dasar penugasan</dt><dd>${esc(k.dasar_penugasan) || '–'}</dd>
   <dt>Surat tugas</dt><dd>${k.kode_surat_tugas ? esc(k.kode_surat_tugas) + '/' : ''}<input id="urut" value="${esc(k.no_surat_tugas_urut || '')}" placeholder="no. urut" style="width:90px">/${String(k.tgl_surat_tugas || k.tgl_berangkat).slice(0, 4)} · tgl ${tgl(k.tgl_surat_tugas)} ${boleh('ADMIN', 'OPERATOR') ? '<button id="b-urut">Simpan no. urut</button>' : ''}</dd>
   <dt>Tanggal SPJ</dt><dd>${tgl(k.tgl_spj)}</dd>
-  ${rowPagu && rowPagu.pagu !== null ? `<dt>Sisa pagu</dt><dd>${rp(rowPagu.sisa)} dari ${rp(rowPagu.pagu)} (Perjalanan Dinas ${JENIS_DN[k.kode_dn]} ${k.tahun})</dd>` : ''}
+  ${rowPagu && rowPagu.pagu !== null ? `<dt>Sisa pagu</dt><dd>${rp(rowPagu.sisa)} dari ${rp(rowPagu.pagu)} (Perjalanan Dinas ${JENIS_DN[k.kode_dn]} · ${esc(rowPagu.sub_nama)} · ${k.tahun})</dd>` : ''}
   ${pej ? `<dt>Pejabat (SPD)</dt><dd>${pej}</dd>` : ''}</dl></div>
   <div class="card tbl"><h2 style="margin-top:0">Peserta dan biaya</h2><table><thead><tr><th class="n">#</th><th>Nama</th><th>Gol/Eselon</th><th class="n">No SPD</th><th class="n">Tarif</th><th class="n">Lembur</th><th class="n">Harian</th><th class="n">Transport</th><th class="n">Inap</th><th class="n">Kontribusi</th><th class="n">Representasi</th><th class="n">Jumlah</th></tr></thead><tbody>
   ${ps.map(p => `<tr><td class="n">${p.urutan}</td><td>${esc(p.nama_cetak || S.master.peg_by[p.pegawai_id]?.nama)}${p.pengikut ? ' <span class="badge">pengikut</span>' : ''}</td><td>${esc(p.golongan_cetak || '')} ${p.eselon_cetak ? '/ ' + p.eselon_cetak : ''}</td><td class="n">${p.no_spd ? p.no_spd + '/' + p.tahun_spd : ''}</td><td class="n">${rp(p.tarif_dasar)}</td><td class="n">${p.tambahan_lembur > 0 ? rp(p.tambahan_lembur) : ''}</td><td class="n">${rp(p.harian)}</td><td class="n">${rp(p.transport)}</td><td class="n">${rp(p.inap)}</td><td class="n">${rp(p.kontribusi)}</td><td class="n">${rp(p.representasi)}</td><td class="n"><b>${rp(p.jumlah)}</b></td></tr>`).join('')}
@@ -438,24 +439,28 @@ function selisihBon(biaya, muka, disetor) {
   if (net < 0) return { net, teks: `Lebih ${rp(-net)}: harus disetor ke bendahara`, kelas: 'err' };
   return { net, teks: 'Pas (lunas)', kelas: '' };
 }
-function htmlRingkasanPagu(r) {
-  const sum = k => r.reduce((a, x) => a + Number(x[k] || 0), 0);
-  const adaSemua = r.every(x => x.pagu !== null && x.pagu !== undefined);
+function htmlRingkasanPagu(r, klik) {
+  const ada = x => x.pagu !== null && x.pagu !== undefined;
+  const jml = (rows, k) => rows.reduce((a, x) => a + Number(x[k] || 0), 0);
   const baris = x => {
-    const ada = x.pagu !== null && x.pagu !== undefined;
-    const pct = ada && x.pagu > 0 ? Math.round(x.komitmen * 100 / x.pagu) : null;
-    const lebih = ada && x.komitmen > x.pagu;
+    const pct = ada(x) && x.pagu > 0 ? Math.round(x.komitmen * 100 / x.pagu) : null;
+    const lebih = ada(x) && x.komitmen > x.pagu;
     const warna = lebih ? 'var(--bad)' : pct >= 90 ? 'var(--warn)' : 'var(--pri)';
-    return `<tr><td>${JENIS_DN[x.jenis]}</td><td class="n">${ada ? rp(x.pagu) : '<span class="mut">belum diinput</span>'}</td><td class="n">${rp(x.komitmen)}</td>
-      <td class="n"><b${lebih ? ' style="color:var(--bad)"' : ''}>${ada ? rp(x.sisa) : '–'}</b></td>
+    return `<tr${klik ? ` class="klik" data-pg="${x.sub_bagian_id}|${x.jenis}"` : ''}><td>${JENIS_DN[x.jenis]}${x.kode_rekening ? `<br><small class="mut rek">${esc(x.kode_rekening)}</small>` : ''}</td><td class="n">${ada(x) ? rp(x.pagu) : '<span class="mut">belum diinput</span>'}</td><td class="n">${rp(x.komitmen)}</td>
+      <td class="n"><b${lebih ? ' style="color:var(--bad)"' : ''}>${ada(x) ? rp(x.sisa) : '–'}</b></td>
       <td class="sm-hide" style="min-width:130px">${pct === null ? '' : `<div style="background:var(--chip);border-radius:99px;height:10px;overflow:hidden"><div style="width:${Math.min(100, pct)}%;height:100%;background:${warna}"></div></div><small class="mut">${pct}% terpakai</small>`}</td>
       <td class="n sm-hide">${rp(x.dicairkan)}</td><td class="n sm-hide">${rp(x.rencana)}</td></tr>`;
   };
-  const pagu = r.filter(x => x.pagu !== null && x.pagu !== undefined).reduce((a, x) => a + Number(x.pagu), 0);
-  return `<table class="pagu-t"><thead><tr><th>Belanja Perjalanan Dinas</th><th class="n">Pagu DIPA</th><th class="n">Terpakai</th><th class="n">Sisa pagu</th><th class="sm-hide"></th><th class="n sm-hide">Sudah dicairkan</th><th class="n sm-hide">Rencana (draft)</th></tr></thead><tbody>
-    ${r.map(baris).join('')}
-    <tr class="tot"><td>Total</td><td class="n">${rp(pagu)}</td><td class="n">${rp(sum('komitmen'))}</td><td class="n">${adaSemua ? rp(pagu - sum('komitmen')) : '–'}</td><td class="sm-hide"></td><td class="n sm-hide">${rp(sum('dicairkan'))}</td><td class="n sm-hide">${rp(sum('rencana'))}</td></tr></tbody></table>
-    <p class="mut" style="margin:8px 0 0">Terpakai = biaya kegiatan SPPD yang sudah diajukan sampai dicairkan. Kegiatan Draft/Dikembalikan (rencana) belum mengikat pagu. Pengajuan ditolak bila biaya melebihi sisa pagu.</p>`;
+  const total = (judul, rows) => {
+    const adaSemua = rows.length > 0 && rows.every(ada), pagu = jml(rows.filter(ada), 'pagu');
+    return `<tr class="tot"><td>${judul}</td><td class="n">${rp(pagu)}</td><td class="n">${rp(jml(rows, 'komitmen'))}</td><td class="n">${adaSemua ? rp(pagu - jml(rows, 'komitmen')) : '–'}</td><td class="sm-hide"></td><td class="n sm-hide">${rp(jml(rows, 'dicairkan'))}</td><td class="n sm-hide">${rp(jml(rows, 'rencana'))}</td></tr>`;
+  };
+  const subs = [...new Set(r.map(x => x.sub_bagian_id))];
+  const isi = subs.map(id => { const rows = r.filter(x => x.sub_bagian_id === id); return `<tr class="grp"><td colspan="7"><b>${esc(rows[0].sub_nama)}</b></td></tr>${rows.map(baris).join('')}`; }).join('');
+  return `<table class="pagu-t"><thead><tr><th>Jenis belanja</th><th class="n">Pagu DIPA</th><th class="n">Terpakai</th><th class="n">Sisa pagu</th><th class="sm-hide"></th><th class="n sm-hide">Sudah dicairkan</th><th class="n sm-hide">Rencana (draft)</th></tr></thead><tbody>
+    ${isi}
+    ${total('Total Dalam Daerah', r.filter(x => x.jenis === 'D'))}${total('Total Luar Daerah', r.filter(x => x.jenis === 'L'))}${total('Total keseluruhan', r)}</tbody></table>
+    <p class="mut" style="margin:8px 0 0">Pagu dicatat per subbagian dan per jenis perjalanan (sesuai kode rekening). Terpakai = biaya kegiatan SPPD yang sudah diajukan sampai dicairkan. Kegiatan Draft/Dikembalikan (rencana) belum mengikat pagu. Pengajuan ditolak bila biaya melebihi sisa pagu subbagian dan jenis kegiatannya. Sisa total hanya dihitung bila semua pagu pada kelompok itu sudah diinput.</p>`;
 }
 
 async function halAnggaran() {
@@ -469,12 +474,18 @@ async function halAnggaran() {
   $('#isi').className = '';
   if (!rs || !riw || !um) { $('#isi').innerHTML = `<div class="warn">${ANGGARAN_BELUM_PASANG}</div>`; return; }
   const bolehPagu = boleh('ADMIN', 'BENDAHARA');
-  const berlaku = new Set(['D', 'L'].map(j => (riw.find(x => x.jenis === j) || {}).id));
+  const kunci = x => x.sub_bagian_id + '|' + x.jenis;
+  const berlaku = new Set(), terlihat = new Set();
+  riw.forEach(x => { if (x.sub_bagian_id == null) return; if (!terlihat.has(kunci(x))) { terlihat.add(kunci(x)); berlaku.add(x.id); } });   // riw sudah urut tanggal terbaru
+  const lama = riw.filter(x => x.sub_bagian_id == null);
+  const subNama = id => S.master.sub_by[id]?.nama || ('#' + id);
+  const ketBawaan = (sub, jenis) => riw.some(x => x.sub_bagian_id == sub && x.jenis === jenis) ? 'Perubahan DIPA' : 'DIPA awal';
   const fPagu = [
+    { k: 'sub', t: 'Subbagian', tipe: 'select', opsi: S.master.sub.map(x => [x.id, x.nama]), wajib: 1, num: 1, kosong: 1 },
     { k: 'jenis', t: 'Jenis belanja', tipe: 'select', opsi: [['D', 'Perjalanan Dinas Dalam Daerah'], ['L', 'Perjalanan Dinas Luar Daerah']], wajib: 1 },
     { k: 'jumlah', t: 'Jumlah pagu (Rp)', tipe: 'number', wajib: 1 },
     { k: 'tanggal', t: 'Tanggal DIPA / perubahan', tipe: 'date', wajib: 1, bawaan: hariIni() },
-    { k: 'keterangan', t: 'Keterangan', tipe: 'text', wajib: 1, bawaan: riw.length ? 'Perubahan DIPA' : 'DIPA awal' }];
+    { k: 'keterangan', t: 'Keterangan', tipe: 'text', wajib: 1, bawaan: 'DIPA awal' }];
   const tampil = () => {
     const mu = $('#um-belum') && $('#um-belum').checked ? um.filter(r => r.belum_dihitung > 0) : um;
     $('#um-tb').innerHTML = mu.map(r => {
@@ -485,40 +496,57 @@ async function halAnggaran() {
     }).join('') || '<tr><td colspan="8" class="mut">Tidak ada.</td></tr>';
     $('#um-tb').querySelectorAll('tr.klik').forEach(tr => tr.onclick = () => location.hash = '#/kegiatan/' + tr.dataset.id);
   };
+  const tampilRiw = () => {
+    const f = $('#rw-sub').value, rows = f ? riw.filter(x => String(x.sub_bagian_id) === f) : riw;
+    $('#rw-tb').innerHTML = rows.map(x => `<tr><td>${tgl(x.tanggal)}</td><td>${x.sub_bagian_id == null ? '<span class="mut">(tanpa subbagian – format lama)</span>' : esc(subNama(x.sub_bagian_id))}</td><td>${JENIS_DN[x.jenis]}</td><td class="n">${rp(x.jumlah)}</td><td>${esc(x.keterangan)}</td><td>${tgl(x.dicatat_pada)}</td>
+      <td>${berlaku.has(x.id) ? '<span class="badge" style="color:var(--ok)">Berlaku</span>' : x.sub_bagian_id == null ? '<span class="mut">tidak dipakai</span>' : '<span class="mut">diganti</span>'}</td>${boleh('ADMIN') ? `<td><button class="bad" data-hp="${x.id}">Hapus</button></td>` : ''}</tr>`).join('')
+      || `<tr><td colspan="8" class="mut">Pagu ${tahun} belum diinput. Selama belum diinput, pengajuan kegiatan subbagian dan jenis itu tidak dibatasi pagu.</td></tr>`;
+    document.querySelectorAll('[data-hp]').forEach(b => b.onclick = async () => {
+      if (!confirm('Hapus catatan pagu ini? Gunakan hanya untuk memperbaiki salah input.')) return;
+      const r = await aksi(() => q(db.rpc('hapus_pagu', { p_id: +b.dataset.hp })), 'Catatan pagu dihapus'); if (r !== undefined) halAnggaran();
+    });
+  };
   const belumN = um.filter(r => r.belum_dihitung > 0).length;
   $('#isi').innerHTML = `
   <div class="card"><div class="row"><div><label>Tahun anggaran</label><select id="at">${[tahun - 1, tahun, tahun + 1].map(t => `<option ${t === tahun ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div></div>
   <div class="card tbl"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Pagu DIPA Belanja Perjalanan Dinas ${tahun}</h2>${bolehPagu ? '<button class="pri" id="pg-baru">Catat pagu / perubahan</button>' : ''}</div>
-    <div id="pg-form"></div><div style="margin-top:10px">${htmlRingkasanPagu(rs)}</div></div>
-  <div class="card tbl"><h2 style="margin-top:0">Riwayat pagu ${tahun}</h2>
-    <table><thead><tr><th>Tanggal</th><th>Jenis</th><th class="n">Jumlah</th><th>Keterangan</th><th>Dicatat</th><th></th>${boleh('ADMIN') ? '<th></th>' : ''}</tr></thead><tbody>
-    ${riw.map(x => `<tr><td>${tgl(x.tanggal)}</td><td>${JENIS_DN[x.jenis]}</td><td class="n">${rp(x.jumlah)}</td><td>${esc(x.keterangan)}</td><td>${tgl(x.dicatat_pada)}</td>
-      <td>${berlaku.has(x.id) ? '<span class="badge" style="color:var(--ok)">Berlaku</span>' : '<span class="mut">diganti</span>'}</td>${boleh('ADMIN') ? `<td><button class="bad" data-hp="${x.id}">Hapus</button></td>` : ''}</tr>`).join('') || `<tr><td colspan="7" class="mut">Pagu ${tahun} belum diinput. Selama belum diinput, pengajuan kegiatan tidak dibatasi pagu.</td></tr>`}</tbody></table>
-    <p class="mut" style="margin:8px 0 0">Pagu yang berlaku adalah catatan dengan tanggal terbaru untuk tiap jenis. Perubahan DIPA dicatat sebagai baris baru sehingga riwayat tetap tersimpan.</p></div>
+    <div id="pg-form"></div>${bolehPagu ? '<p class="mut" style="margin:8px 0 0">Klik baris subbagian dan jenis belanja untuk mencatat pagu atau perubahannya.</p>' : ''}<div style="margin-top:10px">${htmlRingkasanPagu(rs, bolehPagu)}</div></div>
+  <div class="card tbl"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Riwayat pagu ${tahun}</h2>
+    <div><select id="rw-sub"><option value="">Semua subbagian</option>${S.master.sub.map(x => `<option value="${x.id}">${esc(x.nama)}</option>`).join('')}</select></div></div>
+    ${lama.length ? `<div class="warn" style="margin-top:8px">Ada ${lama.length} catatan pagu format lama (tanpa subbagian) pada tahun ini. Catatan itu tidak dipakai lagi${boleh('ADMIN') ? '; hapus lalu isi ulang per subbagian' : '; minta Admin menghapusnya'}.</div>` : ''}
+    <table style="margin-top:8px"><thead><tr><th>Tanggal</th><th>Subbagian</th><th>Jenis</th><th class="n">Jumlah</th><th>Keterangan</th><th>Dicatat</th><th></th>${boleh('ADMIN') ? '<th></th>' : ''}</tr></thead><tbody id="rw-tb"></tbody></table>
+    <p class="mut" style="margin:8px 0 0">Pagu yang berlaku adalah catatan bertanggal terbaru untuk tiap subbagian dan jenis. Perubahan DIPA dicatat sebagai baris baru sehingga riwayat tetap tersimpan.</p></div>
   <div class="card tbl"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Uang muka (bon) ${tahun}</h2>
     <label style="color:var(--ink);font-size:14px"><input type="checkbox" id="um-belum"> Hanya yang belum diperhitungkan (${belumN})</label></div>
     <table style="margin-top:8px"><thead><tr><th class="n">ID</th><th>Tanggal</th><th>Acara</th><th>Status</th><th class="n">Biaya</th><th class="n">Uang muka</th><th class="n">Disetor kembali</th><th>Perhitungan</th></tr></thead><tbody id="um-tb"></tbody></table>
     <p class="mut" style="margin:8px 0 0">Uang muka dicatat pada halaman masing-masing kegiatan (kartu "Uang muka") oleh Bendahara atau Admin.</p></div>`;
   $('#at').onchange = e => { S.tahun = +e.target.value; halAnggaran(); };
   $('#um-belum').onchange = tampil; tampil();
-  document.querySelectorAll('[data-hp]').forEach(b => b.onclick = async () => {
-    if (!confirm('Hapus catatan pagu ini? Gunakan hanya untuk memperbaiki salah input.')) return;
-    const r = await aksi(() => q(db.rpc('hapus_pagu', { p_id: +b.dataset.hp })), 'Catatan pagu dihapus'); if (r !== undefined) halAnggaran();
-  });
-  if (bolehPagu) $('#pg-baru').onclick = () => {
+  $('#rw-sub').onchange = tampilRiw; tampilRiw();
+  if (!bolehPagu) return;
+  const bukaForm = pre => {
     $('#pg-form').innerHTML = `<div class="card" style="background:var(--chip);margin-top:10px"><b>Catat pagu DIPA</b>${formField(fPagu)}<div id="pg-prev" class="mut" style="margin-top:6px"></div>
       <div class="row" style="margin-top:10px"><button class="pri" id="pg-simpan">Simpan</button><button id="pg-batal">Batal</button></div></div>`;
-    const prev = () => { const v = $('#mf-jumlah').value; $('#pg-prev').textContent = v ? 'Terbaca: ' + rp(v) : ''; };
-    $('#mf-jumlah').oninput = prev;
+    if (pre) { $('#mf-sub').value = pre.sub; $('#mf-jenis').value = pre.jenis; }
+    const sekarang = () => rs.find(x => String(x.sub_bagian_id) === $('#mf-sub').value && x.jenis === $('#mf-jenis').value);
+    const prev = () => {
+      const v = $('#mf-jumlah').value, now = sekarang();
+      $('#pg-prev').textContent = [now && now.pagu != null ? 'Pagu berlaku sekarang: ' + rp(now.pagu) + '.' : '', v ? 'Terbaca: ' + rp(v) : ''].filter(Boolean).join('  ');
+    };
+    const ket = () => { const e = $('#mf-keterangan'); if (['', 'DIPA awal', 'Perubahan DIPA'].includes(e.value.trim())) e.value = ketBawaan($('#mf-sub').value, $('#mf-jenis').value); prev(); };
+    $('#mf-sub').onchange = ket; $('#mf-jenis').onchange = ket; $('#mf-jumlah').oninput = prev; ket();
     $('#pg-batal').onclick = () => { $('#pg-form').innerHTML = ''; };
     $('#pg-simpan').onclick = async () => {
       let v; try { v = Object.fromEntries(fPagu.map(f => [f.k, bacaField(f)])); } catch (e) { return galat(e); }
-      const lama = rs.find(x => x.jenis === v.jenis);
-      if (!confirm(`Simpan pagu Perjalanan Dinas ${JENIS_DN[v.jenis]} ${tahun} sebesar ${rp(v.jumlah)}?` + (lama && lama.pagu != null ? `\nPagu yang berlaku sekarang: ${rp(lama.pagu)}.` : ''))) return;
-      const r = await aksi(() => q(db.rpc('simpan_pagu', { p_tahun: tahun, p_jenis: v.jenis, p_jumlah: v.jumlah, p_tanggal: v.tanggal, p_keterangan: v.keterangan })), 'Pagu disimpan');
+      const now = sekarang();
+      if (!confirm(`Simpan pagu Perjalanan Dinas ${JENIS_DN[v.jenis]} – ${subNama(v.sub)} ${tahun} sebesar ${rp(v.jumlah)}?` + (now && now.pagu != null ? `\nPagu yang berlaku sekarang: ${rp(now.pagu)}.` : ''))) return;
+      const r = await aksi(() => q(db.rpc('simpan_pagu', { p_tahun: tahun, p_sub_bagian_id: v.sub, p_jenis: v.jenis, p_jumlah: v.jumlah, p_tanggal: v.tanggal, p_keterangan: v.keterangan })), 'Pagu disimpan');
       if (r !== undefined) halAnggaran();
     };
+    $('#pg-form').scrollIntoView({ block: 'nearest' }); $('#mf-jumlah').focus();
   };
+  $('#pg-baru').onclick = () => bukaForm(null);
+  document.querySelectorAll('tr[data-pg]').forEach(tr => tr.onclick = () => { const [sub, jenis] = tr.dataset.pg.split('|'); bukaForm({ sub, jenis }); });
 }
 
 // Kartu uang muka (bon) di halaman detail kegiatan
@@ -591,8 +619,8 @@ async function periksaAnggaran(el) {
   el.insertAdjacentHTML('beforeend', `
   <div class="card tbl"><h2 style="margin-top:0">Uang muka belum diperhitungkan (${umb.length})</h2><p class="mut">Kegiatan Terverifikasi/Dicetak yang uang mukanya belum diperhitungkan; kegiatan tidak dapat dicairkan sebelum itu.</p>
    <table><thead><tr><th>ID</th><th>Tanggal</th><th>Acara</th><th>Status</th><th class="n">Uang muka</th></tr></thead><tbody>${umb.map(r => `<tr><td><a href="#/kegiatan/${r.kegiatan_id}">#${r.kegiatan_id}</a></td><td>${tgl(r.tgl_berangkat)}</td><td>${esc(String(r.acara).slice(0, 80))}</td><td>${badge(r.status)}</td><td class="n">${rp(r.jumlah_muka)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">Tidak ada.</td></tr>'}</tbody></table></div>
-  <div class="card tbl"><h2 style="margin-top:0">Realisasi melebihi pagu ${S.tahun} (${lebih.length})</h2><p class="mut">Terjadi bila pagu diturunkan setelah ada kegiatan yang diajukan.</p>
-   <table><thead><tr><th>Jenis</th><th class="n">Pagu</th><th class="n">Terpakai</th><th class="n">Selisih</th></tr></thead><tbody>${lebih.map(x => `<tr><td>${JENIS_DN[x.jenis]}</td><td class="n">${rp(x.pagu)}</td><td class="n">${rp(x.komitmen)}</td><td class="n"><b style="color:var(--bad)">${rp(x.komitmen - x.pagu)}</b></td></tr>`).join('') || '<tr><td colspan="4" class="mut">Tidak ada.</td></tr>'}</tbody></table></div>`);
+  <div class="card tbl"><h2 style="margin-top:0">Realisasi melebihi pagu ${S.tahun} (${lebih.length})</h2><p class="mut">Per subbagian dan jenis. Terjadi bila pagu diturunkan setelah ada kegiatan yang diajukan.</p>
+   <table><thead><tr><th>Subbagian</th><th>Jenis</th><th class="n">Pagu</th><th class="n">Terpakai</th><th class="n">Selisih</th></tr></thead><tbody>${lebih.map(x => `<tr><td>${esc(x.sub_nama)}</td><td>${JENIS_DN[x.jenis]}${x.kode_rekening ? `<br><small class="mut">${esc(x.kode_rekening)}</small>` : ''}</td><td class="n">${rp(x.pagu)}</td><td class="n">${rp(x.komitmen)}</td><td class="n"><b style="color:var(--bad)">${rp(x.komitmen - x.pagu)}</b></td></tr>`).join('') || '<tr><td colspan="5" class="mut">Tidak ada.</td></tr>'}</tbody></table></div>`);
 }
 
 // ======================= Pemeriksaan =======================
