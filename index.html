@@ -656,7 +656,7 @@ function suratTugas(D) {
     ? `An. SEKRETARIS DAERAH<br>ASISTEN ADMINISTRASI UMUM<br>KABUPATEN BATANG`
     : `KEPALA BAGIAN PROKOMPIM<br>SEKRETARIAT DAERAH KABUPATEN BATANG`;
   return `<section class="kertas st">
-  <h2 class="jdl">SURAT TUGAS</h2><p>Nomor : ${esc(nomorST(k))}</p>
+  <h2 class="jdl" style="margin-bottom:2px">SURAT TUGAS</h2><p style="text-align:center;margin-top:0">Nomor : ${esc(nomorST(k))}</p>
   <table class="f"><tr><td class="l">Dasar</td><td class="t">:</td><td>${esc(dasar)}</td></tr></table>
   <p><b>MEMERINTAHKAN :</b></p>
   <table class="f"><tr><td class="l">Kepada</td><td class="t">:</td><td><table class="f">
@@ -717,19 +717,27 @@ function spdDepan(D, p, pengikut, offset) {
 }
 function spdBelakang(D) {
   const { k, tujuan, pjSPD, camat } = D;
-  const kpa = pjSPD.KPA, tj = tujuan.map(t => t.nama).join(', ');
+  const kpa = pjSPD.KPA;
+  const banyak = tujuan.length > 1;
+  const tj = banyak ? tujuan[0].nama : tujuan.map(t => t.nama).join(', ');
   const luar = k.kode_dn === 'L';
-  const cm = !luar && camat[0] ? camat[0] : null;
-  const adaJab = cm && cm.jabatan && cm.jabatan.trim() && cm.jabatan.trim() !== '-' && !/belum diisi/i.test(cm.jabatan);
-  const ttdCamat = cm ? `<div class="c">${adaJab ? esc(cm.jabatan) : ''}<div class="ruang"></div><b><u>${esc(cm.nama)}</u></b>${cm.nip ? '<br>NIP.' + esc(cm.nip) : ''}</div>` : '<div class="ruang" style="height:90px"></div>';
+  const camatDi = t => { const l = (camat || []).filter(c => c.tujuan_id === t.id); return l.find(c => /^camat/i.test(c.jabatan || '')) || l[0] || null; };
+  const ttdDari = cm => {
+    const adaJab = cm && cm.jabatan && cm.jabatan.trim() && cm.jabatan.trim() !== '-' && !/belum diisi/i.test(cm.jabatan);
+    return cm ? `<div class="c">${adaJab ? esc(cm.jabatan) : ''}<div class="ruang"></div><b><u>${esc(cm.nama)}</u></b>${cm.nip ? '<br>NIP.' + esc(cm.nip) : ''}</div>` : '<div class="ruang" style="height:90px"></div>';
+  };
+  const ttdCamat = ttdDari(luar ? null : camatDi(tujuan[0]));
   const blok = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
-  const kosong = (r) => blok(`${r}.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<br>Pada Tanggal :<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<div class="ruang" style="height:60px"></div>`, `Berangkat Dari :<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<br>Pada Tanggal :<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<div class="ruang" style="height:50px"></div>`);
+  const kosong = (r, ke) => {   // ke = indeks tujuan yang dituju pada baris ini (0 = tujuan pertama)
+    const t = banyak ? tujuan[ke] : null, nx = banyak ? (tujuan[ke + 1]?.nama || 'Batang') : '';
+    return blok(`${r}.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${t ? esc(t.nama) : ''}<br>Pada Tanggal :<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<div class="ruang" style="height:60px"></div>`, `Berangkat Dari : ${t ? esc(t.nama) : ''}<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${esc(t ? nx : '')}<br>Pada Tanggal :<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:<div class="ruang" style="height:50px"></div>`);
+  };
   return `<section class="kertas spd belakang"><table class="g bl">
    <tr><td>&nbsp;</td><td>I. Berangkat Dari &nbsp;&nbsp;&nbsp;&nbsp;: Batang<br>&nbsp;&nbsp;&nbsp;(Tempat Kedudukan)<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${esc(tj)}<br>Pada Tanggal &nbsp;&nbsp;&nbsp;&nbsp;: ${tglP(k.tgl_berangkat)}
      <p class="c">Kepala Bagian Prokompim Setda Kab. Batang,</p><div class="ruang"></div><p class="c"><b><u>${esc(kpa?.nama || '…')}</u></b><br>NIP.${esc(kpa?.nip || '')}</p></td></tr>
-   ${blok(`II.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${luar ? '' : esc(tj)}<br>Pada Tanggal &nbsp;: ${luar ? '' : tglP(k.tgl_berangkat)}<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:${ttdCamat}`,
-     `Berangkat Dari &nbsp;: ${luar ? '' : esc(tj)}<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${luar ? '' : 'Batang'}<br>Pada Tanggal &nbsp;&nbsp;: ${luar ? '' : tglP(k.tgl_kembali)}<br>Kepala:${ttdCamat}`)}
-   ${kosong('III')}${kosong('IV')}${kosong('V')}
+   ${blok(`II.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${luar && !banyak ? '' : esc(tj)}<br>Pada Tanggal &nbsp;: ${luar ? '' : tglP(k.tgl_berangkat)}<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:${ttdCamat}`,
+     `Berangkat Dari &nbsp;: ${luar && !banyak ? '' : esc(tj)}<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${banyak ? esc(tujuan[1].nama) : (luar ? '' : 'Batang')}<br>Pada Tanggal &nbsp;&nbsp;: ${banyak || luar ? '' : tglP(k.tgl_kembali)}<br>Kepala:${ttdCamat}`)}
+   ${kosong('III', 1)}${kosong('IV', 2)}${kosong('V', 3)}
    ${blok(`VI.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Batang<br>&nbsp;&nbsp;&nbsp;(Tempat Kedudukan)<br>Pada Tanggal &nbsp;: ${tglP(k.tgl_kembali)}<p class="c">Kuasa Pengguna Anggaran,</p><div class="ruang"></div><p class="c"><b><u>${esc(kpa?.nama || '…')}</u></b><br>NIP.${esc(kpa?.nip || '')}</p>`,
      `Telah diperiksa dengan keterangan bahwa perjalanan tersebut di atas perintah pejabat yang berwenang dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.<p class="c">Kuasa Pengguna Anggaran</p><div class="ruang"></div><p class="c"><b><u>${esc(kpa?.nama || '…')}</u></b><br>NIP.${esc(kpa?.nip || '')}</p>`)}
    <tr><td colspan="2">VII.Catatan Lain-Lain</td></tr>
@@ -958,6 +966,7 @@ async function halCetak(id, dok) {
   if (!$('#css-cetak')) document.head.insertAdjacentHTML('beforeend', CSS_CETAK);
   const peringatan = []; let html = '';
   try {
+    if (dok === 'spd' && D.tujuan.length > 4) peringatan.push('Tujuan lebih dari 4: lembar belakang SPD hanya memuat 4 tujuan (II–V).');
     if (dok === 'surat-tugas') html = suratTugas(D);
     else if (dok === 'spd') {
       const apakahIkut = p => p.pengikut || p.jenis_cetak === 'NON_ASN';   // Non-ASN selalu di kolom Pengikut
