@@ -769,7 +769,9 @@ const CSS_CETAK = `<style id="css-cetak">
 .kui .f td.l{width:120px}.kui .pot td{white-space:nowrap;font-size:9pt}.kui .kb{table-layout:fixed}.kui .f td.l{white-space:nowrap}.rek .g{table-layout:fixed}.rek .g td,.rek .g th{word-break:break-word}.kui .stempel{font:bold 15pt Arial;letter-spacing:1px;-webkit-text-stroke:1px #000;color:#fff;margin-bottom:6px}
 .kui .kotak{border:1px solid #000;padding:6px}.kui .ttd3 .ruang{height:60px}
 .rpd .g td.n{text-align:right}.rpd .tt td{padding:2px 4px}.rpd .ruang{height:55px}
-.rek .g td,.rek .g th{font-size:9pt}.rek .ruang{height:60px}
+.rek{font-size:9.5pt}.rek .rk-judul{text-align:center;font-weight:bold;font-size:10.5pt;line-height:1.5;margin:6px 0 18px}
+.rek .g.rk{table-layout:fixed;width:100%}.rek .g.rk>tbody>tr>td,.rek .g.rk>thead>tr>th{font-size:8pt;padding:3px 1px;white-space:normal;padding:3px 4px;overflow-wrap:anywhere}.rek .g.rk>tbody>tr>td.n{white-space:nowrap}.rek .g.rk>tbody>tr>td.c{text-align:center}.rek .rk-tot td{font-weight:bold}
+.rek .rk-ttd{width:100%;table-layout:fixed;margin-top:16px;border-collapse:collapse}.rek .rk-ttd td{width:50%;text-align:center;vertical-align:top;padding:0 6px;border:0}.rek .rk-jb{min-height:3.6em}.rek .rk-ruang{height:48px}
 .nota{font-size:11pt}.nota .j{text-align:justify}.nota .f td.l3{width:90px}.nota .pl td.l{width:70px}.nota .rg{margin:2px 0 6px 24px;padding-left:16px}
 @media print{header,.alat,#toast,#css-app-hide{display:none!important}body{background:#fff}main{padding:0;max-width:none}.kertas{box-shadow:none;margin:0;padding:0}@page{size:A4;margin:12mm 14mm}}
 </style>`;
@@ -861,21 +863,32 @@ function rpdHalaman(D, p, pjSPJ) {
 }
 
 // ---------- Rekap RPD: satu per kegiatan ----------
+const pad2 = n => String(n).padStart(2, '0');
+const tglPad = s => { const d = dt(s); return `${pad2(d.getUTCDate())} ${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+function rentangPad(a, b) {
+  if (!b || String(a).slice(0, 10) === String(b).slice(0, 10)) return tglPad(a);
+  const x = dt(a), y = dt(b);
+  if (x.getUTCMonth() === y.getUTCMonth() && x.getUTCFullYear() === y.getUTCFullYear()) return `${pad2(x.getUTCDate())} – ${pad2(y.getUTCDate())} ${BLN[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
+  return `${tglPad(a)} – ${tglPad(b)}`;
+}
 function rekapRPD(D, pjSPJ) {
   const { k, ps, tujuan } = D;
   const luar = k.kode_dn === 'L';
-  const ada = f => ps.some(p => Number(p[f]) > 0);
-  const lain = ada('kontribusi') || ada('representasi');
-  const tot = ps.reduce((a, p) => ({ h: a.h + +p.harian, t: a.t + +p.transport, i: a.i + +p.inap, l: a.l + +p.kontribusi + +p.representasi, j: a.j + jumlahPeserta(p) }), { h: 0, t: 0, i: 0, l: 0, j: 0 });
+  const lain = ps.some(p => +p.kontribusi > 0 || +p.representasi > 0);
+  const lainnya = p => +p.kontribusi + +p.representasi;
+  const rp0 = n => n > 0 ? angka(n) : '-';
+  const tot = ps.reduce((a, p) => ({ h: a.h + +p.harian, t: a.t + +p.transport, i: a.i + +p.inap, l: a.l + lainnya(p), j: a.j + jumlahPeserta(p) }), { h: 0, t: 0, i: 0, l: 0, j: 0 });
   const tj = tujuan.map(t => t.nama).join(', ');
-  const kol = lain ? 5 : 4;
-  return `<section class="kertas arial rek"><div class="c"><b>REKAP RINCIAN PERJALANAN DINAS (SPD) ${luar ? 'Luar daerah' : 'Dalam daerah'}</b><br><b>${esc(rentangTgl(k.tgl_berangkat, k.tgl_kembali))}</b><br><b>BAGIAN PROTOKOL DAN KOMUNIKASI PIMPINAN SETDA KAB. BATANG</b></div><br>
-  <table class="g"><thead><tr><th rowspan="2">NO.</th><th rowspan="2">TANGGAL</th><th rowspan="2">N A M A</th><th rowspan="2">GOL</th><th rowspan="2">TUJUAN DAERAH</th><th colspan="${kol}">PERINCIAN BIAYA</th><th rowspan="2" style="width:100px">TANDA TANGAN</th></tr>
+  const tglRow = rentangPad(k.tgl_berangkat, k.tgl_kembali);   // judul & baris: tanggal berangkat–kembali (satu tanggal bila sama); tanggal SPJ hanya di tanda tangan
+  const nb = lain ? 5 : 4, wBiaya = lain ? 9.5 : 10.5, wNama = 100 - (4 + 16 + 6 + 12) - nb * wBiaya;
+  return `<section class="kertas arial rek"><div class="rk-judul">REKAP RINCIAN PERJALANAN DINAS (SPD) ${luar ? 'LUAR DAERAH' : 'DALAM DAERAH'}<br>${esc(tglRow)}<br>BAGIAN PROTOKOL DAN KOMUNIKASI PIMPINAN SETDA KAB. BATANG</div>
+  <table class="g rk"><colgroup><col style="width:4%"><col style="width:16%"><col style="width:${wNama}%"><col style="width:6%"><col style="width:12%">${('<col style="width:' + wBiaya + '%">').repeat(nb)}</colgroup>
+   <thead><tr><th rowspan="2">NO.</th><th rowspan="2">TANGGAL</th><th rowspan="2">N A M A</th><th rowspan="2">GOL</th><th rowspan="2">TUJUAN DAERAH</th><th colspan="${nb}">PERINCIAN BIAYA</th></tr>
    <tr><th>UANG HARIAN</th><th>TRANSPORT</th><th>PENGINAPAN</th>${lain ? '<th>LAINNYA</th>' : ''}<th>JUMLAH</th></tr></thead><tbody>
-   ${ps.map((p, i) => `<tr><td class="c">${i + 1}</td><td class="c">${esc(rentangTgl(k.tgl_berangkat, k.tgl_kembali))}</td><td>${esc(p.nama_cetak)}</td><td class="c">${esc(p.golongan_cetak || '')}</td><td class="c">${esc(tj)}</td><td class="n">${angka(p.harian)}</td><td class="n">${p.transport > 0 ? angka(p.transport) : '-'}</td><td class="n">${p.inap > 0 ? angka(p.inap) : '-'}</td>${lain ? `<td class="n">${+p.kontribusi + +p.representasi > 0 ? angka(+p.kontribusi + +p.representasi) : '-'}</td>` : ''}<td class="n">${angka(jumlahPeserta(p))}</td><td style="height:34px">${i + 1}. ${i % 2 ? '' : ''}</td></tr>`).join('')}
-   <tr><td colspan="5" class="c"><b>JUMLAH</b></td><td class="n"><b>${angka(tot.h)}</b></td><td class="n"><b>${tot.t ? angka(tot.t) : '-'}</b></td><td class="n"><b>${tot.i ? angka(tot.i) : '-'}</b></td>${lain ? `<td class="n"><b>${tot.l ? angka(tot.l) : '-'}</b></td>` : ''}<td class="n"><b>${angka(tot.j)}</b></td><td></td></tr></tbody></table>
-  <table class="f" style="margin-top:14px"><tr><td class="c" style="width:50%">Mengetahui :<br>KABAG. PROTOKOL DAN KOMUNIKASI PIMPINAN<br>SETDA KAB. BATANG<div class="ruang"></div>${ttdBlok(pjSPJ.KPA)}</td>
-   <td class="c">Batang, ${tglP(tglSPJ(k))}<br>BENDAHARA PENGELUARAN PEMBANTU<div class="ruang"></div>${ttdBlok(pjSPJ.BENDAHARA)}</td></tr></table></section>`;
+   ${ps.map((p, i) => `<tr><td class="c">${i + 1}</td><td class="c">${esc(tglRow)}</td><td>${esc(p.nama_cetak)}</td><td class="c">${esc(p.golongan_cetak || '-')}</td><td class="c">${esc(tj)}</td><td class="n">${rp0(+p.harian)}</td><td class="n">${rp0(+p.transport)}</td><td class="n">${rp0(+p.inap)}</td>${lain ? `<td class="n">${rp0(lainnya(p))}</td>` : ''}<td class="n">${rp0(jumlahPeserta(p))}</td></tr>`).join('')}
+   <tr class="rk-tot"><td colspan="5" class="n">JUMLAH</td><td class="n">${rp0(tot.h)}</td><td class="n">${rp0(tot.t)}</td><td class="n">${rp0(tot.i)}</td>${lain ? `<td class="n">${rp0(tot.l)}</td>` : ''}<td class="n">${rp0(tot.j)}</td></tr></tbody></table>
+  <table class="rk-ttd"><tr><td><div class="rk-jb">Mengetahui :<br>KABAG. PROTOKOL DAN KOMUNIKASI PIMPINAN<br>SETDA KAB. BATANG</div><div class="rk-ruang"></div><b><u>${esc(pjSPJ.KPA?.nama || '…')}</u></b><br>NIP.${esc(pjSPJ.KPA?.nip || '')}</td>
+   <td><div class="rk-jb">Batang, ${tglPad(tglSPJ(k))}<br>BENDAHARA PENGELUARAN PEMBANTU<br>&nbsp;</div><div class="rk-ruang"></div><b><u>${esc(pjSPJ.BENDAHARA?.nama || '…')}</u></b><br>NIP.${esc(pjSPJ.BENDAHARA?.nip || '')}</td></tr></table></section>`;
 }
 
 // ---------- Nota Dinas (laporan perjalanan) ----------
