@@ -59,6 +59,8 @@ Mengganti ikon: ganti berkas di folder `ikon/` (nama sama; PNG persegi 192, 512,
 
 **Logo di header:** logo yang sama kini tampil kecil di pojok kiri atas aplikasi (diambil dari favicon di `index.html`).
 
+**Halaman masuk (login):** lambang Kabupaten Batang tampil di tengah, di bawahnya nama instansi (Bagian Prokompim, Setda Kabupaten Batang). Kotak login selalu berada di tengah layar dan menyesuaikan ukuran HP (layar kecil sampai besar, potret maupun landscape, juga di tablet dan komputer). Lambang diambil dari data yang sudah tertanam di `index.html`, jadi cukup mengganti `index.html`.
+
 **Favicon (ikon di tab browser):** logo baru sudah tertanam di `index.html` (tidak bergantung pada berkas lain), jadi cukup mengganti `index.html`. Bila tab browser masih menampilkan ikon lama, tutup tab lalu buka lagi atau tekan Ctrl+F5 (browser menyimpan favicon agak lama). Berkas `ikon/favicon.svg` dan `ikon/logo.svg` disertakan sebagai sumber logo (SVG) bila ingin dipakai untuk keperluan lain.
 
 ## 6. Keterbatasan
