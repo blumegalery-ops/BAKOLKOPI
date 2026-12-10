@@ -641,6 +641,8 @@ async function dataCetak(id) {
   camat = camat.filter(c => !c.berlaku_sampai || c.berlaku_sampai >= k.tgl_berangkat);
   return { k, ps, tujuan, lahir, ket, pjST, pjSPD, sub, kend, tpl, camat };
 }
+// Nomor pada SPD = nomor (angka urut) surat tugas / tahun; kosong bila angka urut belum diisi
+function nomorSPD(k) { const u = String(k.no_surat_tugas_urut || '').trim(); return u ? `${u}/${String(k.tgl_surat_tugas || k.tgl_berangkat).slice(0, 4)}` : ''; }
 function nomorST(k) {
   const bln = ROM[dt(k.tgl_surat_tugas || k.tgl_berangkat).getUTCMonth()], th = String(k.tgl_surat_tugas || k.tgl_berangkat).slice(0, 4);
   return `B/${k.kode_surat_tugas || '800.1.11.1'}/${k.no_surat_tugas_urut || '…'}/${bln}/${th}`;
@@ -682,7 +684,7 @@ function spdDepan(D, p, pengikut, offset) {
   const tj = tujuan.map(t => t.nama).join(', ');
   const nonasn = p.jenis_cetak === 'NON_ASN';
   const kpa = pjSPD.KPA;
-  const nom = p.no_spd ? `${p.no_spd}/${p.tahun_spd}` : '';
+  const nom = nomorSPD(k);
   const th = String(k.tgl_surat_tugas || k.tgl_berangkat).slice(0, 4);
   const ketLain = `${k.kode_surat_tugas || ''}/${k.no_surat_tugas_urut || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}/${th} tanggal ${tglP(k.tgl_surat_tugas || k.tgl_berangkat)}`;
   const ab = (l, v) => `<span class="lt">${l}.</span>${v}`;
@@ -839,7 +841,7 @@ function kuitansi(D, pjSPJ) {
 function rpdHalaman(D, p, pjSPJ) {
   const { k, ps } = D;
   const utama = ps.find(x => !x.pengikut && x.jenis_cetak !== 'NON_ASN' && x.no_spd) || ps.find(x => x.no_spd);
-  const noSPD = p.no_spd ? `${p.no_spd}/${p.tahun_spd}` : (utama ? `${utama.no_spd}/${utama.tahun_spd}` : '…');
+  const noSPD = nomorSPD(k);
   const j = jumlahPeserta(p);
   const kpa = pjSPJ.KPA, bend = pjSPJ.BENDAHARA;
   const nonasn = p.jenis_cetak === 'NON_ASN';
