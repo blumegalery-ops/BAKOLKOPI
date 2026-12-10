@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f8cf7"/><stop offset=".55" stop-color="#1d5fd1"/><stop offset="1" stop-color="#0b3a99"/></linearGradient>
+<radialGradient id="sinar" cx=".25" cy=".12" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="kertas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6eefb"/></linearGradient>
+<linearGradient id="pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf5a"/><stop offset="1" stop-color="#f28a00"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="15" fill="url(#bg)"/><rect width="64" height="64" rx="15" fill="url(#sinar)"/>
+<path d="M10 7 H30 L40 17 V50 H10 Z" fill="url(#kertas)"/>
+<path d="M30 7 L40 17 H30 Z" fill="#bccfee"/>
+<rect x="15" y="21" width="12" height="4.5" rx="2.2" fill="#1d5fd1"/>
+<rect x="15" y="30" width="19" height="3.6" rx="1.8" fill="#9db4de"/>
+<rect x="15" y="37.5" width="12" height="3.6" rx="1.8" fill="#9db4de"/>
+<path d="M41.0 63.0 L29.6 45.3 A13.5 13.5 0 1 1 52.4 45.3 Z" fill="url(#pin)" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/>
+<circle cx="41" cy="38" r="5.4" fill="#fff"/><circle cx="41" cy="38" r="2.2" fill="#1d5fd1"/></svg>

@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "SPPD Prokompim - Setda Kabupaten Batang",
+  "short_name": "SPPD",
+  "description": "Pengelolaan Surat Perintah Perjalanan Dinas (SPPD) Bagian Prokompim Setda Kabupaten Batang",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#1d5fd1",
+  "icons": [
+    { "src": "ikon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Kegiatan baru", "short_name": "Baru", "url": "./#/baru", "icons": [{ "src": "ikon/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Daftar kegiatan", "short_name": "Kegiatan", "url": "./#/kegiatan", "icons": [{ "src": "ikon/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
