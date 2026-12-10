@@ -93,6 +93,7 @@ async function muatMaster() {
   ]);
   const terakhir = {}; riw.forEach(r => { terakhir[r.pegawai_id] = r; });
   peg.forEach(p => { p.riwayat = terakhir[p.id]; p.nama = terakhir[p.id]?.nama_lengkap || '(tanpa data)'; });
+  await muatInstansi();
   S.master = { sub, kend, tuj, peg, riw, pej, sub_by: Object.fromEntries(sub.map(s => [s.id, s])), peg_by: Object.fromEntries(peg.map(p => [p.id, p])) };
 }
 
@@ -443,7 +444,7 @@ const MSPEC = {
       { k: 'berlaku_dari', t: 'Berlaku dari', tipe: 'date', wajib: 1 }, { k: 'berlaku_sampai', t: 'Berlaku sampai', tipe: 'date' }, { k: 'alasan', t: 'Alasan', tipe: 'text' }]
   }
 };
-const MTABS = [['pegawai', 'Pegawai'], ['pejabat', 'Pejabat'], ['kecamatan', 'Pejabat kecamatan'], ['tujuan', 'Tujuan'], ['tarif', 'Tarif harian'], ['rekening', 'Kode rekening'], ['kendaraan', 'Kendaraan'], ['pengaturan', 'Pengaturan']];
+const MTABS = [['pegawai', 'Pegawai'], ['pejabat', 'Pejabat'], ['kecamatan', 'Pejabat kecamatan'], ['tujuan', 'Tujuan'], ['tarif', 'Tarif harian'], ['rekening', 'Kode rekening'], ['kendaraan', 'Kendaraan'], ['instansi', 'Identitas instansi'], ['pengaturan', 'Pengaturan']];
 
 function inputField(f, v) {
   const id = 'mf-' + f.k, val = v ?? (f.bawaan ?? '');
@@ -475,7 +476,7 @@ async function halMaster(tab) {
   const admin = boleh('ADMIN');
   const tabs = `<div class="tab">${MTABS.map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" onclick="location.hash='#/master/${k}'">${t}</button>`).join('')}</div>`;
   kerangka('master', `<h1>Master data</h1>${tabs}<div class="mut">Memuat…</div>`);
-  try { if (tab === 'pegawai') return await masterPegawai(tabs, admin); return await masterUmum(tab, tabs, admin); } catch (e) { galat(e); }
+  try { if (tab === 'pegawai') return await masterPegawai(tabs, admin); if (tab === 'instansi') return await masterInstansi(tabs, admin); return await masterUmum(tab, tabs, admin); } catch (e) { galat(e); }
 }
 
 async function masterUmum(tab, tabs, admin) {
@@ -674,8 +675,9 @@ function suratTugas(D) {
    <tr><td class="no">3.</td><td>Melaporkan hasilnya kepada ${esc(sekda ? TEKS.lapor_sekda : TEKS.lapor_kabag)}</td></tr></table></td></tr></table>
   <div class="ttd"><p>Batang, ${tglP(k.tgl_surat_tugas || k.tgl_berangkat)}</p><p>${ttd}</p><div class="ruang"></div><p><b>${esc(pj?.nama || '…')}</b><br>${esc(pj?.nip || '')}</p></div></section>`;
 }
-function kopSPD() {
-  return `<div class="kop"><img src="${LOGO}" alt=""><div><b>PEMERINTAH KABUPATEN BATANG</b><br><b class="b2">SEKRETARIAT DAERAH</b><br><small>Jalan Raden Ajeng Kartini Nomor 1 Batang 51215, Telepon (028)391571<br>Faksimile (0285)39105, Laman Sekda@batangkab.go.id, batang.sekda@gmail.com</small></div></div>`;
+function kopSPD(i = S.instansi) {
+  const [b1, b2] = barisKop(i).split('|');
+  return `<div class="kop"><img src="${logoInstansi(i)}" alt=""><div>${i.nama_baris1 ? `<b>${esc(i.nama_baris1)}</b>` : ''}${i.nama_baris2 ? `<br><b class="b2">${esc(i.nama_baris2)}</b>` : ''}${b1 || b2 ? `<br><small>${esc(b1)}${b2 ? '<br>' + esc(b2) : ''}</small>` : ''}</div></div>`;
 }
 function spdDepan(D, p, pengikut, offset) {
   const { k, tujuan, pjSPD, sub, kend, lahir, ket } = D;
@@ -813,7 +815,7 @@ function kuitansi(D, pjSPJ) {
   const d = dt(tglSPJ(k));
   const th = String(k.tgl_berangkat).slice(0, 4);
   return `<section class="kertas arial kui"><table class="g kb"><colgroup><col style="width:30%"><col style="width:34%"><col style="width:36%"></colgroup>
-   <tr><td colspan="2" class="kopk"><div class="kfl"><img src="${LOGO}" alt=""><div style="flex:1"><b>PEMERINTAH KABUPATEN BATANG</b><table class="f"><tr><td style="width:110px;white-space:nowrap">Tahun Anggaran</td><td>: ${th}</td></tr><tr><td style="white-space:nowrap">Kode Rekening</td><td>: ${esc(akun)}</td></tr></table></div></div></td>
+   <tr><td colspan="2" class="kopk"><div class="kfl"><img src="${logoInstansi()}" alt=""><div style="flex:1"><b>${esc(S.instansi.nama_baris1)}</b><table class="f"><tr><td style="width:110px;white-space:nowrap">Tahun Anggaran</td><td>: ${th}</td></tr><tr><td style="white-space:nowrap">Kode Rekening</td><td>: ${esc(akun)}</td></tr></table></div></div></td>
      <td class="r"><table class="f"><tr><td style="width:70px;white-space:nowrap">Nomor</td><td>:</td></tr><tr><td style="white-space:nowrap">Lembar ke</td><td>: I/II/III/IV</td></tr></table></td></tr>
    <tr><td colspan="2" rowspan="1" class="isi"><div class="jd">TANDA BUKTI PENGELUARAN</div>
      <table class="f">
@@ -1222,6 +1224,75 @@ async function halEkspor() {
       a.download = `SPPD_Prokompim_${f.dari.slice(0, 4)}${f.dari.slice(0, 4) !== f.sampai.slice(0, 4) ? '-' + f.sampai.slice(0, 4) : ''}_${new Date().toISOString().slice(0, 10)}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       $('#e-info').textContent = `Selesai: ${D.keg.length} kegiatan, ${D.ps.length} peserta.`; toast('Berkas Excel diunduh');
     } catch (e) { galat(e); $('#e-info').textContent = ''; } finally { b.disabled = false; }
+  };
+}
+
+// ======================= Identitas instansi (kop surat) =======================
+const INSTANSI_BAWAAN = { nama_baris1: 'PEMERINTAH KABUPATEN BATANG', nama_baris2: 'SEKRETARIAT DAERAH', alamat: 'Jalan Raden Ajeng Kartini Nomor 1 Batang', kodepos: '51215', telepon: '(028)391571', faksimile: '(0285)39105', laman: 'Sekda@batangkab.go.id, batang.sekda@gmail.com', logo: null };
+S.instansi = { ...INSTANSI_BAWAAN };
+async function muatInstansi() {   // tidak boleh menggagalkan aplikasi bila tabel belum dibuat
+  try {
+    const r = await db.from('identitas_instansi').select('*').eq('id', 1).limit(1);
+    if (!r.error && r.data && r.data[0]) { S.instansi = { ...INSTANSI_BAWAAN, ...Object.fromEntries(Object.entries(r.data[0]).filter(([, v]) => v !== null)), logo: r.data[0].logo || null }; S.instansiAda = true; }
+    else S.instansiAda = !r.error;
+  } catch (e) { S.instansiAda = false; }
+}
+const logoInstansi = (i = S.instansi) => i.logo || LOGO;
+function barisKop(i = S.instansi) {
+  return [[i.alamat, i.kodepos].filter(Boolean).join(' '), i.telepon ? 'Telepon ' + i.telepon : ''].filter(Boolean).join(', ') + '|' +
+         [i.faksimile ? 'Faksimile ' + i.faksimile : '', i.laman ? 'Laman ' + i.laman : ''].filter(Boolean).join(', ');
+}
+function olahLogo(file) {   // perkecil agar ringan disimpan: tinggi maks 240 px, lebar maks 480 px
+  return new Promise((ok, gagal) => {
+    if (!/^image\//.test(file.type)) return gagal({ message: 'Berkas harus berupa gambar (PNG, JPG, atau SVG).' });
+    if (file.size > 5 * 1024 * 1024) return gagal({ message: 'Ukuran gambar maksimal 5 MB.' });
+    const fr = new FileReader();
+    fr.onerror = () => gagal({ message: 'Gambar tidak dapat dibaca.' });
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => gagal({ message: 'Gambar tidak dapat dibuka.' });
+      im.onload = () => {
+        const w0 = im.naturalWidth || im.width || 240, h0 = im.naturalHeight || im.height || 240, sk = Math.min(1, 240 / h0, 480 / w0);
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w0 * sk)); c.height = Math.max(1, Math.round(h0 * sk));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        let u = c.toDataURL('image/png'); if (u.length > 450000) u = c.toDataURL('image/jpeg', 0.9);
+        ok(u);
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function masterInstansi(tabs, admin) {
+  const v = { ...S.instansi }; let logoBaru = S.instansi.logo || null;
+  const F = [['nama_baris1', 'Nama pemerintah (baris 1)'], ['nama_baris2', 'Nama instansi (baris 2)'], ['alamat', 'Alamat'], ['kodepos', 'Kode pos'], ['telepon', 'Nomor telepon'], ['faksimile', 'Nomor faksimile'], ['laman', 'Laman / email']];
+  const dariForm = () => { const o = {}; F.forEach(([k]) => { o[k] = $('#i-' + k).value.trim(); }); o.logo = logoBaru; return o; };
+  const gambarPratinjau = () => {
+    const i = admin ? dariForm() : v; const [b1, b2] = barisKop(i).split('|');
+    $('#i-pratinjau').innerHTML = `<div class="kop"><img src="${logoInstansi(i)}" alt=""><div>${i.nama_baris1 ? `<b>${esc(i.nama_baris1)}</b>` : ''}${i.nama_baris2 ? `<br><b class="b2">${esc(i.nama_baris2)}</b>` : ''}${b1 || b2 ? `<br><small>${esc(b1)}${b2 ? '<br>' + esc(b2) : ''}</small>` : ''}</div></div>`;
+  };
+  if (!$('#css-cetak')) document.head.insertAdjacentHTML('beforeend', CSS_CETAK);
+  kerangka('master', `<h1>Master data</h1>${tabs}
+   ${S.instansiAda === false ? '<div class="warn">Tabel identitas instansi belum dibuat di database. Jalankan <b>11_identitas_instansi.sql</b> di SQL Editor Supabase terlebih dahulu; sebelum itu kop memakai isian bawaan.</div>' : ''}
+   <p class="mut">Identitas ini dipakai pada kop SPD, lampiran RPD, dan kuitansi. Dokumen lama yang dicetak ulang ikut memakai identitas terbaru.</p>
+   <div class="card"><h2 style="margin-top:0">Pratinjau kop</h2><div class="kertas" style="min-height:0;width:auto;max-width:210mm;padding:10px 16px;margin:0 0 4px;box-shadow:none;border:1px dashed var(--line)" id="i-pratinjau"></div></div>
+   ${admin ? `<div class="card"><div class="grid">${F.map(([k, t]) => `<div style="${k === 'alamat' || k === 'laman' ? 'grid-column:1/-1' : ''}"><label>${t}</label><input id="i-${k}" style="width:100%" value="${esc(v[k] || '')}"></div>`).join('')}</div>
+    <div class="row" style="margin-top:14px;align-items:center"><div><label>Logo (PNG/JPG/SVG; otomatis diperkecil)</label><input type="file" id="i-logo" accept="image/*"></div><button id="i-logo-bawaan">Pakai logo bawaan aplikasi</button></div>
+    <div class="row" style="margin-top:16px"><button class="pri" id="i-simpan">Simpan</button><button id="i-reset">Kembalikan isian bawaan</button></div></div>` : '<p class="mut">Tampilan baca saja. Hanya akun Admin yang dapat mengubah identitas instansi.</p>'}`);
+  gambarPratinjau();
+  if (!admin) return;
+  F.forEach(([k]) => { $('#i-' + k).oninput = gambarPratinjau; });
+  $('#i-logo').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { logoBaru = await olahLogo(f); gambarPratinjau(); toast('Logo dimuat. Klik Simpan untuk menerapkan.'); } catch (x) { galat(x); e.target.value = ''; } };
+  $('#i-logo-bawaan').onclick = () => { logoBaru = null; $('#i-logo').value = ''; gambarPratinjau(); };
+  $('#i-reset').onclick = () => { F.forEach(([k]) => { $('#i-' + k).value = INSTANSI_BAWAAN[k] || ''; }); logoBaru = null; gambarPratinjau(); };
+  $('#i-simpan').onclick = async () => {
+    const o = dariForm(); if (!o.nama_baris1) return toast('Nama pemerintah (baris 1) wajib diisi.', true);
+    const ok = await aksi(async () => {
+      try { await q(db.from('identitas_instansi').upsert({ id: 1, ...o, logo: o.logo || null, diubah_pada: new Date().toISOString(), diubah_oleh: S.profil?.id || null }, { onConflict: 'id' })); }
+      catch (e) { const m = (e && (e.message || e.details)) || ''; throw { message: (!m || e.code === 'PGRST205' || e.code === '42P01' || /identitas_instansi|schema cache|does not exist/i.test(m)) ? 'Tabel identitas instansi belum dibuat. Jalankan 11_identitas_instansi.sql di SQL Editor Supabase.' : m }; }
+      return true;
+    }, 'Identitas instansi tersimpan');
+    if (ok) { await muatInstansi(); halMaster('instansi'); }
   };
 }
 
