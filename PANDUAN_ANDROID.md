@@ -59,6 +59,8 @@ Mengganti ikon: ganti berkas di folder `ikon/` (nama sama; PNG persegi 192, 512,
 
 **Logo di header:** logo yang sama kini tampil kecil di pojok kiri atas aplikasi (diambil dari favicon di `index.html`).
 
+**Menu Bon (laporan Bendahara):** muncul otomatis bagi PPTK, Bendahara, Kepala Bagian, dan Admin (Operator tidak melihatnya). Berisi rekap bon per pegawai, potongan pada uang SPPD, unduh Excel, dan cetak; Bendahara/Admin dapat mencatat bon di sini. Bon tidak tercetak pada dokumen SPJ. Tidak perlu menjalankan SQL baru (memakai fitur uang muka yang sudah terpasang dari `13_pagu_dan_uang_muka.sql`), cukup mengganti `index.html`.
+
 **Halaman masuk (login):** lambang Kabupaten Batang tampil di tengah, di bawahnya nama instansi (Bagian Prokompim, Setda Kabupaten Batang). Kotak login selalu berada di tengah layar dan menyesuaikan ukuran HP (layar kecil sampai besar, potret maupun landscape, juga di tablet dan komputer). Lambang diambil dari data yang sudah tertanam di `index.html`, jadi cukup mengganti `index.html`.
 
 **Favicon (ikon di tab browser):** logo baru sudah tertanam di `index.html` (tidak bergantung pada berkas lain), jadi cukup mengganti `index.html`. Bila tab browser masih menampilkan ikon lama, tutup tab lalu buka lagi atau tekan Ctrl+F5 (browser menyimpan favicon agak lama). Berkas `ikon/favicon.svg` dan `ikon/logo.svg` disertakan sebagai sumber logo (SVG) bila ingin dipakai untuk keperluan lain.
@@ -99,3 +101,10 @@ Mengganti ikon: ganti berkas di folder `ikon/` (nama sama; PNG persegi 192, 512,
 | Tampilan versi lama | Tutup aplikasi dari daftar aplikasi terbuka, buka lagi dengan internet aktif. Bila perlu: Chrome → Setelan → Setelan situs → pilih situs → **Hapus data & setel ulang** (masuk lagi) |
 | Lembar dokumen sangat kecil | Normal di layar HP; cubit untuk memperbesar. Hasil cetak/PDF tetap A4 |
 | **Cetak / simpan PDF** tidak membuka jendela cetak | Pakai Chrome versi terbaru (tidak tersedia pada APK berbasis WebView biasa) |
+
+
+## Pembaruan: kategori pegawai ASN, PPPK, dan Non-ASN
+
+- Kategori pegawai kini **ASN, PPPK, Non-ASN**. Pegawai Non-ASN yang memiliki NIP otomatis menjadi **PPPK**; NIP PPPK tercetak seperti ASN pada RPD dan SPD.
+- **Non-ASN** selalu menjadi *pengikut* dan NIP tercetak "-". **PPPK** otomatis menjadi *pengikut* hanya bila ada ASN pada kegiatan itu; bila tidak, PPPK dapat menjadi pelaksana utama SPD.
+- Sebelum memakai `index.html` baru, jalankan di **Supabase → SQL Editor**: `16a_tambah_pppk.sql` (tunggu sampai berhasil), lalu `16b_kategori_pppk.sql`. Jangan menjalankan ulang `01_skema.sql`.
