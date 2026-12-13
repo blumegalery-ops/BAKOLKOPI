@@ -108,3 +108,11 @@ Mengganti ikon: ganti berkas di folder `ikon/` (nama sama; PNG persegi 192, 512,
 - Kategori pegawai kini **ASN, PPPK, Non-ASN**. Pegawai Non-ASN yang memiliki NIP otomatis menjadi **PPPK**; NIP PPPK tercetak seperti ASN pada RPD dan SPD.
 - **Non-ASN** selalu menjadi *pengikut* dan NIP tercetak "-". **PPPK** otomatis menjadi *pengikut* hanya bila ada ASN pada kegiatan itu; bila tidak, PPPK dapat menjadi pelaksana utama SPD.
 - Sebelum memakai `index.html` baru, jalankan di **Supabase → SQL Editor**: `16a_tambah_pppk.sql` (tunggu sampai berhasil), lalu `16b_kategori_pppk.sql`. Jangan menjalankan ulang `01_skema.sql`.
+
+
+## Pembaruan: Lembur, SPJ lembur, dan istilah organisasi
+
+- Menu baru **Lembur**: catat kegiatan lembur, cetak **Surat Perintah Lembur**, dan buat **SPJ lembur per subbagian** (rekap 1/2/3 bulan, rekap kegiatan, daftar hadir, tanda terima, kuitansi; cetak/PDF dan Excel). Peserta hanya pegawai yang pada hari itu tidak ada SPPD; lembur dihitung 3 jam per hari.
+- Master data punya tab baru: **Subbagian** (tambah/ubah sesuai struktur organisasi), **Tarif lembur**, dan **Istilah** (mis. "Subbagian" diganti "Seksi"). Isian **Subbagian tempat bertugas** pada data pegawai menentukan daftar peserta lembur.
+- Sebelum memakai `index.html` baru, jalankan di **Supabase → SQL Editor**, berurutan: `17_lembur_dan_istilah.sql`, lalu `18_data_lembur_batang.sql` (data awal Dokpim; boleh diulang). Prasyarat: `16a` dan `16b` sudah dijalankan. Jangan menjalankan ulang `01_skema.sql`.
+- Pada layar HP, daftar dan formulir lembur tampil sebagai kartu; lembar SPJ diperkecil agar muat, hasil cetak/PDF tetap A4 (rekap berbentuk mendatar).
