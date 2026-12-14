@@ -124,3 +124,9 @@ Mengganti ikon: ganti berkas di folder `ikon/` (nama sama; PNG persegi 192, 512,
 - Menu baru **Reset & Impor** (hanya akun **Admin**): cadangan Excel, impor SPPD dari Excel, reset SPPD, reset lembur, dan reset pabrik. Semua reset meminta kata konfirmasi yang diketik persis. **Unduh cadangan lebih dulu.**
 - Sebelum memakai `index.html` baru, jalankan di **Supabase → SQL Editor**: `19_reset_dan_impor.sql` (sesudah `17_lembur_dan_istilah.sql`). Aman diulang. Jangan menjalankan ulang `01_skema.sql`.
 - Di layar HP, kalender dan pratinjau impor tampil memanjang ke bawah; reset sebaiknya dilakukan dari laptop agar peringatannya terbaca jelas.
+
+## Pembaruan: Ukuran huruf Surat Tugas
+
+- **Surat Tugas** dan **Surat Perintah Lembur** kini tercetak **12 pt Times New Roman** (judul 13 pt), seragam pada bagian Dasar, Kepada, Untuk, dan Keterangan. Bila isinya terlalu banyak untuk satu halaman, seluruh huruf mengecil bersama dengan perbandingan yang sama (paling kecil 8 pt) agar tetap satu halaman.
+- Perbaikan ini juga mengembalikan ukuran huruf tabel pada SPD, Kuitansi, RPD, dan dokumen SPJ lembur yang sebelumnya ikut mengecil saat dicetak.
+- Saat mencetak, pilih skala **100%** (bukan "Fit to page"). Cukup ganti `index.html`; tidak ada perubahan SQL.

@@ -182,8 +182,22 @@ function fitKertas() {   // di layar sempit, lembar A4 diperkecil agar muat; saa
   if (!document.querySelector('.kertas')) return;
   const lebarA4 = (document.querySelector('.kertas.land') ? 297 : 210) * 96 / 25.4, tersedia = document.documentElement.clientWidth - 20;
   document.documentElement.style.setProperty('--kz', Math.min(1, tersedia / lebarA4).toFixed(3));
+  fitSuratTugas();
+}
+// Surat Tugas / Surat Perintah: huruf 12 pt; hanya bila isinya tidak muat satu halaman, huruf diperkecil bertahap (0,5 pt)
+// dan seluruh bagiannya (judul, Dasar, Kepada, Untuk, Keterangan, tanda tangan) ikut mengecil dengan perbandingan yang sama.
+function fitSuratTugas() {
+  const mm = 96 / 25.4, maks = 268 * mm;   // tinggi isi cetak: A4 297 mm - margin @page 24 mm - ruang aman 5 mm
+  document.querySelectorAll('.kertas.st').forEach(el => {
+    const st = el.style, lama = [st.zoom, st.minHeight, st.width, st.padding];
+    st.removeProperty('--stfs');
+    st.zoom = '1'; st.minHeight = '0'; st.width = '182mm'; st.padding = '0';   // ukur persis seperti saat dicetak (area kertas 182 x 273 mm)
+    for (let fs = 12; el.offsetHeight > maks && fs > 8;) { fs -= 0.5; st.setProperty('--stfs', fs + 'pt'); }
+    [st.zoom, st.minHeight, st.width, st.padding] = lama;
+  });
 }
 window.addEventListener('resize', fitKertas);
+window.addEventListener('beforeprint', fitSuratTugas);
 function toast(msg, err) { const d = document.createElement('div'); if (err) d.className = 'e'; d.textContent = ist(msg); $('#toast').append(d); setTimeout(() => d.remove(), err ? 9000 : 3500); }
 function galat(e) { toast((e && (e.message || e.details)) || String(e), true); console.error(e); }
 async function q(p) { const r = await p; if (r.error) throw r.error; return r.data; }
@@ -1375,6 +1389,15 @@ const CSS_CETAK = `<style id="css-cetak">
 .rek .rk-ttd{width:100%;table-layout:fixed;margin-top:16px;border-collapse:collapse}.rek .rk-ttd td{width:50%;text-align:center;vertical-align:top;padding:0 6px;border:0}.rek .rk-jb{min-height:3.6em}.rek .rk-ruang{height:48px}
 .nota{font-size:11pt}.nota .j{text-align:justify}.nota .f td.l3{width:90px}.nota .pl td.l{width:70px}.nota .rg{margin:2px 0 6px 24px;padding-left:16px}
 @media print{header,.alat,#toast,#css-app-hide{display:none!important}body{background:#fff}main{padding:0;max-width:none}.kertas{box-shadow:none;margin:0;padding:0;zoom:1!important}@page{size:A4;margin:12mm 14mm}}
+/* Surat Tugas & Surat Perintah: semua isi 12 pt Times New Roman. --stfs diisi fitSuratTugas() (JS) dan baru lebih kecil dari 12 pt
+   bila isinya terlalu banyak untuk satu halaman; judul, tabel, dan tanda tangan ikut mengecil dengan perbandingan yang sama. */
+.kertas.st{font-family:"Times New Roman",Times,serif;font-size:var(--stfs,12pt);line-height:1.35}
+.kertas.st table,.kertas.st td,.kertas.st th{font-size:inherit}
+.kertas.st .jdl{font-size:calc(var(--stfs,12pt) * 1.08)}
+.kertas.st .ttd{margin-left:auto;margin-right:0;width:max-content;min-width:45%;max-width:100%}   /* tanda tangan selebar baris terpanjang, tidak terpotong */
+.kertas.st .f td.l{width:5.4em}.kertas.st .f td.l2{width:4.4em}.kertas.st .f td.t{width:.8em}.kertas.st .f td.no{width:1.6em}
+/* aturan cetak umum aplikasi (table{font-size:11px}) hanya untuk tabel daftar di layar aplikasi, bukan untuk tabel di dalam lembar dokumen */
+@media print{.kertas table{font-size:inherit}.kertas.st{width:auto;min-height:0;padding:0}}
 </style>`;
 // ======================= Dokumen keuangan & Nota Dinas =======================
 const SATUAN = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
@@ -1894,7 +1917,7 @@ function suratPerintahLembur(k, ps, pj, dasar) {
    <p><b>Diperintahkan kepada :</b></p>
    <table class="g lbs"><thead><tr><th style="width:36px">NO.</th><th>NAMA</th><th>JABATAN</th></tr></thead><tbody>${urut.map((p, i) => `<tr><td class="c">${i + 1}</td><td>${esc(namaTitle(p.nama_cetak))}</td><td class="c">${esc(p.jabatan_cetak || '')}</td></tr>`).join('')}</tbody></table>
    <table class="f" style="margin-top:12px"><tr><td class="l">Untuk</td><td class="t">:</td><td>${esc(k.acara)} pada :
-    <table class="f" style="margin:6px 0 0 14px"><tr><td class="l">Hari/ Tanggal</td><td class="t">:</td><td>${esc(hariNama(k.tanggal))}/ ${esc(tglP(k.tanggal))}</td></tr><tr><td class="l">Jam</td><td class="t">:</td><td>${esc(jamLembur(k))}</td></tr><tr><td class="l">Tempat</td><td class="t">:</td><td>${esc(k.tempat || '')}</td></tr></table></td></tr></table>
+    <table class="f" style="margin:6px 0 0 14px;width:calc(100% - 14px)"><tr><td class="l">Hari/ Tanggal</td><td class="t">:</td><td>${esc(hariNama(k.tanggal))}/ ${esc(tglP(k.tanggal))}</td></tr><tr><td class="l">Jam</td><td class="t">:</td><td>${esc(jamLembur(k))}</td></tr><tr><td class="l">Tempat</td><td class="t">:</td><td>${esc(k.tempat || '')}</td></tr></table></td></tr></table>
    <p style="margin:14px 0 0 40px">Demikian untuk dilaksanakan dengan sebaik-baiknya dan penuh tanggung jawab.</p>
    <div class="ttd" style="margin-top:26px"><p>Dikeluarkan di ${esc(KOTA_TTD)}, ${esc(tglP(k.tgl_sp || k.tanggal))}</p>${ttdKpaTeks(pj)}</div></section>`;
 }
