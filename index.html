@@ -1284,7 +1284,7 @@ function suratTugas(D) {
    <tr><td class="no">1.</td><td>Surat Perintah ini mulai berlaku sejak dikeluarkan sampai dengan selesainya kegiatan</td></tr>
    <tr><td class="no">2.</td><td>Segala biaya dibebankan pada APBD Kab. Batang TA. ${th}</td></tr>
    <tr><td class="no">3.</td><td>Melaporkan hasilnya kepada ${esc(sekda ? TEKS.lapor_sekda : TEKS.lapor_kabag)}</td></tr></table></td></tr></table>
-  <div class="ttd"><p>Batang, ${tglP(k.tgl_surat_tugas || k.tgl_berangkat)}</p><p>${ttd}</p><div class="ruang"></div><p><b>${esc(pj?.nama || '…')}</b><br>${esc(pj?.nip || '')}</p></div></section>`;
+  <div class="ttd"><p>Batang, ${tglP(k.tgl_surat_tugas || k.tgl_berangkat)}</p><p>${ttd}</p><div class="ruang"></div><p><b><u>${esc(pj?.nama || '…')}</u></b><br>NIP. ${esc(pj?.nip || '')}</p></div></section>`;
 }
 function kopSPD(i = S.instansi) {
   const [b1, b2] = barisKop(i).split('|');
@@ -1383,6 +1383,8 @@ const CSS_CETAK = `<style id="css-cetak">
 .kui .kb td{vertical-align:top}.kui .kfl{display:flex;gap:10px;align-items:center}.kui .kopk{border-bottom:0}.kui .kopk img{height:15mm}.kui .jd{font-weight:bold;text-decoration:underline;margin-bottom:8px}
 .kui .f td.l{width:120px}.kui .pot td{white-space:nowrap;font-size:9pt}.kui .kb{table-layout:fixed}.kui .f td.l{white-space:nowrap}.rek .g{table-layout:fixed}.rek .g td,.rek .g th{word-break:break-word}.kui .stempel{font:bold 15pt Arial;letter-spacing:1px;-webkit-text-stroke:1px #000;color:#fff;margin-bottom:6px}
 .kui .kotak{border:1px solid #000;padding:6px}.kui .ttd3 .ruang{height:60px}
+.kui .bts{border-bottom:1px solid #000;margin:0 -5px 6px;padding:0 5px 12px}
+.kui .ttd3{padding:0!important}.kui .ttd3 .f{table-layout:fixed;border-collapse:collapse}.kui .ttd3 .f td{padding:3px 5px}.kui .ttd3 .f td:nth-child(1){width:30%}.kui .ttd3 .f td:nth-child(2){width:34%}.kui .ttd3 .f td:nth-child(3){width:36%}   /* sejajar dengan kolom di atasnya */.kui .ttd3 .f td+td{border-left:1px solid #000}
 .rpd .g td.n{text-align:right}.rpd .tt td{padding:2px 4px}.rpd .ruang{height:55px}
 .rek{font-size:9.5pt}.rek .rk-judul{text-align:center;font-weight:bold;font-size:10.5pt;line-height:1.5;margin:6px 0 18px}
 .rek .g.rk{table-layout:fixed;width:100%}.rek .g.rk>tbody>tr>td,.rek .g.rk>thead>tr>th{font-size:8pt;padding:3px 1px;white-space:normal;padding:3px 4px;overflow-wrap:anywhere}.rek .g.rk>tbody>tr>td.n{white-space:nowrap}.rek .g.rk>tbody>tr>td.c{text-align:center}.rek .rk-tot td{font-weight:bold}
@@ -1449,7 +1451,7 @@ function kuitansi(D, pjSPJ) {
       <tr><td class="l">Untuk pembayaran</td><td>:</td><td>${esc(untuk)}</td></tr>
       <tr><td colspan="3">&nbsp;</td></tr>
       <tr><td class="l">Untuk sub kegiatan</td><td>:</td><td>${esc(sub?.sub_kegiatan || SUBKEG[sub?.kode] || sub?.nama || '')}</td></tr></table></td>
-    <td class="r"><div class="kecil">Barang-barang termaksud telah dibukukan ke buku persediaan / inventaris pada tgl:</div><br><table class="f pot">
+    <td class="r"><div class="kecil bts">Barang-barang termaksud telah dibukukan ke buku persediaan / inventaris pada tgl:</div><table class="f pot">
       <tr><td>Jumlah Kotor</td><td class="n">${rpd(total)}</td></tr><tr><td>Potongan</td><td class="n">Rp. -</td></tr><tr><td>Dibayarkan</td><td class="n"><b>${rpd(total)}</b></td></tr>
       <tr><td colspan="2">Perincian Potongan :</td></tr><tr><td>PPN</td><td class="n">Rp. -</td></tr><tr><td>PPh Ps. 21</td><td class="n">Rp. -</td></tr><tr><td>PPh Ps. 22</td><td class="n">Rp. -</td></tr><tr><td>PPh Ps. 23</td><td class="n">Rp. -</td></tr></table></td></tr>
    <tr><td class="lunas"><div class="stempel">DIBAYAR<br>LUNAS</div><div class="kotak">Tanggal : …………………………<br><br>Paraf &nbsp;&nbsp;&nbsp;&nbsp;: …………………………</div></td>
@@ -1982,8 +1984,8 @@ const ttdKpaBlok = M => ttdKanan(M, pecah(kata('ttd_kpa').toUpperCase()), M.pj?.
 // 1. Rekap (kalender per pegawai) — dapat 1, 2, atau 3 bulan
 function dokRekap(M) {
   const nb = M.bulan.length, minggu = M.bulan.map(b => mingguBulan(b.y, b.m)), mx = Math.max(...minggu.map(w => w.length));
-  const lebarHari = nb === 1 ? 1.75 : nb === 2 ? 1.6 : 1.4, lain = 3 + 4 + 5.5 + 7 + 8 + 6.5 + 8 + 7, nama = (100 - lain - 7 * nb * lebarHari).toFixed(2);
-  const kol = `<colgroup><col style="width:3%"><col style="width:${nama}%"><col style="width:4%">${('<col style="width:' + lebarHari + '%">').repeat(7 * nb)}<col style="width:5.5%"><col style="width:7%"><col style="width:8%"><col style="width:6.5%"><col style="width:8%"><col style="width:7%"></colgroup>`;
+  const lebarHari = nb === 1 ? 2 : nb === 2 ? 1.7 : 1.4, tetap = 3 + 4 + 6 + 8.5 + 9.5 + 7.5 + 9.5, sisa = 100 - tetap - 7 * nb * lebarHari, namaW = sisa * 0.63, nama = namaW.toFixed(2), ttdW = (sisa - namaW).toFixed(2);   // Nama secukupnya; sisanya untuk kolom tanda tangan
+  const kol = `<colgroup><col style="width:3%"><col style="width:${nama}%"><col style="width:4%">${('<col style="width:' + lebarHari + '%">').repeat(7 * nb)}<col style="width:6%"><col style="width:8.5%"><col style="width:9.5%"><col style="width:7.5%"><col style="width:9.5%"><col style="width:${ttdW}%"></colgroup>`;
   const hdr = `<thead><tr><th rowspan="${mx + 2}">NO</th><th rowspan="${mx + 2}">NAMA</th><th rowspan="${mx + 2}">GOL</th><th colspan="${7 * nb}">JUMLAH JAM KERJA PADA TANGGAL</th><th rowspan="${mx + 2}">JUMLAH HARI LEMBUR</th><th rowspan="${mx + 2}">JUMLAH UANG MAKAN LEMBUR (Rp)</th><th rowspan="${mx + 2}">JUMLAH KOTOR (Rp)</th><th rowspan="${mx + 2}">PPh (Rp)</th><th rowspan="${mx + 2}">JUMLAH BERSIH (Rp)</th><th rowspan="${mx + 2}">TANDA TANGAN</th></tr>
     <tr>${M.bulan.map(b => `<th colspan="7">${BLN[b.m].toUpperCase()}</th>`).join('')}</tr>
     ${Array.from({ length: mx }, (_, r) => `<tr>${minggu.map(w => (w[r] || Array(7).fill(0)).map(d => `<th class="tg">${d || ''}</th>`).join('')).join('')}</tr>`).join('')}</thead>`;
@@ -2067,7 +2069,7 @@ function dokKuitansi(M) {
       <tr><td class="l">Untuk pembayaran</td><td>:</td><td>Belanja Uang Makan Lembur ${esc(periode)} pada ${esc(TEKS.skpd)} TA. ${th}</td></tr>
       <tr><td class="l">Untuk kegiatan</td><td>:</td><td>${bl(M.subRow.kegiatan)}</td></tr>
       <tr><td class="l">Untuk sub. kegiatan</td><td>:</td><td>${bl(M.subRow.sub_kegiatan || M.subRow.nama)}</td></tr></table></td>
-    <td class="r"><div class="kecil">Barang dimaksud telah dibukukan<br>ke buku persediaan inventaris<br>pada tanggal</div><br><table class="f pot">
+    <td class="r"><div class="kecil bts">Barang dimaksud telah dibukukan<br>ke buku persediaan inventaris<br>pada tanggal</div><table class="f pot">
       <tr><td>Jumlah kotor</td><td>Rp</td><td class="n">${angka(t.kotor)}</td></tr><tr><td>Potongan</td><td>Rp</td><td class="n">${angka(t.pph)}</td></tr><tr><td>Dibayarkan</td><td>Rp</td><td class="n"><b>${angka(t.bersih)}</b></td></tr>
       <tr><td colspan="3">Perincian potongan :</td></tr><tr><td>- PPh 21</td><td>Rp</td><td class="n">${angka(t.pph)}</td></tr><tr><td>- PPh 22</td><td>Rp</td><td></td></tr><tr><td>- PPh 23</td><td>Rp</td><td></td></tr><tr><td>- PPN</td><td>Rp</td><td></td></tr>
       <tr><td></td><td></td><td class="n" style="border-top:1px solid #000">${angka(t.pph)}</td></tr></table></td></tr>

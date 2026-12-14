@@ -130,3 +130,11 @@ Mengganti ikon: ganti berkas di folder `ikon/` (nama sama; PNG persegi 192, 512,
 - **Surat Tugas** dan **Surat Perintah Lembur** kini tercetak **12 pt Times New Roman** (judul 13 pt), seragam pada bagian Dasar, Kepada, Untuk, dan Keterangan. Bila isinya terlalu banyak untuk satu halaman, seluruh huruf mengecil bersama dengan perbandingan yang sama (paling kecil 8 pt) agar tetap satu halaman.
 - Perbaikan ini juga mengembalikan ukuran huruf tabel pada SPD, Kuitansi, RPD, dan dokumen SPJ lembur yang sebelumnya ikut mengecil saat dicetak.
 - Saat mencetak, pilih skala **100%** (bukan "Fit to page"). Cukup ganti `index.html`; tidak ada perubahan SQL.
+
+## Pembaruan: Rincian lembur, kuitansi, dan tanda tangan Surat Tugas
+
+- **Daftar Rincian Penerimaan Uang Makan Lembur**: kolom *Nama* dipersempit dan kolom *Tanda Tangan* dilebarkan (berlaku untuk rekap 1, 2, dan 3 bulan).
+- **Kuitansi** (SPPD dan uang makan lembur): ada garis pembatas di bawah keterangan "Barang-barang termaksud telah dibukukan ke buku persediaan…", serta garis tegak pemisah antara KPA, PPTK, dan Bendahara (sejajar dengan kolom di atasnya).
+- **Surat Tugas**: nama penandatangan kini bergaris bawah dan NIP diawali "NIP.".
+- Cukup ganti `index.html`; tidak ada perubahan SQL.
+
