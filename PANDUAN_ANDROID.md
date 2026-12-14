@@ -138,3 +138,9 @@ Mengganti ikon: ganti berkas di folder `ikon/` (nama sama; PNG persegi 192, 512,
 - **Surat Tugas**: nama penandatangan kini bergaris bawah dan NIP diawali "NIP.".
 - Cukup ganti `index.html`; tidak ada perubahan SQL.
 
+## Pembaruan: Kuitansi disamakan dengan form acuan
+
+- **Kuitansi SPPD** dan **kuitansi uang makan lembur** kini mengikuti form acuan (Google Sheets dan A2) sampai ke garis, kolom, dan barisnya: garis **ganda** di bawah kop dan di sekeliling kotak "Barang-barang termaksud…" pada kuitansi SPPD; garis **tunggal** pada kuitansi lembur; garis pendek di bawah *Potongan* dan *PPN*; kotak *Tanggal/Paraf* (SPPD) atau *Tgl./PARAF* (lembur); serta baris tanda tangan dengan kolom ke-4 yang kosong.
+- Perincian potongan SPPD kini berbentuk kolom *Rp* dan angka rata kanan; kuitansi lembur memuat "Bukti terlampir" pada isian *Nama*, dan NIP penandatangan dicetak tebal.
+- Kuitansi SPPD memakai huruf **Arial Narrow** (bila tidak ada di perangkat, otomatis diganti Arial yang dipersempit). Saat mencetak, pilih skala **100%**.
+- Cukup ganti `index.html`; tidak ada perubahan SQL.

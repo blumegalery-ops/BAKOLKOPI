@@ -1380,12 +1380,7 @@ const CSS_CETAK = `<style id="css-cetak">
 .arial,.arial *{font-family:Arial,Helvetica,sans-serif}.arial{font-size:10pt}
 .kertas .g{border-collapse:collapse;width:100%;table-layout:auto}.kertas .g>tbody>tr>td,.kertas .g>thead>tr>th,.kertas .g>tbody>tr>th{border:1px solid #000;padding:3px 5px}.kertas .g th{text-align:center;font-weight:bold;color:#000;background:#fff;text-transform:none;font-size:inherit;letter-spacing:0}.kertas .f{border-collapse:collapse;width:100%}.kertas .f td{border:0;padding:1px 3px;vertical-align:top}.kertas .f td:first-child{white-space:nowrap}
 .kertas .c{text-align:center}.kertas .n{text-align:right;white-space:nowrap}.kertas .kecil{font-size:9pt}
-.kui .kb td{vertical-align:top}.kui .kfl{display:flex;gap:10px;align-items:center}.kui .kopk{border-bottom:0}.kui .kopk img{height:15mm}.kui .jd{font-weight:bold;text-decoration:underline;margin-bottom:8px}
-.kui .f td.l{width:120px}.kui .pot td{white-space:nowrap;font-size:9pt}.kui .kb{table-layout:fixed}.kui .f td.l{white-space:nowrap}.rek .g{table-layout:fixed}.rek .g td,.rek .g th{word-break:break-word}.kui .stempel{font:bold 15pt Arial;letter-spacing:1px;-webkit-text-stroke:1px #000;color:#fff;margin-bottom:6px}
-.kui .kotak{border:1px solid #000;padding:6px}.kui .ttd3 .ruang{height:60px}
-.kui .bts{border-bottom:1px solid #000;margin:0 -5px 6px;padding:0 5px 12px}
-.kui .ttd3{padding:0!important}.kui .ttd3 .f{table-layout:fixed;border-collapse:collapse}.kui .ttd3 .f td{padding:3px 5px}.kui .ttd3 .f td:nth-child(1){width:30%}.kui .ttd3 .f td:nth-child(2){width:34%}.kui .ttd3 .f td:nth-child(3){width:36%}   /* sejajar dengan kolom di atasnya */.kui .ttd3 .f td+td{border-left:1px solid #000}
-.rpd .g td.n{text-align:right}.rpd .tt td{padding:2px 4px}.rpd .ruang{height:55px}
+.rek .g{table-layout:fixed}.rek .g td,.rek .g th{word-break:break-word}.rpd .g td.n{text-align:right}.rpd .tt td{padding:2px 4px}.rpd .ruang{height:55px}
 .rek{font-size:9.5pt}.rek .rk-judul{text-align:center;font-weight:bold;font-size:10.5pt;line-height:1.5;margin:6px 0 18px}
 .rek .g.rk{table-layout:fixed;width:100%}.rek .g.rk>tbody>tr>td,.rek .g.rk>thead>tr>th{font-size:8pt;padding:3px 1px;white-space:normal;padding:3px 4px;overflow-wrap:anywhere}.rek .g.rk>tbody>tr>td.n{white-space:nowrap}.rek .g.rk>tbody>tr>td.c{text-align:center}.rek .rk-tot td{font-weight:bold}
 .rek .rk-ttd{width:100%;table-layout:fixed;margin-top:16px;border-collapse:collapse}.rek .rk-ttd td{width:50%;text-align:center;vertical-align:top;padding:0 6px;border:0}.rek .rk-jb{min-height:3.6em}.rek .rk-ruang{height:48px}
@@ -1400,6 +1395,76 @@ const CSS_CETAK = `<style id="css-cetak">
 .kertas.st .f td.l{width:5.4em}.kertas.st .f td.l2{width:4.4em}.kertas.st .f td.t{width:.8em}.kertas.st .f td.no{width:1.6em}
 /* aturan cetak umum aplikasi (table{font-size:11px}) hanya untuk tabel daftar di layar aplikasi, bukan untuk tabel di dalam lembar dokumen */
 @media print{.kertas table{font-size:inherit}.kertas.st{width:auto;min-height:0;padding:0}}
+/* ===== Kuitansi SPPD (ks-) dan kuitansi lembur (kl-): kerangka garis mengikuti form acuan; ukuran dalam em, lebar dalam persen ===== */
+@font-face{font-family:KxN;src:local("Arial Narrow"),local("ArialNarrow"),local("Liberation Sans Narrow"),local("Arimo Narrow")}
+@font-face{font-family:KxN;font-weight:700;src:local("Arial Narrow Bold"),local("ArialNarrow-Bold"),local("Liberation Sans Narrow Bold")}
+@font-face{font-family:KxN;font-style:italic;src:local("Arial Narrow Italic"),local("ArialNarrow-Italic"),local("Liberation Sans Narrow Italic")}
+@font-face{font-family:KxN;font-weight:700;font-style:italic;src:local("Arial Narrow Bold Italic"),local("ArialNarrow-BoldItalic"),local("Liberation Sans Narrow Bold Italic")}
+@font-face{font-family:KxA;size-adjust:82%;src:local("Arial"),local("Liberation Sans"),local("Arimo"),local("Helvetica")}
+@font-face{font-family:KxA;size-adjust:82%;font-weight:700;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Bold")}
+@font-face{font-family:KxA;size-adjust:82%;font-style:italic;src:local("Arial Italic"),local("Arial-ItalicMT"),local("Liberation Sans Italic"),local("Arimo Italic"),local("Helvetica Oblique")}
+@font-face{font-family:KxA;size-adjust:82%;font-weight:700;font-style:italic;src:local("Arial Bold Italic"),local("Arial-BoldItalicMT"),local("Liberation Sans Bold Italic"),local("Arimo Bold Italic"),local("Helvetica Bold Oblique")}
+.kertas.kui{padding:14mm 15mm}
+@media print{.kertas.kui{width:180mm;min-height:0;padding:0;margin:0 1mm}}
+.kx{border:1px solid #000;color:#000;line-height:1.225;box-sizing:border-box;text-align:left}
+.kx *{box-sizing:border-box;margin:0;padding:0}
+.kx i,.kx u{font-family:inherit}
+.kx-s{font-size:9.62pt;font-family:KxN,KxA,Arial,Helvetica,sans-serif}
+.kx-l{font-size:8.05pt;font-family:Arial,"Liberation Sans",Helvetica,sans-serif}
+/* --- SPPD (form Google Sheets): garis ganda di bawah kop, kotak kolom kanan, dan pemisah "Barang-barang termaksud" --- */
+.ks-kop{position:relative;height:calc(5.46em + 3px);border-bottom:3px double #000}
+.ks-logo{position:absolute;left:.7%;top:.55em;height:3.1em}
+.ks-kt{position:absolute;left:8.3%;top:1.06em;width:60%;line-height:1.36em}.ks-kt>b{display:block;font-size:1.05em}
+.ks-b{display:grid;grid-template-columns:35.7% 2.8% 1fr}
+.ks-nm{position:absolute;left:68.2%;top:2.35em;width:30%;line-height:1.34em}.ks-b2{display:grid;grid-template-columns:36.3% 1fr}
+.ks-isi{display:grid;grid-template-columns:67.65% 32.35%;grid-template-rows:minmax(16.78em,auto) 7.66em}
+.ks-kiri{grid-column:1;grid-row:1/3;position:relative;padding-top:.45em}
+.ks-jd{text-align:center;font-weight:bold;font-size:1.18em;line-height:1.27;text-decoration:underline}
+.ks-r{display:grid;grid-template-columns:21.4% 2.1% 1fr;line-height:1.22em}.ks-r>span:first-child{white-space:nowrap;padding-left:.24em}
+.ks-rp{display:inline-block;width:6.3em}.ks-it{padding-left:.47em}.ks-v2{line-height:1.15em}.ks-v2.ks-s{font-size:.9em;line-height:1.1em}
+.ks-stp{position:absolute;left:.2em;top:16.99em;width:14.1em;height:1.9em;display:block}
+.ks-kot{position:absolute;left:.13em;top:18.93em;width:39.5%;height:5.39em;border:1px solid #000;padding:.17em .6em 0}
+.ks-kot>div{display:grid;grid-template-columns:4.25em 1fr;height:1.225em;white-space:nowrap}
+.ks-kanan{grid-column:2;grid-row:1;border-left:3px double #000;border-bottom:3px double #000;min-width:0}
+.ks-t{height:5.46em;border-bottom:3px double #000;padding:1.5em .2em 0 .2em;line-height:1.18}
+.ks-p{display:grid;grid-template-columns:38.3% 17.7% 1fr;height:1.4em;align-items:center}
+.ks-p{position:relative}.ks-p>span{position:relative;top:.13em}.ks-p>span:nth-child(1){padding-left:.2em}.ks-p>span:nth-child(2){padding-left:.55em}.ks-p>span:nth-child(3){text-align:right;padding-right:.26em}
+.ks-p.u::after{content:"";position:absolute;left:38.3%;right:0;bottom:0;border-bottom:1px solid #000}
+.ks-p1{height:1.4em;display:flex;align-items:center;padding:.26em 0 0 .2em}
+.ks-sah{grid-column:2;grid-row:2;text-align:center;padding:.27em 22% 0 0}
+.ks-pen{grid-column:1/3;grid-row:2;margin-left:55.75%;padding-top:1.58em;white-space:nowrap}
+.ks-p3{display:grid;grid-template-columns:6.62em 1fr;line-height:1.56em}.ks-p3:first-child{display:block}.ks-bt{display:inline-block;width:4.2em}
+.ks-ttd{display:grid;grid-template-columns:26.9% 28.4% 23.4% 21.3%;border-top:1px solid #000;height:10.51em}
+.ks-ttd>div{position:relative;text-align:center}.ks-ttd>div+div{border-left:1px solid #000}
+.ks-l{padding-top:.9em;line-height:1.3em}.ks-n{position:absolute;left:0;right:0;bottom:.5em;line-height:1.31em}
+/* --- Lembur (form A2): semua garis tunggal; kolom ke-4 baris tanda tangan terbuka --- */
+.kl-kop{position:relative;height:calc(6.04em + 1px);border-bottom:1px solid #000}
+.kl-logo{position:absolute;left:1.1%;top:.4em;height:4.95em}
+.kl-kt{position:absolute;left:8.3%;top:.33em;width:60%;line-height:1.49em}.kl-kt>div:first-child{font-size:1.1em;line-height:1.355}
+.kl-b{display:grid;grid-template-columns:26.2% 2.7% 1fr}
+.kl-nm{position:absolute;left:75.4%;top:1.79em;width:24%;line-height:1.49em}.kl-nm>div:last-child{font-size:1.1em;line-height:1.355}
+.kl-isi{display:grid;grid-template-columns:75.06% 24.94%;grid-template-rows:minmax(17.62em,auto) 2.42em 7.31em}
+.kl-kiri{grid-column:1;grid-row:1;border-bottom:1px solid #000}
+.kl-jd{display:block;width:max-content;margin:1.24em 0 0 23.85%;font-size:1.1em;line-height:1.227;text-decoration:underline}
+.kl-r{display:grid;grid-template-columns:23.85% 7.45% 1fr}.kl-r>span:first-child{white-space:nowrap;padding-left:.3em}
+.kl-up{min-height:2.45em}.kl-up>span:nth-child(-n+2){align-self:center}.kl-up>span:nth-child(3){align-self:start}
+.kl-t2{grid-column:2/4}
+.kl-bx{display:inline-block;border:1px solid #000;text-align:center;min-width:7.2em;margin-left:-.2em;line-height:1.1}
+.kl-kanan{grid-column:2;grid-row:1/3;border-left:1px solid #000;border-bottom:1px solid #000;min-width:0}
+.kl-bt{height:6.47em;padding:1.25em .2em 0;line-height:1.31}
+.kl-p{display:grid;grid-template-columns:42.7% 11.4% 1fr;height:1.225em}
+.kl-p>span:nth-child(1){padding-left:.2em;white-space:nowrap}.kl-p>span:nth-child(3){text-align:right;padding-right:.28em}
+.kl-p.u,.kl-p.k{position:relative}.kl-p.u::after,.kl-p.k::after{content:"";position:absolute;right:0;bottom:var(--ub,.05em);border-bottom:1px solid #000}.kl-p.u::after{left:54.1%}.kl-p.k::after{left:0;bottom:.04em}
+.kl-p1{height:1.225em;padding-left:.2em}.kl-sp{height:2.6em}.kl-ds{display:inline-block;width:1.1em;font-style:normal}
+.kl-lun{grid-column:1/3;grid-row:2/4;position:relative}
+.kl-stp{position:absolute;left:8.2%;top:.9em;width:17.4em;height:3.6em}
+.kl-kot{position:absolute;left:7.98%;top:4.77em;width:26.5%;height:3.69em;border:1px solid #000;display:grid;grid-template-columns:57.3% 1fr;grid-template-rows:1.23em 1fr}
+.kl-kot>div{text-align:center}.kl-kot>div:nth-child(-n+2){border-bottom:1px solid #000}.kl-kot>div:nth-child(odd){border-right:1px solid #000}
+.kl-pen{grid-column:1/3;grid-row:2/4;margin-left:61%;padding-top:2.52em;white-space:nowrap}
+.kl-pn{display:grid;grid-template-columns:30.3% 3.3% 1fr;line-height:1.225}.kl-pn.t{margin-top:1.235em}
+.kl-ttd{display:grid;grid-template-columns:29.1% 24.4% 23.3% 23.2%;height:9.82em}
+.kl-ttd>div{position:relative;text-align:center}.kl-ttd>div:nth-child(-n+3){border-top:1px solid #000}.kl-ttd>div+div{border-left:1px solid #000}
+.kl-l{padding-top:.1em;line-height:1.225}.kl-n{position:absolute;left:0;right:0;bottom:1.35em;font-size:.9em;font-weight:bold;line-height:1.36}
 </style>`;
 // ======================= Dokumen keuangan & Nota Dinas =======================
 const SATUAN = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
@@ -1428,6 +1493,12 @@ async function pejabatSPJ(k) {
 const ttdBlok = (pj, ext) => `<b><u>${esc(pj?.nama || '…')}</u></b>${ext ? '<br>' + ext : ''}<br>NIP.${esc(pj?.nip || '')}`;
 
 // ---------- Kuitansi (Tanda Bukti Pengeluaran): satu per kegiatan ----------
+// ---------- Kuitansi SPPD & kuitansi lembur ----------
+// Kerangka garis, kolom, dan baris mengikuti form acuan (SPPD = Google Sheets; lembur = A2). Semua ukuran dalam em dan lebar dalam persen.
+const kxAng = n => Number(n) ? angka(n) : '-';
+const kxStempelDatar = () => `<svg class="ks-stp" viewBox="0 0 148 20" preserveAspectRatio="none" aria-hidden="true"><text x="1" y="17.5" textLength="146" lengthAdjust="spacingAndGlyphs" font-weight="bold" font-size="23" fill="#fff" stroke="#000" stroke-width="1" font-family="KxN,KxA,Arial,sans-serif">DIBAYAR LUNAS</text></svg>`;
+const kxStempelBusur = () => `<svg class="kl-stp" viewBox="0 0 155 32" aria-hidden="true"><defs><path id="kxbusur" d="M6,29 Q77.5,1 149,29"/></defs><text font-weight="bold" font-size="15" fill="#fff" stroke="#000" stroke-width=".8" font-family="Arial,sans-serif"><textPath href="#kxbusur" startOffset="50%" text-anchor="middle">DIBAYAR LUNAS</textPath></text></svg>`;
+
 function kuitansi(D, pjSPJ) {
   const { k, ps, tujuan, sub } = D;
   const luar = k.kode_dn === 'L';
@@ -1438,31 +1509,43 @@ function kuitansi(D, pjSPJ) {
   const untuk = `Belanja perjalanan dinas ke ${tj} pada tanggal ${rentangTgl(k.tgl_berangkat, k.tgl_kembali)} a.n. ${p1?.nama_cetak || ''}${ps.length > 1 ? ' beserta rekan-rekan' : ''}`;
   const d = dt(tglSPJ(k));
   const th = String(k.tgl_berangkat).slice(0, 4);
-  return `<section class="kertas arial kui"><table class="g kb"><colgroup><col style="width:30%"><col style="width:34%"><col style="width:36%"></colgroup>
-   <tr><td colspan="2" class="kopk"><div class="kfl"><img src="${logoInstansi()}" alt=""><div style="flex:1"><b>${esc(S.instansi.nama_baris1)}</b><table class="f"><tr><td style="width:110px;white-space:nowrap">Tahun Anggaran</td><td>: ${th}</td></tr><tr><td style="white-space:nowrap">Kode Rekening</td><td>: ${esc(akun)}</td></tr></table></div></div></td>
-     <td class="r"><table class="f"><tr><td style="width:70px;white-space:nowrap">Nomor</td><td>:</td></tr><tr><td style="white-space:nowrap">Lembar ke</td><td>: I/II/III/IV</td></tr></table></td></tr>
-   <tr><td colspan="2" rowspan="1" class="isi"><div class="jd">TANDA BUKTI PENGELUARAN</div>
-     <table class="f">
-      <tr><td class="l">Telah terima dari</td><td>:</td><td>Kuasa Pengguna Anggaran Bag. Prokompim Setda Kab. Batang</td></tr>
-      <tr><td colspan="3">&nbsp;</td></tr>
-      <tr><td class="l">Uang sejumlah</td><td>:</td><td><b>${rpd(total)}</b></td></tr>
-      <tr><td class="l">Terbilang</td><td>:</td><td><i>${esc(terbilangRp(total))}</i></td></tr>
-      <tr><td colspan="3">&nbsp;</td></tr>
-      <tr><td class="l">Untuk pembayaran</td><td>:</td><td>${esc(untuk)}</td></tr>
-      <tr><td colspan="3">&nbsp;</td></tr>
-      <tr><td class="l">Untuk sub kegiatan</td><td>:</td><td>${esc(sub?.sub_kegiatan || SUBKEG[sub?.kode] || sub?.nama || '')}</td></tr></table></td>
-    <td class="r"><div class="kecil bts">Barang-barang termaksud telah dibukukan ke buku persediaan / inventaris pada tgl:</div><table class="f pot">
-      <tr><td>Jumlah Kotor</td><td class="n">${rpd(total)}</td></tr><tr><td>Potongan</td><td class="n">Rp. -</td></tr><tr><td>Dibayarkan</td><td class="n"><b>${rpd(total)}</b></td></tr>
-      <tr><td colspan="2">Perincian Potongan :</td></tr><tr><td>PPN</td><td class="n">Rp. -</td></tr><tr><td>PPh Ps. 21</td><td class="n">Rp. -</td></tr><tr><td>PPh Ps. 22</td><td class="n">Rp. -</td></tr><tr><td>PPh Ps. 23</td><td class="n">Rp. -</td></tr></table></td></tr>
-   <tr><td class="lunas"><div class="stempel">DIBAYAR<br>LUNAS</div><div class="kotak">Tanggal : …………………………<br><br>Paraf &nbsp;&nbsp;&nbsp;&nbsp;: …………………………</div></td>
-     <td class="pen"><div class="c">Batang,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}</div>
-       <table class="f"><tr><td style="width:90px">Tanda Tangan</td><td>: ……………………</td></tr><tr><td>N a m a</td><td>: ${esc(p1?.nama_cetak || '')}</td></tr><tr><td>A l a m a t</td><td>: Setda Kab. Batang</td></tr></table></td>
-     <td class="r">Yang berhak menerima</td></tr>
-   <tr><td colspan="3" class="ttd3"><table class="f"><tr>
-     <td class="c">Setuju dibayarkan<br>Kuasa Pengguna Anggaran<div class="ruang"></div>${ttdBlok(pjSPJ.KPA)}</td>
-     <td class="c">Pejabat Pelaksana<br>Teknis Kegiatan,<div class="ruang"></div>${ttdBlok(pjSPJ.PPTK)}</td>
-     <td class="c">Bendahara Pengeluaran<br>Pembantu,<div class="ruang"></div>${ttdBlok(pjSPJ.BENDAHARA)}</td></tr></table></td></tr>
-  </table></section>`;
+  const baris = (a, c, u) => `<div class="ks-p${u ? ' u' : ''}"><span>${a}</span><span>Rp</span><span>${c}</span></div>`;
+  const ttd = (atas, pj) => `<div><div class="ks-l">${atas}</div><div class="ks-n">${ttdBlok(pj)}</div></div>`;
+  return `<section class="kertas kui"><div class="kx kx-s">
+   <div class="ks-kop"><img class="ks-logo" src="${logoInstansi()}" alt="">
+    <div class="ks-kt"><b>${esc(S.instansi.nama_baris1)}</b>
+     <div class="ks-b"><span>Tahun Anggaran</span><span>:</span><span>${th}</span></div>
+     <div class="ks-b"><span>Kode Rekening</span><span>:</span><span>${esc(akun)}</span></div></div>
+    <div class="ks-nm"><div class="ks-b2"><span>Nomor</span><span>:</span></div><div class="ks-b2"><span>Lembar ke</span><span>: I/II/III/IV</span></div></div></div>
+   <div class="ks-isi">
+    <div class="ks-kiri">
+     <div class="ks-jd">TANDA BUKTI PENGELUARAN</div>
+     <div class="ks-r" style="margin-top:.43em"><span>Telah terima dari</span><span>:</span><span>Kuasa Pengguna Anggaran Bag. Prokompim Setda Kab. Batang</span></div>
+     <div class="ks-r" style="margin-top:2.61em"><span>Uang sejumlah</span><span>:</span><span><b class="ks-rp">Rp.</b><b>${angka(total)},00</b></span></div>
+     <div class="ks-r" style="margin-top:.86em"><span>Terbilang</span><span>:</span><span class="ks-it"><i>${esc(terbilangRp(total))}</i></span></div>
+     <div class="ks-r" style="margin-top:1.69em;height:4.3em"><span>Untuk pembayaran</span><span>:</span><span class="ks-v2${untuk.length > 230 ? ' ks-s' : ''}">${esc(untuk)}</span></div>
+     <div class="ks-r"><span>Untuk sub kegiatan</span><span>:</span><span>${esc(sub?.sub_kegiatan || SUBKEG[sub?.kode] || sub?.nama || '')}</span></div>
+     ${kxStempelDatar()}
+     <div class="ks-kot"><div><span>Tanggal</span><span>: ……………………………</span></div><div style="margin-top:.975em"><span>Paraf</span><span>: ……………………………</span></div></div>
+    </div>
+    <div class="ks-kanan">
+     <div class="ks-t">Barang-barang termaksud telah dibukukan<br>ke buku persediaan / inventaris pada tgl:</div>
+     ${baris('Jumlah Kotor', kxAng(total))}${baris('Potongan', '-', 1)}${baris('Dibayarkan', kxAng(total))}
+     <div class="ks-p1">Perincian Potongan :</div>
+     ${baris('PPN', '-')}${baris('PPh Ps. 21', '-')}${baris('PPh Ps. 22', '-')}${baris('PPh Ps. 23', '-')}
+    </div>
+    <div class="ks-sah">Yang berhak menerima</div>
+    <div class="ks-pen">
+     <div class="ks-p3"><span class="ks-bt">Batang,</span><span>${BLN[d.getUTCMonth()]} ${d.getUTCFullYear()}</span></div>
+     <div class="ks-p3"><span>Tanda Tangan</span><span>……………………………</span></div>
+     <div class="ks-p3"><span>N a m a</span><span>${esc(p1?.nama_cetak || '')}</span></div>
+     <div class="ks-p3"><span>A l a m a t</span><span>Setda Kab. Batang</span></div>
+    </div>
+   </div>
+   <div class="ks-ttd">
+    ${ttd('Setuju dibayarkan<br>Kuasa Pengguna Anggaran', pjSPJ.KPA)}${ttd('Pejabat Pelaksana<br>Teknis Kegiatan,', pjSPJ.PPTK)}${ttd('Bendahara Pengeluaran<br>Pembantu,', pjSPJ.BENDAHARA)}<div></div>
+   </div>
+  </div></section>`;
 }
 
 // ---------- RPD / Lampiran SPD: satu per peserta ----------
@@ -2056,32 +2139,48 @@ function dokTandaTerima(M) {
 function dokKuitansi(M) {
   const t = jumlahKel(M.peg, () => true), th = M.tahun, pj = M.pj, bl = x => esc(x || '');
   const periode = `tanggal ${tglP(M.dari)} s/d ${tglP(M.sampai)}`;
-  return `<section class="kertas arial kui"><table class="g kb"><colgroup><col style="width:30%"><col style="width:34%"><col style="width:36%"></colgroup>
-   <tr><td colspan="2" class="kopk"><div class="kfl"><img src="${logoInstansi()}" alt=""><div style="flex:1"><b>${esc(S.instansi.nama_baris1)}</b><table class="f"><tr><td style="width:110px;white-space:nowrap">TAHUN ANGGARAN</td><td>: ${th}</td></tr><tr><td style="white-space:nowrap">KODE REKENING</td><td>: ${bl(M.rek.kode_rek_lembur)}</td></tr></table></div></div></td>
-     <td class="r"><table class="f"><tr><td style="width:70px;white-space:nowrap">Nomor</td><td>:</td></tr><tr><td style="white-space:nowrap">Lembar</td><td>: I / II / III / IV / V</td></tr></table></td></tr>
-   <tr><td colspan="2" class="isi"><div class="jd">TANDA BUKTI PENGELUARAN</div>
-     <table class="f">
-      <tr><td class="l">Sudah terima dari</td><td>:</td><td><b><i>${esc(kata('terima_dari'))}</i></b></td></tr>
-      <tr><td colspan="3">&nbsp;</td></tr>
-      <tr><td class="l">Uang sebanyak</td><td>:</td><td>Rp <b>${angka(t.kotor)}</b></td></tr>
-      <tr><td></td><td></td><td><i>( ${esc(terbilang(t.kotor))} rupiah )</i></td></tr>
-      <tr><td colspan="3">&nbsp;</td></tr>
-      <tr><td class="l">Untuk pembayaran</td><td>:</td><td>Belanja Uang Makan Lembur ${esc(periode)} pada ${esc(TEKS.skpd)} TA. ${th}</td></tr>
-      <tr><td class="l">Untuk kegiatan</td><td>:</td><td>${bl(M.subRow.kegiatan)}</td></tr>
-      <tr><td class="l">Untuk sub. kegiatan</td><td>:</td><td>${bl(M.subRow.sub_kegiatan || M.subRow.nama)}</td></tr></table></td>
-    <td class="r"><div class="kecil bts">Barang dimaksud telah dibukukan<br>ke buku persediaan inventaris<br>pada tanggal</div><table class="f pot">
-      <tr><td>Jumlah kotor</td><td>Rp</td><td class="n">${angka(t.kotor)}</td></tr><tr><td>Potongan</td><td>Rp</td><td class="n">${angka(t.pph)}</td></tr><tr><td>Dibayarkan</td><td>Rp</td><td class="n"><b>${angka(t.bersih)}</b></td></tr>
-      <tr><td colspan="3">Perincian potongan :</td></tr><tr><td>- PPh 21</td><td>Rp</td><td class="n">${angka(t.pph)}</td></tr><tr><td>- PPh 22</td><td>Rp</td><td></td></tr><tr><td>- PPh 23</td><td>Rp</td><td></td></tr><tr><td>- PPN</td><td>Rp</td><td></td></tr>
-      <tr><td></td><td></td><td class="n" style="border-top:1px solid #000">${angka(t.pph)}</td></tr></table></td></tr>
-   <tr><td class="lunas"><div class="stempel">DIBAYAR<br>LUNAS</div><div class="kotak">Tgl. : ……………………<br><br>PARAF : ………………</div></td>
-     <td class="pen"><div class="c">${esc(KOTA_TTD)},&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${th}</div>
-       <table class="f"><tr><td style="width:90px">Tanda Tangan</td><td>: ……………………</td></tr><tr><td>N a m a</td><td>:</td></tr><tr><td>A l a m a t</td><td>:</td></tr></table></td>
-     <td class="r">Bukti terlampir</td></tr>
-   <tr><td colspan="3" class="ttd3"><table class="f"><tr>
-     <td class="c">Setuju dibayarkan<br>${esc(kata('kpa'))}<div class="ruang"></div>${ttdBlok(pj?.KPA)}</td>
-     <td class="c"><br>${esc(kata('pptk'))}<div class="ruang"></div>${ttdBlok(pj?.PPTK)}</td>
-     <td class="c">Bendahara Pengeluaran<br>Pembantu<div class="ruang"></div>${ttdBlok(pj?.BENDAHARA)}</td></tr></table></td></tr>
-  </table></section>`;
+  const baris = (a, c, u, k) => `<div class="kl-p${u ? ' u' : ''}${k ? ' k' : ''}"><span>${a}</span><span>Rp</span><span>${c}</span></div>`;
+  const pot = a => `<div class="kl-p"><span><i class="kl-ds">-</i>${a}</span><span>Rp</span><span></span></div>`;
+  const ttdL = n => `<b><u>${esc(n?.nama || '…')}</u></b><br>NIP. ${esc(n?.nip || '')}`;
+  const sel = (atas, p) => `<div><div class="kl-l">${atas}</div><div class="kl-n">${ttdL(p)}</div></div>`;
+  const pn = (a, b, t2) => `<div class="kl-pn${t2 ? ' t' : ''}"><span>${a}</span><span>:</span><span>${b}</span></div>`;
+  return `<section class="kertas kui"><div class="kx kx-l">
+   <div class="kl-kop"><img class="kl-logo" src="${logoInstansi()}" alt="">
+    <div class="kl-kt"><div>${esc(S.instansi.nama_baris1)}</div>
+     <div class="kl-b"><span>TAHUN ANGGARAN</span><span>:</span><span>${th}</span></div>
+     <div class="kl-b"><span>KODE REKENING</span><span>:</span><span>${bl(M.rek.kode_rek_lembur)}</span></div></div>
+    <div class="kl-nm"><div>Nomor &nbsp;&nbsp;&nbsp;:</div><div>Lembar : &nbsp;I / II / III / IV / V</div></div></div>
+   <div class="kl-isi">
+    <div class="kl-kiri">
+     <div class="kl-jd">TANDA BUKTI PENGELUARAN</div>
+     <div class="kl-r" style="margin-top:1.32em"><span>Sudah terima dari</span><span>:</span><span><b><i>${esc(kata('terima_dari'))}</i></b></span></div>
+     <div class="kl-r" style="margin-top:1.225em"><span>Uang sebanyak</span><span>: Rp</span><span><b class="kl-bx">${angka(t.kotor)}</b></span></div>
+     <div class="kl-r" style="margin-top:-.08em"><span></span><span class="kl-t2">( ${esc(terbilang(t.kotor))} rupiah )</span></div>
+     <div class="kl-r kl-up" style="margin-top:1.285em"><span>Untuk pembayaran</span><span>:</span><span>Belanja Uang Makan Lembur ${esc(periode)}</span></div>
+     <div class="kl-r" style="margin-top:.18em"><span></span><span></span><span>pada ${esc(TEKS.skpd)} TA. ${th}</span></div>
+     <div class="kl-r"><span>Untuk kegiatan</span><span>:</span><span>${bl(M.subRow.kegiatan)}</span></div>
+     <div class="kl-r"><span>Untuk sub. kegiatan</span><span>:</span><span>${bl(M.subRow.sub_kegiatan || M.subRow.nama)}</span></div>
+    </div>
+    <div class="kl-kanan">
+     <div class="kl-bt">Barang dimaksud telah dibukukan<br>ke buku persediaan inventaris<br>pada tanggal</div>
+     ${baris('Jumlah kotor', angka(t.kotor))}${baris('Potongan', angka(t.pph), 1)}${baris('Dibayarkan', angka(t.bersih), 0, 1)}
+     <div class="kl-sp"></div>
+     <div class="kl-p1">Perincian potongan :</div>
+     <div class="kl-p"><span><i class="kl-ds">-</i>PPh 21</span><span>Rp</span><span>${angka(t.pph)}</span></div>${pot('PPh 22')}${pot('PPh 23')}
+     <div class="kl-p u" style="--ub:-.06em"><span><i class="kl-ds">-</i>PPN</span><span>Rp</span><span></span></div>
+     <div class="kl-p"><span></span><span></span><span>${angka(t.pph)}</span></div>
+    </div>
+    <div class="kl-lun">${kxStempelBusur()}
+     <div class="kl-kot"><div>Tgl.</div><div>PARAF</div><div></div><div></div></div></div>
+    <div class="kl-pen">
+     <div class="kl-pn"><span style="grid-column:1/4">${esc(KOTA_TTD)},&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${th}</span></div>
+     ${pn('Tanda Tangan', '', 1)}${pn('N a m a', 'Bukti&nbsp;&nbsp; terlampir')}${pn('A l a m a t', '')}
+    </div>
+   </div>
+   <div class="kl-ttd">
+    ${sel('Setuju dibayarkan<br>' + esc(kata('kpa')), pj?.KPA)}${sel('<br>' + esc(kata('pptk')), pj?.PPTK)}${sel('Bendahara Pengeluaran<br>Pembantu', pj?.BENDAHARA)}<div></div>
+   </div>
+  </div></section>`;
 }
 
 // 6. Surat Perintah Lembur untuk semua kegiatan pada periode
