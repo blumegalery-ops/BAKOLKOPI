@@ -116,3 +116,11 @@ Mengganti ikon: ganti berkas di folder `ikon/` (nama sama; PNG persegi 192, 512,
 - Master data punya tab baru: **Subbagian** (tambah/ubah sesuai struktur organisasi), **Tarif lembur**, dan **Istilah** (mis. "Subbagian" diganti "Seksi"). Isian **Subbagian tempat bertugas** pada data pegawai menentukan daftar peserta lembur.
 - Sebelum memakai `index.html` baru, jalankan di **Supabase → SQL Editor**, berurutan: `17_lembur_dan_istilah.sql`, lalu `18_data_lembur_batang.sql` (data awal Dokpim; boleh diulang). Prasyarat: `16a` dan `16b` sudah dijalankan. Jangan menjalankan ulang `01_skema.sql`.
 - Pada layar HP, daftar dan formulir lembur tampil sebagai kartu; lembar SPJ diperkecil agar muat, hasil cetak/PDF tetap A4 (rekap berbentuk mendatar).
+
+
+## Pembaruan: Kalender lembur, Reset & Impor
+
+- Halaman **Lembur** kini memiliki **kalender** per bulan: hijau = tidak ada SPPD, kuning = sebagian pegawai sedang SPPD, merah = semua pegawai subbagian itu sedang SPPD, dan tulisan "Lembur" pada tanggal yang sudah ada kegiatan lembur. Klik tanggal untuk melihat rinciannya dan membuat lembur pada tanggal itu. Kalender yang sama tampil di formulir kegiatan lembur.
+- Menu baru **Reset & Impor** (hanya akun **Admin**): cadangan Excel, impor SPPD dari Excel, reset SPPD, reset lembur, dan reset pabrik. Semua reset meminta kata konfirmasi yang diketik persis. **Unduh cadangan lebih dulu.**
+- Sebelum memakai `index.html` baru, jalankan di **Supabase → SQL Editor**: `19_reset_dan_impor.sql` (sesudah `17_lembur_dan_istilah.sql`). Aman diulang. Jangan menjalankan ulang `01_skema.sql`.
+- Di layar HP, kalender dan pratinjau impor tampil memanjang ke bawah; reset sebaiknya dilakukan dari laptop agar peringatannya terbaca jelas.

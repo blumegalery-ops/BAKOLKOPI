@@ -118,6 +118,34 @@ tr.klik{cursor:pointer}tr.klik:hover{background:var(--chip)}
 }
 @media print{header,.alat,#toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}.card{border:0;padding:0}.tbl{overflow:visible}table{font-size:11px}@page{margin:12mm}}
 @media (pointer:coarse){button,.btn,select,input:not([type=checkbox]):not([type=radio]){min-height:40px}input,select,textarea{font-size:16px}.btn{padding:9px 13px;line-height:1.3}nav a{padding-top:10px;padding-bottom:10px}}
+/* kalender lembur (hijau = tidak ada SPPD, kuning = sebagian, merah = semua pegawai SPPD) */
+.kal-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.kal-bar>button{padding:6px 12px}
+.kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.kal .h{font-size:12px;font-weight:600;color:var(--mut);text-align:center;padding:2px 0}.kal .h.w{color:var(--bad)}
+.kal .d{min-height:58px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;cursor:pointer;background:var(--card);text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.kal .d.kosong{visibility:hidden;cursor:default;border:0}
+.kal .d.ok{background:rgba(22,121,74,.15);border-color:rgba(22,121,74,.5)}
+.kal .d.sebagian{background:rgba(230,162,60,.26);border-color:rgba(200,130,20,.65)}
+.kal .d.penuh{background:rgba(179,38,30,.18);border-color:rgba(179,38,30,.6)}
+.kal .d.tanpa{background:var(--chip)}
+.kal .d.w .kt{color:var(--bad)}
+.kal .d .kt{font-weight:600}
+.kal .d.ini .kt{background:var(--pri);color:var(--pri-ink);border-radius:999px;padding:0 7px}
+.kal .d.pilih{outline:2px solid var(--pri);outline-offset:1px}
+.kal .d .sb{font-size:11px;color:var(--mut);line-height:1.15}
+.kal .d .lb,.kal-leg .lb{font-size:11px;font-weight:700;color:var(--pri);line-height:1.15}
+.kal-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+.kal-leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid}
+.kal-leg i.ok{background:rgba(22,121,74,.28);border-color:rgba(22,121,74,.7)}.kal-leg i.sebagian{background:rgba(230,162,60,.45);border-color:rgba(200,130,20,.8)}.kal-leg i.penuh{background:rgba(179,38,30,.32);border-color:rgba(179,38,30,.75)}
+.kal-det{margin-top:12px;border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:10px 12px}
+.kal-det.kal-ok{border-left-color:var(--ok)}.kal-det.kal-sebagian{border-left-color:var(--warn)}.kal-det.kal-penuh{border-left-color:var(--bad)}
+.kal-det ul{margin:4px 0 0;padding-left:18px}.kal-det li{margin:3px 0}
+@media (max-width:640px){.kal{gap:3px}.kal .d{min-height:46px;padding:3px 4px}.kal .d .sb{font-size:10px}.kal .d .lb{font-size:10px}.kal-bar select{max-width:42vw}}
+/* halaman Reset & Impor */
+.bahaya{border-color:var(--bad)}
+.ad-stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.ad-stat div{background:var(--chip);border-radius:10px;padding:10px 12px}.ad-stat b{display:block;font-size:20px}.ad-stat span{font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -246,7 +274,7 @@ function tampilTanpaAkses() {
 function kerangka(aktif, isi) {
   const m = [['kegiatan', 'Kegiatan'], ['lembur', 'Lembur']];
   if (lihatAnggaran()) m.push(['rekap', 'Rekap'], ['anggaran', 'Anggaran'], ['bon', 'Bon'], ['periksa', 'Pemeriksaan'], ['master', 'Master data']);
-  if (boleh('ADMIN')) m.push(['ekspor', 'Ekspor']);
+  if (boleh('ADMIN')) m.push(['ekspor', 'Ekspor'], ['admin', 'Reset & Impor']);
   $('#app').innerHTML = `<header><div class="bar"><div class="brand">${LOGO_APP ? `<img class="logo" src="${LOGO_APP}" alt="">` : ''}<div>SPPD Prokompim<small>Setda Kabupaten Batang</small></div></div>
   <nav>${m.map(([h, t]) => `<a href="#/${h}" class="${aktif === h ? 'on' : ''}">${t}</a>`).join('')}</nav>
   <div class="who">${esc(S.profil.nama)}<br>${esc(S.profil.peran)} · <a href="#" id="out">Keluar</a><br><a href="#" id="pasang" hidden>Pasang di HP</a></div></div></header><main>${isi}</main>`;
@@ -263,7 +291,7 @@ function rute() {
   if (a === 'cetak') return halCetak(+b, h[2] || 'surat-tugas');
   if (a === 'laporan') return halLaporan(+b);
   if (a === 'lembur') {
-    if (b === 'baru') return halFormLembur(null, null);
+    if (b === 'baru') return halFormLembur(null, null, h[2], h[3]);
     if (b === 'ubah') return halFormLembur(+h[2], null);
     if (b === 'salin') return halFormLembur(null, +h[2]);
     if (b === 'sp') return halCetakLembur(+h[2]);
@@ -277,6 +305,7 @@ function rute() {
   if (a === 'periksa') return halPeriksa();
   if (a === 'master') return halMaster(b || 'pegawai');
   if (a === 'ekspor') return halEkspor();
+  if (a === 'admin') return halAdmin();
   halDaftar();
 }
 
@@ -1637,6 +1666,7 @@ async function halLembur() {
   const f = S.fLembur = S.fLembur || { sub: '', bulan: '', cari: '' };
   $('#isi').className = '';
   $('#isi').innerHTML = `<p class="mut" style="margin-top:0">Kegiatan lembur di luar jam kerja. Peserta hanya pegawai yang <b>pada hari itu tidak ada SPPD</b>; uang makan lembur dihitung ${JAM_LEMBUR} jam per hari dan dibayar satu kali per hari. SPJ dibuat per ${kataK('sub')}.</p>
+   <div class="card"><h2 style="margin-top:0">Kalender SPPD dan lembur</h2><div id="lb-kal"></div></div>
    <div class="card alat"><div class="row">
     <div><label>Tahun</label><select id="lb-th">${[tahun - 1, tahun, tahun + 1].map(t => `<option ${t === tahun ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div><label>${esc(kata('sub'))}</label><select id="lb-sub"><option value="">Semua</option>${S.master.sub.map(x => `<option value="${x.id}" ${String(x.id) === String(f.sub) ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select></div>
@@ -1663,14 +1693,100 @@ async function halLembur() {
     });
   };
   tampil();
+  const kal = kalenderLembur($('#lb-kal'), { sub: f.sub, pilihSub: true, tombol: true, gantiSub: s => { f.sub = s ? String(s) : ''; $('#lb-sub').value = f.sub; tampil(); } });
   $('#lb-th').onchange = e => { S.tahun = +e.target.value; halLembur(); };
-  $('#lb-sub').onchange = e => { f.sub = e.target.value; tampil(); };
+  $('#lb-sub').onchange = e => { f.sub = e.target.value; tampil(); kal.ubah({ sub: f.sub }); };
   $('#lb-bln').onchange = e => { f.bulan = e.target.value; tampil(); };
   $('#lb-cari').oninput = e => { f.cari = e.target.value; tampil(); };
 }
 
+// ---------- Kalender lembur: tanggal yang ada SPPD (menurut subbagian) dan yang sudah ada lembur ----------
+async function ambilDataKalender(ym) {
+  const [y, m] = ym.split('-').map(Number), awal = isoTgl(y, m - 1, 1), akhir = isoTgl(y, m - 1, akhirBulan(y, m - 1));
+  const keg = await semuaBaris(() => db.from('kegiatan').select('id,acara,tgl_berangkat,tgl_kembali,status,peserta(pegawai_id)').eq('jenis', 'SPPD').lte('tgl_berangkat', akhir).gte('tgl_kembali', awal).order('tgl_berangkat').order('id'));
+  const lr = await db.from('lembur_kegiatan').select('id,tanggal,acara,sub_bagian_id,lembur_peserta(pegawai_id)').gte('tanggal', awal).lte('tanggal', akhir).order('tanggal').order('id');
+  return { awal, akhir, keg, lembur: lr.error ? [] : lr.data };
+}
+function anggotaKalender(sub, awal, akhir) {   // anggota subbagian + kepalanya (PPTK); bila belum ada anggota yang diatur, semua pegawai aktif
+  const aktif = S.master.peg.filter(p => p.aktif);
+  if (!sub) return aktif;
+  if (!S.master.peg.some(p => p.sub_bagian_id === sub)) return aktif;
+  const kepala = new Set(S.master.pej.filter(x => x.peran === 'PPTK' && x.sub_bagian_id === sub && x.berlaku_dari <= akhir && (!x.berlaku_sampai || x.berlaku_sampai >= awal)).map(x => x.pegawai_id));
+  return aktif.filter(p => p.sub_bagian_id === sub || kepala.has(p.id));
+}
+function hitungKalender(D, sub) {
+  const ang = anggotaKalender(sub, D.awal, D.akhir), idAng = new Set(ang.map(p => p.id));
+  const [y, m] = D.awal.split('-').map(Number), hari = {};
+  for (let d = 1; d <= akhirBulan(y, m - 1); d++) {
+    const t = isoTgl(y, m - 1, d), sppd = new Map(), pergi = new Set();
+    D.keg.forEach(k => {
+      if (k.tgl_berangkat > t || k.tgl_kembali < t) return;
+      const orang = k.peserta.map(p => p.pegawai_id).filter(i => idAng.has(i));
+      if (orang.length) { sppd.set(k.id, { k, orang }); orang.forEach(i => pergi.add(i)); }
+    });
+    const lembur = D.lembur.filter(l => l.tanggal === t && (!sub || l.sub_bagian_id === sub));
+    hari[t] = { t, sppd, n: pergi.size, total: ang.length, lembur, kelas: !ang.length ? 'tanpa' : !pergi.size ? 'ok' : pergi.size >= ang.length ? 'penuh' : 'sebagian' };
+  }
+  return hari;
+}
+function kalenderLembur(host, o = {}) {
+  // o: { sub, tanggal, pilihSub (tampilkan pilihan subbagian), pilih(tglIso) (dipanggil saat tanggal diklik), tombol (tampilkan tombol "Lembur pada tanggal ini") }
+  const st = { sub: o.sub ? +o.sub : '', ym: (o.tanggal || hariIni()).slice(0, 7), pilih: o.tanggal || '', data: null, galat: '', no: 0 };
+  const geser = n => { const [y, m] = st.ym.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + n, 1)); st.ym = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); muat(); };
+  async function muat() {
+    const no = ++st.no; st.galat = ''; gambar();
+    try { const D = await ambilDataKalender(st.ym); if (no !== st.no) return; st.data = D; } catch (e) { if (no !== st.no) return; st.data = null; st.galat = (e && e.message) || String(e); }
+    gambar();
+  }
+  function detail(h) {
+    const nama = i => S.master.peg_by[i]?.nama || '(tidak dikenal)';
+    const sub = st.sub ? S.master.sub_by[st.sub] : null;
+    const ket = { ok: `Tidak ada pegawai yang ber-SPPD pada hari ini: seluruh ${h.total} pegawai${sub ? ' ' + esc(sub.nama) : ''} dapat lembur.`,
+      sebagian: `${h.n} dari ${h.total} pegawai${sub ? ' ' + esc(sub.nama) : ''} sedang SPPD; sisanya (${h.total - h.n} orang) dapat lembur.`,
+      penuh: `Seluruh ${h.total} pegawai${sub ? ' ' + esc(sub.nama) : ''} sedang SPPD, sehingga tidak ada yang dapat lembur.`,
+      tanpa: `Belum ada pegawai yang diatur sebagai anggota ${esc(kataK('sub'))} ini (Master data > Pegawai).` }[h.kelas];
+    const lbBtn = o.tombol && bisaBuat() && h.kelas !== 'penuh' && h.kelas !== 'tanpa' ? `<a class="btn pri" href="#/lembur/baru/${h.t}${st.sub ? '/' + st.sub : ''}">+ Lembur pada tanggal ini</a>` : '';
+    return `<div class="kal-det kal-${h.kelas}"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(tglHari(h.t))}</b>${lbBtn}</div><p style="margin:6px 0">${ket}</p>
+     ${h.sppd.size ? `<div class="mut" style="font-size:12px;margin-top:6px">SPPD pada hari ini</div><ul>${[...h.sppd.values()].map(({ k, orang }) => `<li><b>${esc(k.acara)}</b> <small class="mut">${tgl(k.tgl_berangkat)}${k.tgl_kembali !== k.tgl_berangkat ? ' – ' + tgl(k.tgl_kembali) : ''} · ${esc(STATUS[k.status] || k.status)}</small><br>${esc(orang.map(nama).join(', '))}</li>`).join('')}</ul>` : ''}
+     ${h.lembur.length ? `<div class="mut" style="font-size:12px;margin-top:6px">Lembur pada hari ini</div><ul>${h.lembur.map(l => `<li><b>${esc(l.acara)}</b> <small class="mut">${esc(S.master.sub_by[l.sub_bagian_id]?.nama || '')} · ${l.lembur_peserta.length} orang</small></li>`).join('')}</ul>` : ''}</div>`;
+  }
+  function gambar() {
+    const [y, m] = st.ym.split('-').map(Number), sub = st.sub || '';
+    const H = st.data ? hitungKalender(st.data, st.sub || null) : null, ini = hariIni();
+    const sel = `<select data-k="bln">${BLN.map((b, i) => `<option value="${i + 1}" ${i + 1 === m ? 'selected' : ''}>${b}</option>`).join('')}</select><select data-k="th">${[y - 2, y - 1, y, y + 1, y + 2].map(t => `<option ${t === y ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+    const minggu = mingguBulan(y, m - 1);
+    const sel2 = o.pilihSub ? `<div><label>${esc(kata('sub'))}</label><select data-k="sub"><option value="">Semua pegawai</option>${S.master.sub.map(x => `<option value="${x.id}" ${x.id === st.sub ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select></div>` : '';
+    host.innerHTML = `<div class="kal-bar"><button data-k="m" title="Bulan sebelumnya">‹</button><div class="row" style="gap:6px">${sel}</div><button data-k="p" title="Bulan berikutnya">›</button><button data-k="ini">Bulan ini</button>${sel2}${st.data ? '' : `<span class="mut">${st.galat ? '' : 'Memuat…'}</span>`}</div>
+     ${st.galat ? `<div class="warn">${esc(st.galat)}</div>` : ''}
+     <div class="kal">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((x, i) => `<div class="h ${i > 4 ? 'w' : ''}">${x}</div>`).join('')}${minggu.flat().map((d, i) => {
+      if (!d) return '<div class="d kosong"></div>';
+      const t = isoTgl(y, m - 1, d), h = H && H[t];
+      const kls = h ? h.kelas : 'tanpa';
+      return `<button class="d ${kls} ${i % 7 > 4 ? 'w' : ''} ${t === ini ? 'ini' : ''} ${t === st.pilih ? 'pilih' : ''}" data-t="${t}" title="${esc(tglHari(t))}"><span class="kt">${d}</span>${h && h.n ? `<span class="sb">SPPD ${h.n}/${h.total}</span>` : ''}${h && h.lembur.length ? `<span class="lb">Lembur${h.lembur.length > 1 ? ' ×' + h.lembur.length : ''}</span>` : ''}</button>`;
+    }).join('')}</div>
+     <div class="kal-leg"><span><i class="ok"></i>Tidak ada SPPD</span><span><i class="sebagian"></i>Sebagian pegawai SPPD</span><span><i class="penuh"></i>Semua pegawai SPPD</span><span><b class="lb">Lembur</b> sudah ada kegiatan lembur</span></div>
+     <div id="kal-det">${H && st.pilih && H[st.pilih] ? detail(H[st.pilih]) : '<p class="mut" style="margin:10px 0 0">Klik sebuah tanggal untuk melihat siapa yang sedang SPPD dan lembur pada hari itu.</p>'}</div>`;
+    host.querySelector('[data-k=m]').onclick = () => geser(-1);
+    host.querySelector('[data-k=p]').onclick = () => geser(1);
+    host.querySelector('[data-k=ini]').onclick = () => { st.ym = hariIni().slice(0, 7); muat(); };
+    host.querySelector('[data-k=bln]').onchange = e => { st.ym = y + '-' + String(e.target.value).padStart(2, '0'); muat(); };
+    host.querySelector('[data-k=th]').onchange = e => { st.ym = e.target.value + '-' + String(m).padStart(2, '0'); muat(); };
+    const s = host.querySelector('[data-k=sub]'); if (s) s.onchange = e => { st.sub = e.target.value ? +e.target.value : ''; if (o.gantiSub) o.gantiSub(st.sub); gambar(); };
+    host.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { st.pilih = b.dataset.t; if (o.pilih) o.pilih(st.pilih); gambar(); });
+  }
+  muat();
+  return {
+    ubah({ sub, tanggal }) {   // dipanggil formulir bila subbagian atau tanggal diganti di luar kalender
+      let muatUlang = false;
+      if (sub !== undefined && +sub !== st.sub) { st.sub = sub ? +sub : ''; if (st.data) gambar(); }
+      if (tanggal !== undefined) { st.pilih = tanggal || ''; if (tanggal && tanggal.slice(0, 7) !== st.ym) { st.ym = tanggal.slice(0, 7); muatUlang = true; } }
+      muatUlang ? muat() : gambar();
+    }
+  };
+}
+
 // ---------- Formulir kegiatan lembur ----------
-async function halFormLembur(id, salinId) {
+async function halFormLembur(id, salinId, tglAwal, subAwal) {
   kerangka('lembur', '<div class="mut">Memuat…</div>');
   let lama = null;
   try {
@@ -1682,12 +1798,13 @@ async function halFormLembur(id, salinId) {
   if (id && lama.dikunci_pada) { toast('Kegiatan ini sudah dikunci (SPJ sudah dibuat). Minta Bendahara atau Admin membuka kunci periodenya.', true); location.hash = '#/lembur'; return; }
   const ps0 = lama ? [...lama.lembur_peserta].sort((a, b) => a.urutan - b.urutan).map(p => p.pegawai_id) : [];
   const st = {
-    sub: lama?.sub_bagian_id || +S.fLembur?.sub || S.master.sub[0]?.id, tanggal: salinId ? '' : (lama?.tanggal || hariIni()), mulai: lama?.jam_mulai?.slice(0, 5) || '16:00', selesai: lama?.jam_selesai?.slice(0, 5) || '19:00',
+    sub: lama?.sub_bagian_id || +subAwal || +S.fLembur?.sub || S.master.sub[0]?.id, tanggal: salinId ? '' : (lama?.tanggal || (/^\d{4}-\d{2}-\d{2}$/.test(tglAwal || '') ? tglAwal : '') || hariIni()), mulai: lama?.jam_mulai?.slice(0, 5) || '16:00', selesai: lama?.jam_selesai?.slice(0, 5) || '19:00',
     tempat: lama?.tempat || '', acara: lama?.acara || '', urut: salinId ? '' : (lama?.no_sp_urut || ''), kode: lama?.kode_surat || KODE_SURAT_LEMBUR, tglsp: salinId ? '' : (lama?.tgl_sp || ''),
     sel: new Set(ps0), semua: false, cari: '', tidak: new Map()
   };
   const tambahJam = (hhmm, n) => { const [h, m] = hhmm.split(':').map(Number); const t = (h * 60 + m + n * 60) % 1440; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
   $('main').innerHTML = `<div class="row" style="justify-content:space-between"><h1>${id ? 'Ubah' : salinId ? 'Salin' : 'Tambah'} kegiatan lembur</h1><a href="#/lembur">← Batal</a></div>
+   <div class="card"><h2 style="margin-top:0">Kalender SPPD</h2><p class="mut" style="margin-top:0">Klik tanggal untuk mengisi tanggal lembur. Hijau: tidak ada SPPD; kuning: sebagian pegawai ${esc(kataK('sub'))} sedang SPPD; merah: semuanya sedang SPPD.</p><div id="lf-kal"></div></div>
    <div class="card"><div class="grid">
      <div><label>${esc(kata('sub'))} *</label><select id="lf-sub">${S.master.sub.map(x => `<option value="${x.id}" ${x.id === st.sub ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select></div>
      <div><label>Tanggal lembur *</label><input type="date" id="lf-tgl" value="${esc(st.tanggal)}"></div>
@@ -1705,6 +1822,7 @@ async function halFormLembur(id, salinId) {
     <div class="tbl"><table class="kartu-m"><thead><tr><th></th><th>Nama</th><th>Jabatan</th><th>Golongan</th><th class="n">Uang makan</th><th class="n">PPh 21</th><th>Keterangan</th></tr></thead><tbody id="lf-peg"></tbody></table></div>
     <div id="lf-ring" style="margin-top:10px"></div>
     <div class="row" style="margin-top:12px"><button class="pri" id="lf-simpan">Simpan</button><a class="btn" href="#/lembur">Batal</a></div></div>`;
+  const kal = kalenderLembur($('#lf-kal'), { sub: st.sub, tanggal: st.tanggal, pilih: t => { $('#lf-tgl').value = t; st.tanggal = t; muatTidak(); } });
   const hitung = (p) => {
     const tg = st.tanggal, r = tg ? riwayatPada(p.id, tg) : null;
     if (!tg) return { ket: 'Isi tanggal dahulu' };
@@ -1744,8 +1862,8 @@ async function halFormLembur(id, salinId) {
     } catch (e) { galat(e); }
     gambarPeg();
   };
-  $('#lf-sub').onchange = e => { st.sub = +e.target.value; gambarPeg(); };
-  $('#lf-tgl').onchange = e => { st.tanggal = e.target.value; muatTidak(); };
+  $('#lf-sub').onchange = e => { st.sub = +e.target.value; gambarPeg(); kal.ubah({ sub: st.sub }); };
+  $('#lf-tgl').onchange = e => { st.tanggal = e.target.value; muatTidak(); kal.ubah({ tanggal: st.tanggal }); };
   $('#lf-jm').onchange = e => { const lamaMulai = st.mulai; st.mulai = e.target.value; if (st.mulai && (!st.selesai || st.selesai === tambahJam(lamaMulai, JAM_LEMBUR))) { st.selesai = tambahJam(st.mulai, JAM_LEMBUR); $('#lf-js').value = st.selesai; } };
   $('#lf-js').onchange = e => { st.selesai = e.target.value; };
   $('#lf-cari').oninput = e => { st.cari = e.target.value; gambarPeg(); };
@@ -1978,7 +2096,7 @@ async function halSPJLembur() {
     } catch (e) { M = null; $('#sp-info').innerHTML = galatBelumPasang(e) ? `<div class="warn">${esc(LEMBUR_BELUM_PASANG)}</div>` : ''; if (!galatBelumPasang(e)) galat(e); return; }
     const t = jumlahKel(M.peg, () => true), terkunci = M.ks.length && M.ks.every(k => k.dikunci_pada), sebagian = !terkunci && M.ks.some(k => k.dikunci_pada), w = [];
     if (M.bentrok.length) w.push(`<div class="err"><b>Bentrok dengan SPPD.</b> Pegawai berikut tercatat lembur pada hari yang sama dengan SPPD-nya; ubah salah satunya sebelum SPJ dicetak:<br>${M.bentrok.map(b => `${esc(tgl(b.tanggal))} — ${esc(b.nama)} (SPPD "${esc(b.acara_sppd)}", ${esc(STATUS[b.status_sppd] || b.status_sppd)})`).join('<br>')}</div>`);
-    if (!M.rek.kode_rek_lembur) w.push(`<div class="warn">Kode rekening lembur ${esc(kataK('sub'))} ini belum diisi untuk TA. ${tahun} (Master data > Kode rekening). Kuitansi akan kosong pada kode rekening.</div>`);
+    if (!M.rek.kode_rek_lembur) w.push(`<div class="warn">Kode rekening lembur ${esc(kataK('sub'))} ini belum diisi untuk TA. ${M.tahun} (Master data > Kode rekening). Kuitansi akan kosong pada kode rekening.</div>`);
     if (!M.pj?.KPA || !M.pj?.PPTK || !M.pj?.BENDAHARA) w.push(`<div class="warn">Pejabat belum lengkap pada ${esc(tglP(tglDok))} (${[!M.pj?.KPA && 'KPA', !M.pj?.PPTK && 'PPTK', !M.pj?.BENDAHARA && 'Bendahara'].filter(Boolean).join(', ')}). Lengkapi di Master data > Pejabat.</div>`);
     $('#sp-info').innerHTML = `<div class="grid" style="margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${[['Kegiatan lembur', M.ks.length], ['Pegawai', M.peg.length], ['Orang-hari', t.n], ['Uang makan (kotor)', rp(t.kotor)], ['PPh 21', rp(t.pph)], ['Dibayarkan', rp(t.bersih)]].map(([a, b]) => `<div class="card" style="margin:0"><div class="mut" style="font-size:12px">${a}</div><b style="font-size:18px">${b}</b></div>`).join('')}</div>
       ${terkunci ? `<div class="warn">Periode ini <b>terkunci</b> (SPJ sudah dibuat): kegiatan tidak dapat diubah atau dihapus.</div>` : sebagian ? '<div class="warn">Sebagian kegiatan pada periode ini sudah terkunci.</div>' : ''}${w.join('')}`;
@@ -2275,6 +2393,302 @@ async function halEkspor() {
       a.download = `SPPD_Prokompim_${f.dari.slice(0, 4)}${f.dari.slice(0, 4) !== f.sampai.slice(0, 4) ? '-' + f.sampai.slice(0, 4) : ''}_${new Date().toISOString().slice(0, 10)}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       $('#e-info').textContent = `Selesai: ${D.keg.length} kegiatan, ${D.ps.length} peserta.`; toast('Berkas Excel diunduh');
     } catch (e) { galat(e); $('#e-info').textContent = ''; } finally { b.disabled = false; }
+  };
+}
+
+const RESET_SQL = '19_reset_dan_impor.sql';
+// ======================= Admin: cadangan, impor SPPD dari Excel, dan reset data =======================
+const nm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const IMPOR_KOLOM = [   // [kunci, judul kolom, tingkat (K = kegiatan, P = peserta), wajib, contoh, keterangan, alias judul]
+  ['no', 'No Kegiatan', 'K', true, '1', 'Nomor bebas untuk mengelompokkan: baris dengan nomor sama = satu kegiatan (satu baris per peserta). Boleh dikosongkan pada baris peserta berikutnya.', ['no kegiatan', 'no', 'nomor']],
+  ['acara', 'Acara', 'K', true, 'Rapat koordinasi pelaksanaan kegiatan', 'Nama kegiatan/acara perjalanan dinas.', ['acara', 'kegiatan', 'uraian']],
+  ['tempat_surat', 'Tempat (untuk surat)', 'K', false, 'Kecamatan Contoh Satu', 'Teks tempat tujuan yang tampil di surat.', ['tempat untuk surat', 'tempat', 'tempat surat']],
+  ['tgl_berangkat', 'Tanggal Berangkat', 'K', true, '2026-03-10', 'Format 2026-03-10, 10/03/2026, atau 10 Maret 2026 (sel tanggal Excel juga boleh).', ['tanggal berangkat', 'tgl berangkat', 'berangkat']],
+  ['tgl_kembali', 'Tanggal Kembali', 'K', true, '2026-03-10', 'Sama dengan tanggal berangkat bila pulang-pergi.', ['tanggal kembali', 'tgl kembali', 'kembali']],
+  ['jam_mulai', 'Jam Mulai', 'K', false, '08.00', 'Contoh 08.00 atau 08:00.', ['jam mulai']],
+  ['jam_selesai', 'Jam Selesai', 'K', false, '', 'Kosong = "Selesai".', ['jam selesai']],
+  ['sub', 'Subbagian', 'K', true, '', 'Kode atau nama persis seperti di sheet Daftar.', ['subbagian', 'sub bagian', 'kode subbagian']],
+  ['tujuan', 'Tujuan', 'K', true, 'Kecamatan Contoh Satu', 'Nama persis seperti di sheet Daftar. Beberapa tujuan dipisah titik koma (;).', ['tujuan']],
+  ['kendaraan', 'Kendaraan', 'K', false, '', 'Jenis dan nopol seperti di sheet Daftar (kosong = tanpa kendaraan).', ['kendaraan']],
+  ['dasar', 'Dasar Penugasan', 'K', false, 'Nota Dinas', 'Dasar penugasan pada surat tugas.', ['dasar penugasan', 'dasar']],
+  ['no_st', 'No Urut Surat Tugas', 'K', false, '12', 'Angka urut surat tugas (diisi manual).', ['no urut surat tugas', 'no surat tugas', 'nomor surat tugas']],
+  ['tgl_st', 'Tanggal Surat Tugas', 'K', false, '', 'Kosong = tanggal berangkat.', ['tanggal surat tugas', 'tgl surat tugas']],
+  ['status', 'Status', 'K', false, 'Draft', 'Draft (bawaan), Terverifikasi, Dicetak, atau Dicairkan. Diajukan/Dikembalikan diimpor sebagai Draft.', ['status']],
+  ['tgl_spj', 'Tanggal SPJ', 'K', false, '', 'Untuk status Dicetak/Dicairkan; kosong = tanggal kembali.', ['tanggal spj', 'tgl spj']],
+  ['pegawai', 'Pegawai (NIP atau Nama)', 'P', true, '', 'NIP (tanpa spasi) atau nama persis seperti di sheet Daftar. Satu baris per peserta; urutan baris = urutan peserta.', ['pegawai nip atau nama', 'pegawai', 'nip', 'nama', 'nama pegawai', 'nip nama']],
+  ['pengikut', 'Pengikut', 'P', false, '', 'Isi "Ya" bila pengikut. Non-ASN selalu pengikut; PPPK otomatis pengikut bila ada ASN.', ['pengikut']],
+  ['transport', 'Transport', 'P', false, '', 'Rupiah (angka).', ['transport']],
+  ['inap', 'Penginapan', 'P', false, '', 'Rupiah (angka).', ['penginapan', 'inap']],
+  ['kontribusi', 'Kontribusi', 'P', false, '', 'Rupiah (angka).', ['kontribusi']],
+  ['representasi', 'Representasi', 'P', false, '', 'Rupiah (angka).', ['representasi']]
+];
+const nilaiSel = v => {
+  if (v == null) return '';
+  if (v instanceof Date) return v;
+  if (typeof v === 'object') return v.result !== undefined ? nilaiSel(v.result) : v.richText ? v.richText.map(x => x.text).join('') : v.text !== undefined ? nilaiSel(v.text) : v.hyperlink ? String(v.hyperlink) : '';
+  return v;
+};
+const BLN_ID = Object.fromEntries(BLN.flatMap((b, i) => [[b.toLowerCase(), i + 1], [b.toLowerCase().slice(0, 3), i + 1]]));
+function bacaTgl(v) {   // -> 'YYYY-MM-DD', '' (kosong), atau null (tidak valid)
+  v = nilaiSel(v);
+  if (v === '' || v == null) return '';
+  const tuju = (y, m, d) => { if (y < 100) y += 2000; const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? isoTgl(y, m - 1, d) : null; };
+  if (v instanceof Date) return isNaN(v) ? null : tuju(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate());
+  if (typeof v === 'number') { if (v < 20000 || v > 80000) return null; const t = new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 86400000); return tuju(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
+  const s = String(v).trim().toLowerCase().replace(/^[a-z]+,\s*/, ''); let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return tuju(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/))) return tuju(+m[3], +m[2], +m[1]);
+  if ((m = s.match(/^(\d{1,2})\s+([a-z]+)\.?\s+(\d{4})$/)) && BLN_ID[m[2]]) return tuju(+m[3], BLN_ID[m[2]], +m[1]);
+  return null;
+}
+function bacaJam(v) {   // -> 'HH:MM', '' atau null
+  v = nilaiSel(v);
+  if (v === '' || v == null) return '';
+  const f = (h, m) => h < 24 && m < 60 ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') : null;
+  if (v instanceof Date) return isNaN(v) ? null : f(v.getUTCHours(), v.getUTCMinutes());
+  if (typeof v === 'number') { if (v < 0 || v >= 1) return null; const mnt = Math.round(v * 1440); return f(Math.floor(mnt / 60) % 24, mnt % 60); }
+  const m = String(v).match(/(\d{1,2})\s*[:.]\s*(\d{2})/);
+  return m ? f(+m[1], +m[2]) : null;
+}
+const bacaAngka = v => { v = nilaiSel(v); if (v === '' || v == null) return 0; if (typeof v === 'number') return Math.max(0, Math.round(v)); const d = String(v).replace(/[^\d]/g, ''); return d ? parseInt(d, 10) : 0; };
+const bacaStatus = v => {
+  const s = nm(nilaiSel(v));
+  if (!s || s === 'draft') return { st: 'DRAFT' };
+  if (['diajukan', 'dikembalikan'].includes(s)) return { st: 'DRAFT', cat: `Status "${nilaiSel(v)}" diimpor sebagai Draft.` };
+  const p = { terverifikasi: 'TERVERIFIKASI', dicetak: 'DICETAK', dicairkan: 'DICAIRKAN' }[s];
+  return p ? { st: p } : { galat: `Status "${nilaiSel(v)}" tidak dikenal (Draft, Terverifikasi, Dicetak, Dicairkan).` };
+};
+
+function bacaLembarImpor(ws) {   // -> daftar baris {r, nilai:{kunci: sel}}
+  const alias = {}; IMPOR_KOLOM.forEach(c => { [...c[6], nm(c[1]), ...(c[0] === 'sub' ? [nm(kata('sub')), nm('kode ' + kata('sub'))] : [])].forEach(a => { alias[nm(a)] = c[0]; }); });
+  let hdr = 0, peta = {};
+  for (let r = 1; r <= Math.min(ws.rowCount, 15) && !hdr; r++) {
+    const m = {}; ws.getRow(r).eachCell((cell, c) => { const k = alias[nm(nilaiSel(cell.value))]; if (k && !(k in m)) m[k] = c; });
+    if (m.acara && m.pegawai && m.tgl_berangkat) { hdr = r; peta = m; }
+  }
+  if (!hdr) throw new Error('Judul kolom tidak ditemukan. Gunakan format dari tombol "Unduh format Excel" (kolom Acara, Tanggal Berangkat, dan Pegawai wajib ada).');
+  const out = [];
+  for (let r = hdr + 1; r <= ws.rowCount; r++) {
+    const nilai = {}; let ada = false;
+    for (const [k, c] of Object.entries(peta)) { const v = nilaiSel(ws.getRow(r).getCell(c).value); nilai[k] = v; if (v !== '' && v != null) ada = true; }
+    if (ada) out.push({ r, nilai });
+  }
+  return out;
+}
+function susunImpor(baris) {   // -> daftar kegiatan {no, nomorBaris, label, galat[], catatan[], payload}
+  const kelompok = []; let akhir = null;
+  baris.forEach(b => {
+    const no = String(b.nilai.no ?? '').trim(), acara = String(b.nilai.acara ?? '').trim();
+    const baru = !akhir || (no && no !== akhir.no) || (!no && acara && !(acara === akhir.acara));
+    if (baru) { akhir = { no: no || ('baris ' + b.r), acara, baris: [] }; kelompok.push(akhir); }
+    akhir.baris.push(b);
+  });
+  const sub = S.master.sub, tuj = S.master.tuj, kend = S.master.kend, peg = S.master.peg;
+  const pertama = (g, k) => { for (const b of g.baris) { const v = b.nilai[k]; if (v !== '' && v != null) return v; } return ''; };
+  return kelompok.map(g => {
+    const galat = [], catatan = [], K = {};
+    const T = k => pertama(g, k);
+    K.acara = String(T('acara')).trim(); if (!K.acara) galat.push('Acara kosong');
+    const b = bacaTgl(T('tgl_berangkat')), z = bacaTgl(T('tgl_kembali'));
+    if (!b) galat.push(b === null ? 'Tanggal berangkat tidak valid' : 'Tanggal berangkat kosong');
+    if (!z) galat.push(z === null ? 'Tanggal kembali tidak valid' : 'Tanggal kembali kosong');
+    if (b && z && z < b) galat.push('Tanggal kembali sebelum tanggal berangkat');
+    K.tgl_berangkat = b; K.tgl_kembali = z;
+    const jm = bacaJam(T('jam_mulai')), js = bacaJam(T('jam_selesai'));
+    if (jm === null) galat.push('Jam mulai tidak valid'); if (js === null) galat.push('Jam selesai tidak valid');
+    K.jam_mulai = jm || null; K.jam_selesai = js || null;
+    const sv = nm(T('sub')), sb = sub.find(x => nm(x.kode) === sv) || sub.find(x => nm(x.nama) === sv);
+    if (!sv) galat.push(`${kata('sub')} kosong`); else if (!sb) galat.push(`${kata('sub')} "${T('sub')}" tidak ada di Master data`);
+    K.sub_bagian_id = sb?.id || null;
+    const tl = String(T('tujuan')).split(/[;\n]/).map(x => x.trim()).filter(Boolean), tid = [];
+    if (!tl.length) galat.push('Tujuan kosong');
+    tl.forEach(t => { const x = tuj.find(y => nm(y.nama) === nm(t)); if (x) tid.push(x.id); else galat.push(`Tujuan "${t}" tidak ada di Master data`); });
+    K.tujuan = tid;
+    const kv = nm(T('kendaraan')); K.kendaraan_id = null;
+    if (kv) { const x = kend.filter(y => nm(y.jenis + ' ' + y.nopol) === kv || nm(y.nopol) === kv); if (x.length === 1) K.kendaraan_id = x[0].id; else catatan.push(`Kendaraan "${T('kendaraan')}" tidak dikenal; dikosongkan.`); }
+    K.tempat_surat = String(T('tempat_surat')).trim() || null; K.dasar_penugasan = String(T('dasar')).trim() || null;
+    K.no_surat_tugas_urut = String(nilaiSel(T('no_st'))).trim() || null;
+    const ts = bacaTgl(T('tgl_st')); if (ts === null) galat.push('Tanggal surat tugas tidak valid'); K.tgl_surat_tugas = ts || null;
+    const sts = bacaStatus(T('status')); if (sts.galat) galat.push(sts.galat); if (sts.cat) catatan.push(sts.cat); K.status = sts.st || 'DRAFT';
+    const sp = bacaTgl(T('tgl_spj')); if (sp === null) galat.push('Tanggal SPJ tidak valid'); K.tgl_spj = sp || null;
+    if (K.tgl_spj && z && K.tgl_spj < z) galat.push('Tanggal SPJ sebelum tanggal kembali');
+    const peserta = [], dipakai = new Set();
+    g.baris.forEach(bb => {
+      const v = String(nilaiSel(bb.nilai.pegawai)).trim(); if (!v) return;
+      const dig = v.replace(/\D/g, ''); let p = dig.length >= 8 ? peg.filter(x => String(x.nip || '').replace(/\D/g, '') === dig) : [];
+      if (!p.length) p = peg.filter(x => nm(x.nama) === nm(v));
+      if (!p.length) { const c = peg.filter(x => nm(x.nama).includes(nm(v)) && nm(v).length >= 4); if (c.length === 1) { p = c; catatan.push(`"${v}" dicocokkan dengan ${c[0].nama}.`); } }
+      if (p.length !== 1) { galat.push(p.length > 1 ? `Pegawai "${v}" cocok dengan lebih dari satu orang; gunakan NIP` : `Pegawai "${v}" tidak ditemukan`); return; }
+      if (dipakai.has(p[0].id)) { galat.push(`Pegawai ${p[0].nama} tercatat dua kali`); return; }
+      dipakai.add(p[0].id);
+      const ik = nm(nilaiSel(bb.nilai.pengikut));
+      peserta.push({ pegawai_id: p[0].id, pengikut: ['ya', 'y', '1', 'true', 'x', 'pengikut'].includes(ik), transport: bacaAngka(bb.nilai.transport), inap: bacaAngka(bb.nilai.inap), kontribusi: bacaAngka(bb.nilai.kontribusi), representasi: bacaAngka(bb.nilai.representasi) });
+    });
+    if (!peserta.length && !galat.some(x => /^Pegawai/.test(x))) galat.push('Tidak ada peserta');
+    K.peserta = peserta;
+    return { no: g.no, baris: g.baris[0].r, label: K.acara || '(tanpa acara)', galat, catatan, payload: { ...K, no: g.baris[0].r } };
+  });
+}
+async function unduhBerkas(wb, nama) {
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = nama; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function lembarTabel(wb, nama, kolom, baris, lebar = []) {
+  const ws = wb.addWorksheet(nama, { views: [{ state: 'frozen', ySplit: 1 }] });
+  const h = ws.getRow(1); kolom.forEach((j, i) => { const x = h.getCell(i + 1); x.value = j; x.font = { bold: true, color: { argb: 'FFFFFFFF' } }; x.fill = GAYA.head; x.alignment = { vertical: 'middle', wrapText: true }; ws.getColumn(i + 1).width = lebar[i] || 16; });
+  h.height = 28;
+  baris.forEach(b => ws.addRow(b));
+  if (baris.length) ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: kolom.length } };
+  return ws;
+}
+async function unduhFormatImpor() {
+  await muatExcelJS();
+  const wb = new ExcelJS.Workbook(); wb.creator = 'Aplikasi SPPD';
+  const judul = IMPOR_KOLOM.map(c => c[1].replace('Subbagian', kata('sub'))), lebar = IMPOR_KOLOM.map(c => ({ acara: 38, tempat_surat: 24, tujuan: 28, pegawai: 30, dasar: 22 }[c[0]] || 16));
+  const ws = lembarTabel(wb, 'SPPD', judul, [], lebar);
+  ws.getRow(1).eachCell((c, i) => { if (IMPOR_KOLOM[i - 1][3]) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF8A1C1C' } }; });
+  const st = IMPOR_KOLOM.findIndex(c => c[0] === 'status') + 1, pk = IMPOR_KOLOM.findIndex(c => c[0] === 'pengikut') + 1;
+  const huruf = n => ws.getColumn(n).letter;
+  ws.dataValidations.add(`${huruf(st)}2:${huruf(st)}2000`, { type: 'list', allowBlank: true, formulae: ['"Draft,Terverifikasi,Dicetak,Dicairkan"'] });
+  ws.dataValidations.add(`${huruf(pk)}2:${huruf(pk)}2000`, { type: 'list', allowBlank: true, formulae: ['"Ya,Tidak"'] });
+  const s1 = S.master.sub[0], t1 = S.master.tuj[0], p = [...S.master.peg].filter(x => x.aktif).slice(0, 2);
+  const contoh = lembarTabel(wb, 'Contoh', judul, [], lebar);
+  const cj = (o) => IMPOR_KOLOM.map(c => o[c[0]] ?? '');
+  const dasar = { no: 1, acara: 'Rapat koordinasi (contoh)', tempat_surat: t1?.nama || '', tgl_berangkat: '2026-03-10', tgl_kembali: '2026-03-10', jam_mulai: '08.00', sub: s1?.kode || '', tujuan: t1?.nama || '', dasar: 'Nota Dinas', no_st: 12, status: 'Dicairkan', tgl_spj: '2026-03-12' };
+  contoh.addRow(cj({ ...dasar, pegawai: p[0]?.nip || p[0]?.nama || '', transport: 50000 }));
+  contoh.addRow(cj({ pegawai: p[1]?.nip || p[1]?.nama || '', pengikut: 'Tidak' }));
+  contoh.addRow(cj({ no: 2, acara: 'Sosialisasi (contoh kedua)', tgl_berangkat: '2026-03-17', tgl_kembali: '2026-03-18', sub: s1?.kode || '', tujuan: t1?.nama || '', pegawai: p[0]?.nip || p[0]?.nama || '', inap: 300000 }));
+  const pt = wb.addWorksheet('Petunjuk', { views: [{ showGridLines: false }] }); pt.getColumn(1).width = 28; pt.getColumn(2).width = 12; pt.getColumn(3).width = 100;
+  pt.getCell('A1').value = 'Petunjuk pengisian impor SPPD'; pt.getCell('A1').font = { bold: true, size: 14 };
+  [['1. Isi sheet "SPPD" (judul kolom jangan diubah). Sheet "Contoh" hanya contoh dan tidak ikut diimpor.'], ['2. Satu baris = satu peserta. Baris dengan "No Kegiatan" yang sama menjadi satu kegiatan; data kegiatan cukup diisi pada baris pertamanya.'],
+    ['3. Kolom berjudul merah wajib diisi. Tarif uang harian dihitung otomatis oleh aplikasi dari Master data (tarif, golongan/eselon pegawai, tujuan); yang diisi manual hanya transport, penginapan, kontribusi, dan representasi.'],
+    ['4. Pegawai, tujuan, dan subbagian harus sudah ada di Master data (lihat sheet "Daftar"). Isi master dulu bila belum.'], ['5. Kegiatan yang sudah ada (subbagian + acara + tanggal sama) otomatis dilewati, jadi berkas yang sama aman diimpor ulang.'],
+    ['6. Status Dicetak/Dicairkan memerlukan data pejabat dan tarif yang lengkap pada tanggalnya; bila belum lengkap, impor sebagai Draft lalu proses lewat aplikasi.']].forEach((t, i) => { pt.getCell(3 + i, 1).value = t[0]; });
+  pt.getCell(10, 1).value = 'Kolom'; pt.getCell(10, 2).value = 'Wajib'; pt.getCell(10, 3).value = 'Keterangan'; [1, 2, 3].forEach(c => { pt.getCell(10, c).font = { bold: true }; });
+  IMPOR_KOLOM.forEach((c, i) => { pt.getCell(11 + i, 1).value = c[1].replace('Subbagian', kata('sub')); pt.getCell(11 + i, 2).value = c[3] ? 'Ya' : ''; pt.getCell(11 + i, 3).value = c[5]; });
+  const dl = wb.addWorksheet('Daftar'); dl.getColumn(1).width = 16; dl.getColumn(2).width = 40; dl.getColumn(3).width = 4; dl.getColumn(4).width = 36; dl.getColumn(5).width = 22; dl.getColumn(6).width = 4; dl.getColumn(7).width = 40; dl.getColumn(8).width = 24; dl.getColumn(9).width = 16;
+  [kata('sub') + ' (kode)', 'Nama', '', 'Tujuan', 'Tingkat', '', 'Pegawai', 'NIP', 'Kategori'].forEach((v, i) => { const x = dl.getCell(1, i + 1); x.value = v || null; if (v) x.font = { bold: true }; });
+  S.master.sub.forEach((x, i) => { dl.getCell(2 + i, 1).value = x.kode; dl.getCell(2 + i, 2).value = x.nama; });
+  S.master.tuj.forEach((x, i) => { dl.getCell(2 + i, 4).value = x.nama; dl.getCell(2 + i, 5).value = x.tingkat; });
+  [...S.master.peg].sort((a, b) => a.nama.localeCompare(b.nama)).forEach((x, i) => { dl.getCell(2 + i, 7).value = x.nama; dl.getCell(2 + i, 8).value = String(x.nip || ''); dl.getCell(2 + i, 9).value = x.jenis === 'NON_ASN' ? 'Non-ASN' : x.jenis; });
+  const kr = 3 + Math.max(S.master.sub.length, 0); dl.getCell(kr + 1, 1).value = 'Kendaraan'; dl.getCell(kr + 1, 1).font = { bold: true };
+  S.master.kend.forEach((x, i) => { dl.getCell(kr + 2 + i, 1).value = `${x.jenis} ${x.nopol}`; });
+  await unduhBerkas(wb, `Format_Impor_SPPD_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+async function unduhCadangan(info) {
+  await muatExcelJS();
+  info('Mengambil data SPPD…');
+  const D = await ambilDataEkspor({ dari: '1900-01-01', sampai: '2999-12-31', sub: null, jenis: '', status: Object.keys(STATUS) });
+  const wb = new ExcelJS.Workbook(); wb.creator = 'Aplikasi SPPD';
+  const judul = IMPOR_KOLOM.map(c => c[1].replace('Subbagian', kata('sub')));
+  const baris = D.ps.filter(p => p.k.jenis === 'SPPD').map(p => {
+    const k = p.k, nip = p.nip_cetak && p.nip_cetak !== '-' ? p.nip_cetak : '';
+    const o = { no: k.id, acara: k.acara, tempat_surat: k.tempat_surat || '', tgl_berangkat: k.tgl_berangkat, tgl_kembali: k.tgl_kembali, jam_mulai: k.jam_mulai ? k.jam_mulai.slice(0, 5) : '', jam_selesai: k.jam_selesai ? k.jam_selesai.slice(0, 5) : '', sub: k.sub, tujuan: k.tuj.map(t => t.nama).join('; '), kendaraan: k.kendaraan ? `${k.kendaraan.jenis} ${k.kendaraan.nopol}` : '', dasar: k.dasar_penugasan || '', no_st: k.no_surat_tugas_urut || '', tgl_st: k.tgl_surat_tugas || '', status: STATUS[k.status] || k.status, tgl_spj: k.tgl_spj || '', pegawai: nip || p.nama_cetak || S.master.peg_by[p.pegawai_id]?.nama || '', pengikut: p.pengikut ? 'Ya' : '', transport: p.transport || '', inap: p.inap || '', kontribusi: p.kontribusi || '', representasi: p.representasi || '' };
+    return IMPOR_KOLOM.map(c => o[c[0]]);
+  });
+  lembarTabel(wb, 'SPPD', judul, baris, IMPOR_KOLOM.map(c => ({ acara: 38, tempat_surat: 24, tujuan: 28, pegawai: 30, dasar: 22 }[c[0]] || 15)));
+  info('Mengambil data lembur dan bon…');
+  const lb = await semuaBaris(() => db.from('lembur_kegiatan').select('*,lembur_peserta(*)').order('tanggal').order('id')).catch(() => []);
+  const lr = []; (lb || []).forEach(l => [...l.lembur_peserta].sort((a, b) => a.urutan - b.urutan).forEach(p => lr.push([l.tanggal, S.master.sub_by[l.sub_bagian_id]?.nama || '', l.acara, l.tempat || '', l.jam_mulai?.slice(0, 5) || '', l.jam_selesai?.slice(0, 5) || '', l.no_sp_urut || '', l.kode_surat || '', l.tgl_sp || '', p.nama_cetak, p.nip_cetak && p.nip_cetak !== '-' ? p.nip_cetak : '', p.kelompok, p.uang_makan, p.pph, l.dikunci_pada ? 'Terkunci' : ''])));
+  lembarTabel(wb, 'Lembur', ['Tanggal', kata('sub'), 'Uraian kegiatan', 'Tempat', 'Jam mulai', 'Jam selesai', 'No urut SP', 'Kode surat', 'Tanggal SP', 'Nama', 'NIP', 'Kelompok', 'Uang makan', 'PPh 21', 'Kunci'], lr, [12, 24, 40, 20, 10, 10, 10, 12, 12, 30, 22, 10, 12, 10, 10]);
+  const um = await semuaBaris(() => db.from('uang_muka').select('*,kegiatan(acara,tgl_berangkat)').order('id')).catch(() => []);
+  lembarTabel(wb, 'Bon', ['Kegiatan', 'Tanggal berangkat', 'Penerima', 'Jumlah bon', 'Tanggal diberikan', 'Disetor kembali', 'Tanggal perhitungan', 'Keterangan'],
+    (um || []).map(x => [x.kegiatan?.acara || '', x.kegiatan?.tgl_berangkat || '', S.master.peg_by[x.pegawai_id]?.nama || '', x.jumlah, x.tgl_diberikan, x.jumlah_disetor, x.tgl_perhitungan || '', x.keterangan || '']), [40, 14, 28, 14, 14, 14, 14, 30]);
+  lembarTabel(wb, 'Pegawai', ['Nama', 'NIP', 'Kategori', 'Golongan', 'Jabatan', kata('sub'), 'Aktif'], [...S.master.peg].sort((a, b) => a.nama.localeCompare(b.nama)).map(p => [p.nama, p.nip || '', p.jenis === 'NON_ASN' ? 'Non-ASN' : p.jenis, p.riwayat?.golongan || '', p.riwayat?.jabatan || '', S.master.sub_by[p.sub_bagian_id]?.nama || '', p.aktif ? 'Ya' : 'Tidak']), [30, 22, 10, 10, 36, 24, 8]);
+  await unduhBerkas(wb, `Cadangan_SPPD_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  return { sppd: D.keg.filter(k => k.jenis === 'SPPD').length, peserta: baris.length, lembur: (lb || []).length };
+}
+
+const RESET_JENIS = {
+  sppd: { fn: 'reset_sppd', kata: 'RESET SPPD', judul: 'Reset data SPPD',
+    hapus: 'Semua kegiatan SPPD dan surat tugas, peserta, nomor SPD, riwayat persetujuan dan cetak, Nota Dinas (laporan perjalanan), serta bon/uang muka. Nomor SPD dan nomor urut kembali ke 1.',
+    tetap: 'Master data (pegawai, pejabat, subbagian, tujuan, tarif, rekening), pagu DIPA, data lembur, akun pengguna, dan pengaturan.', angka: j => `${j.kegiatan} kegiatan, ${j.peserta} peserta, ${j.uang_muka} bon` },
+  lembur: { fn: 'reset_lembur', kata: 'RESET LEMBUR', judul: 'Reset data lembur',
+    hapus: 'Semua kegiatan lembur beserta pesertanya (dan kunci SPJ lembur).', tetap: 'Tarif lembur, Istilah, master data, SPPD, bon, pagu, dan akun pengguna.', angka: j => `${j.lembur} kegiatan lembur, ${j.lembur_peserta} peserta` },
+  pabrik: { fn: 'reset_pabrik', kata: 'RESET PABRIK', judul: 'Reset pabrik (kosongkan semua)',
+    hapus: 'Seluruh data SPPD, lembur, bon, pagu DIPA, pegawai (beserta riwayatnya), pejabat, subbagian, kode rekening, kendaraan, dan pejabat kecamatan. Tautan akun ke pegawai dilepas.',
+    tetap: 'Akun pengguna dan perannya, Identitas instansi (kop dan logo), Istilah, Templat teks, pengaturan, tarif lembur, dan catatan audit.', angka: j => `${j.kegiatan} SPPD, ${j.lembur} lembur, ${j.pegawai} pegawai, ${j.sub_bagian} ${kataK('sub')}` }
+};
+const STAT_ADMIN = () => [['kegiatan', 'SPPD'], ['peserta', 'Peserta SPPD'], ['uang_muka', 'Bon'], ['lembur', 'Kegiatan lembur'], ['lembur_peserta', 'Peserta lembur'], ['pagu', 'Catatan pagu'], ['pegawai', 'Pegawai'], ['pejabat', 'Pejabat'], ['sub_bagian', kata('sub')], ['tujuan', 'Tujuan'], ['tarif_harian', 'Tarif harian'], ['pengguna', 'Akun pengguna']];
+const statHtml = R => STAT_ADMIN().map(([k, t]) => `<div><b>${Number(R[k]).toLocaleString('id-ID')}</b><span>${esc(t)}</span></div>`).join('');
+async function segarkanRingkasan() {
+  try { const R = await q(db.rpc('ringkasan_data')); if ($('#ad-stat')) $('#ad-stat').innerHTML = statHtml(R); document.querySelectorAll('.ad-saat').forEach(p => { p.textContent = 'Saat ini: ' + RESET_JENIS[p.dataset.r].angka(R) + '.'; }); } catch (_) { }
+}
+async function halAdmin() {
+  if (!boleh('ADMIN')) { kerangka('admin', '<div class="card">Menu Reset & Impor hanya untuk akun Admin.</div>'); return; }
+  kerangka('admin', `<h1>Reset & Impor data</h1><p class="mut" style="margin-top:0">Khusus Admin. Semua tindakan di halaman ini tercatat di catatan audit. <b>Unduh cadangan lebih dulu</b> sebelum mereset.</p><div id="ad-isi" class="mut">Memuat…</div>`);
+  let R;
+  try { R = await q(db.rpc('ringkasan_data')); }
+  catch (e) { $('#ad-isi').className = ''; $('#ad-isi').innerHTML = `<div class="warn">${esc(galatBelumPasang(e) ? `Fitur Reset & Impor belum dipasang di database. Jalankan ${RESET_SQL} di Supabase (SQL Editor), lalu muat ulang halaman.` : (e.message || String(e)))}</div>`; return; }
+  $('#ad-isi').className = '';
+  $('#ad-isi').innerHTML = `<div class="card"><h2 style="margin-top:0">Ringkasan data</h2><div class="ad-stat" id="ad-stat">${statHtml(R)}</div></div>
+   <div class="card"><h2 style="margin-top:0">1. Cadangan (Excel)</h2><p class="mut" style="margin-top:0">Mengunduh satu berkas .xlsx berisi seluruh SPPD (format yang sama dengan impor, sehingga dapat dipulihkan), lembur, bon, dan daftar pegawai.</p>
+    <div class="row"><button class="pri" id="ad-cad">Unduh cadangan (.xlsx)</button><span class="mut" id="ad-cad-info"></span></div></div>
+   <div class="card"><h2 style="margin-top:0">2. Impor SPPD dari Excel</h2>
+    <p class="mut" style="margin-top:0">Untuk memasukkan riwayat SPPD dari berkas Excel. Pegawai, tujuan, dan ${esc(kataK('sub'))} harus sudah ada di Master data. Uang harian dihitung otomatis; kegiatan yang sudah ada dilewati, jadi aman diulang.</p>
+    <div class="row"><button id="ad-fmt">Unduh format Excel</button><div><label>Berkas Excel (.xlsx)</label><input type="file" id="ad-file" accept=".xlsx"></div></div>
+    <div id="ad-prev" style="margin-top:12px"></div></div>
+   <h2>3. Reset data</h2><div class="warn" style="margin-bottom:10px">Reset tidak dapat dibatalkan. Ketik kata konfirmasi persis seperti yang diminta.</div>
+   <div id="ad-reset">${Object.entries(RESET_JENIS).map(([k, r]) => `<div class="card bahaya" data-r="${k}"><h2 style="margin-top:0;color:var(--bad)">${esc(r.judul)}</h2>
+     <p style="margin:4px 0"><b>Dihapus:</b> ${esc(ist(r.hapus))}</p><p style="margin:4px 0"><b>Tetap ada:</b> ${esc(ist(r.tetap))}</p>
+     <p style="margin:4px 0" class="mut ad-saat" data-r="${k}">Saat ini: ${esc(r.angka(R))}.</p>
+     ${k === 'pabrik' ? '<label style="color:var(--ink);font-size:14px;margin-top:6px"><input type="checkbox" class="ad-ref"> hapus juga tujuan dan tarif harian (data referensi SBM; harus diisi ulang lewat SQL tarif)</label>' : ''}
+     <div class="row" style="margin-top:8px"><div><label>Ketik <b>${esc(r.kata)}</b> untuk mengaktifkan</label><input class="ad-kata" autocomplete="off" placeholder="ketik kata konfirmasi" style="min-width:220px"></div><button class="bad ad-do" disabled>${esc(r.judul)}</button></div></div>`).join('')}</div>`;
+
+  $('#ad-cad').onclick = async () => {
+    const b = $('#ad-cad'), info = t => { $('#ad-cad-info').textContent = t; }; b.disabled = true;
+    try { const h = await unduhCadangan(info); info(`Selesai: ${h.sppd} SPPD (${h.peserta} baris peserta), ${h.lembur} kegiatan lembur.`); toast('Cadangan diunduh'); } catch (e) { galat(e); info(''); } finally { b.disabled = false; }
+  };
+  $('#ad-fmt').onclick = () => aksi(() => unduhFormatImpor(), 'Format Excel diunduh');
+  $('#ad-file').onchange = async e => {
+    const f = e.target.files[0], pv = $('#ad-prev'); e.target.value = ''; if (!f) return; pv.innerHTML = '<span class="mut">Membaca berkas…</span>';
+    try {
+      await muatExcelJS();
+      const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await f.arrayBuffer());
+      const ws = wb.getWorksheet('SPPD') || wb.worksheets[0];
+      const daftar = susunImpor(bacaLembarImpor(ws));
+      if (!daftar.length) throw new Error('Tidak ada data pada sheet "SPPD".');
+      tampilPratinjau(daftar, f.name);
+    } catch (err) { const m = String((err && err.message) || err); pv.innerHTML = `<div class="warn">${esc(/zip|central directory|corrupt|signature/i.test(m) ? 'Berkas tidak dapat dibaca. Pastikan berkasnya Excel berformat .xlsx (bukan .xls atau CSV).' : m)}</div>`; }
+  };
+  document.querySelectorAll('.ad-kata').forEach(inp => { const kartu = inp.closest('[data-r]'), jenis = RESET_JENIS[kartu.dataset.r];
+    inp.oninput = () => { kartu.querySelector('.ad-do').disabled = inp.value.trim() !== jenis.kata; };
+    kartu.querySelector('.ad-do').onclick = async () => {
+      const r = jenis, body = { p_konfirmasi: inp.value.trim() }; if (kartu.dataset.r === 'pabrik') body.p_hapus_referensi = kartu.querySelector('.ad-ref').checked;
+      if (!confirm(`${r.judul.toUpperCase()}\n\nDihapus: ${ist(r.hapus)}\n\nTindakan ini TIDAK DAPAT DIBATALKAN. Lanjutkan?`)) return;
+      const b = kartu.querySelector('.ad-do'); b.disabled = true;
+      const h = await aksi(() => q(db.rpc(r.fn, body)), null);
+      if (h) { toast(`${r.judul} selesai (${r.angka(h)} dihapus).`); try { await muatMaster(); } catch (e) { galat(e); } halAdmin(); } else b.disabled = false;
+    }; });
+}
+function tampilPratinjau(daftar, namaBerkas) {
+  const siap = daftar.filter(x => !x.galat.length), bermasalah = daftar.length - siap.length, np = daftar.reduce((a, x) => a + x.payload.peserta.length, 0);
+  const pv = $('#ad-prev');
+  pv.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><div><b>${esc(namaBerkas)}</b>: ${daftar.length} kegiatan, ${np} peserta — <span style="color:var(--ok)">${siap.length} siap</span>${bermasalah ? `, <span style="color:var(--bad)">${bermasalah} bermasalah (tidak diimpor)</span>` : ''}</div>
+    <div class="row"><button class="pri" id="ad-impor" ${siap.length ? '' : 'disabled'}>Impor ${siap.length} kegiatan</button></div></div>
+   <div class="tbl" style="margin-top:8px"><table class="kartu-m"><thead><tr><th>Baris</th><th>Acara</th><th>Tanggal</th><th>${esc(kata('sub'))}</th><th class="n">Peserta</th><th>Status</th><th>Hasil pemeriksaan</th></tr></thead><tbody>${daftar.map(x => {
+    const p = x.payload, sb = S.master.sub_by[p.sub_bagian_id]?.kode || '';
+    return `<tr><td data-l="Baris">${x.baris}</td><td class="w" data-l="Acara"><b>${esc(x.label)}</b></td><td data-l="Tanggal">${p.tgl_berangkat && p.tgl_kembali ? (p.tgl_berangkat === p.tgl_kembali ? tgl(p.tgl_berangkat) : tgl(p.tgl_berangkat) + ' – ' + tgl(p.tgl_kembali)) : '–'}</td><td data-l="${esc(kata('sub'))}">${esc(sb)}</td><td class="n" data-l="Peserta">${p.peserta.length}</td><td data-l="Status">${esc(STATUS[p.status] || p.status)}</td>
+     <td class="w" data-l="Hasil" id="ad-h-${x.baris}">${x.galat.length ? `<span style="color:var(--bad)">✗ ${esc(x.galat.join('; '))}</span>` : `<span style="color:var(--ok)">✓ Siap</span>`}${x.catatan.length ? `<br><small class="mut">${esc(x.catatan.join(' '))}</small>` : ''}</td></tr>`;
+  }).join('')}</tbody></table></div><div id="ad-prog" class="mut" style="margin-top:8px"></div>`;
+  $('#ad-impor').onclick = async () => {
+    const b = $('#ad-impor'); b.disabled = true; $('#ad-file').disabled = true;
+    const hasil = { OK: 0, DILEWATI: 0, GAGAL: 0 };
+    try {
+      for (let i = 0; i < siap.length; i += 20) {
+        const bagian = siap.slice(i, i + 20); $('#ad-prog').textContent = `Mengimpor ${Math.min(i + 20, siap.length)} dari ${siap.length}…`;
+        const res = await q(db.rpc('impor_sppd', { p_data: bagian.map(x => x.payload) }));
+        res.forEach(r => {
+          const x = bagian.find(y => String(y.baris) === String(r.no)); hasil[r.hasil]++;
+          const sel = x && document.getElementById('ad-h-' + x.baris); if (!sel) return;
+          sel.innerHTML = r.hasil === 'OK' ? `<span style="color:var(--ok)">✓ Berhasil diimpor${r.status && r.status !== 'DRAFT' ? ' (' + esc(STATUS[r.status]) + ')' : ''}</span>${r.pesan ? `<br><small style="color:var(--warn)">${esc(r.pesan)}</small>` : ''}` : r.hasil === 'DILEWATI' ? `<span class="mut">• Dilewati: ${esc(r.pesan)}</span>` : `<span style="color:var(--bad)">✗ Gagal: ${esc(r.pesan)}</span>`;
+        });
+      }
+      $('#ad-prog').innerHTML = `<b>Selesai:</b> ${hasil.OK} kegiatan diimpor${hasil.DILEWATI ? `, ${hasil.DILEWATI} dilewati (sudah ada)` : ''}${hasil.GAGAL ? `, <span style="color:var(--bad)">${hasil.GAGAL} gagal</span> (lihat kolom Hasil)` : ''}. Buka menu Kegiatan untuk memeriksa.`;
+      toast(`Impor selesai: ${hasil.OK} kegiatan`, hasil.GAGAL > 0 && !hasil.OK);
+    } catch (e) { galat(e); $('#ad-prog').textContent = ''; b.disabled = false; }
+    $('#ad-file').disabled = false; segarkanRingkasan();
   };
 }
 
