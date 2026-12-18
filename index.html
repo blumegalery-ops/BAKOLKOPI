@@ -451,6 +451,8 @@ table.pkt tr.pk-d>td{background:var(--chip);padding:0}
 @media (max-width:860px){.tt-ed{grid-template-columns:1fr}}
 /* lingkup anggaran PPTK */
 .lingkup-info{margin:0 0 12px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--pri) 30%,var(--line));border-left-width:4px;border-radius:8px;background:color-mix(in srgb,var(--pri) 6%,var(--card));font-size:.9em}
+/* Reset & Impor: kelompok ringkasan */
+.ad-g{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:14px 0 6px}.ad-g:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -5113,6 +5115,12 @@ async function unduhFormatImpor() {
   S.master.kend.forEach((x, i) => { dl.getCell(kr + 2 + i, 1).value = `${x.jenis} ${x.nopol}`; });
   await unduhBerkas(wb, `Format_Impor_SPPD_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
+// ======================= Admin: cadangan lengkap, impor SPPD, dan reset data (sesuai aplikasi yang sekarang) =======================
+const RESET28_SQL = '28_reset_dan_impor_baru.sql';
+const rpAdm = x => Number(x || 0).toLocaleString('id-ID');
+const jenisDN = j => ({ D: 'Dalam daerah', L: 'Luar daerah' }[j] || j || '');
+const bacaTabel = tabel => semuaBaris(() => db.from(tabel).select('*').order('id')).catch(() => null);   // null = tabel belum ada
+
 async function unduhCadangan(info) {
   await muatExcelJS();
   info('Mengambil data SPPD…');
@@ -5125,57 +5133,121 @@ async function unduhCadangan(info) {
     return IMPOR_KOLOM.map(c => o[c[0]]);
   });
   lembarTabel(wb, 'SPPD', judul, baris, IMPOR_KOLOM.map(c => ({ acara: 38, tempat_surat: 24, tujuan: 28, pegawai: 30, dasar: 22 }[c[0]] || 15)));
-  info('Mengambil data lembur dan bon…');
+
+  info('Mengambil data lembur dan uang muka…');
   const lb = await semuaBaris(() => db.from('lembur_kegiatan').select('*,lembur_peserta(*)').order('tanggal').order('id')).catch(() => []);
   const lr = []; (lb || []).forEach(l => [...l.lembur_peserta].sort((a, b) => a.urutan - b.urutan).forEach(p => lr.push([l.tanggal, S.master.sub_by[l.sub_bagian_id]?.nama || '', l.acara, l.tempat || '', l.jam_mulai?.slice(0, 5) || '', l.jam_selesai?.slice(0, 5) || '', l.no_sp_urut || '', l.kode_surat || '', l.tgl_sp || '', p.nama_cetak, p.nip_cetak && p.nip_cetak !== '-' ? p.nip_cetak : '', p.kelompok, p.uang_makan, p.pph, l.dikunci_pada ? 'Terkunci' : ''])));
   lembarTabel(wb, 'Lembur', ['Tanggal', kata('sub'), 'Uraian kegiatan', 'Tempat', 'Jam mulai', 'Jam selesai', 'No urut SP', 'Kode surat', 'Tanggal SP', 'Nama', 'NIP', 'Kelompok', 'Uang makan', 'PPh 21', 'Kunci'], lr, [12, 24, 40, 20, 10, 10, 10, 12, 12, 30, 22, 10, 12, 10, 10]);
   const um = await semuaBaris(() => db.from('uang_muka').select('*,kegiatan(acara,tgl_berangkat)').order('id')).catch(() => []);
-  lembarTabel(wb, 'Bon', ['Kegiatan', 'Tanggal berangkat', 'Penerima', 'Jumlah bon', 'Tanggal diberikan', 'Disetor kembali', 'Tanggal perhitungan', 'Keterangan'],
+  lembarTabel(wb, 'Uang muka SPPD', ['Kegiatan', 'Tanggal berangkat', 'Penerima', 'Jumlah uang muka', 'Tanggal diberikan', 'Disetor kembali', 'Tanggal perhitungan', 'Keterangan'],
     (um || []).map(x => [x.kegiatan?.acara || '', x.kegiatan?.tgl_berangkat || '', S.master.peg_by[x.pegawai_id]?.nama || '', x.jumlah, x.tgl_diberikan, x.jumlah_disetor, x.tgl_perhitungan || '', x.keterangan || '']), [40, 14, 28, 14, 14, 14, 14, 30]);
-  lembarTabel(wb, 'Pegawai', ['Nama', 'NIP', 'Kategori', 'Golongan', 'Pangkat', 'Jabatan', kata('sub'), 'Aktif'], [...S.master.peg].sort((a, b) => a.nama.localeCompare(b.nama)).map(p => [p.nama, p.nip || '', p.jenis === 'NON_ASN' ? 'Non-ASN' : p.jenis, p.riwayat?.golongan || '', p.riwayat?.pangkat || '', p.riwayat?.jabatan || '', S.master.sub_by[p.sub_bagian_id]?.nama || '', p.aktif ? 'Ya' : 'Tidak']), [30, 22, 10, 10, 18, 36, 24, 8]);
+
+  // ---- keuangan: A2, pagu, Buku Bon, Cashflow ----
+  info('Mengambil data A2, pagu, Buku Bon, dan Cashflow…');
+  const sub = id => S.master.sub_by[id]?.nama || '', peg = id => S.master.peg_by[id]?.nama || '';
+  const [a2, prk, pdp, plm, bon, kas] = await Promise.all(['a2', 'pagu_rekening', 'pagu_dipa', 'pagu_lembur', 'bon_buku', 'kas_buku'].map(bacaTabel));
+  const SUMBER = { KAS: 'Kas', BANK: 'Bank', BON: 'Bon', TIDAK: 'Tidak dicatat kas' };
+  const tambah = {};
+  if (a2) tambah.a2 = a2.length, lembarTabel(wb, 'A2', ['No A2', 'Tanggal', kata('sub'), 'Kode rekening', 'Uraian', 'Penerima', 'Bruto', 'PPh 21', 'PPh 22', 'PPh 23', 'PPh 4(2)', 'PPN', 'SSPD', 'Lain-lain', 'Dibayar dari', 'Bon pegawai', 'Status SPJ', 'Tanggal lunas', 'Catatan'],
+    a2.map(x => [x.no_a2, x.tanggal, sub(x.sub_bagian_id), x.kode_rekening, x.uraian, x.penerima || '', x.bruto, x.pph21, x.pph22, x.pph23, x.pph4_2, x.ppn, x.sspd, x.lain_lain, SUMBER[x.sumber_bayar] || x.sumber_bayar || '', x.bon_pegawai_id ? peg(x.bon_pegawai_id) : '', x.status_spj === 'LUNAS' ? 'Lunas' : 'Berkas', x.tgl_lunas || '', x.catatan || '']), [11, 12, 24, 22, 40, 26, 13, 11, 11, 11, 11, 11, 11, 11, 16, 24, 10, 12, 30]);
+  if (prk) tambah.pagu_rekening = prk.length, lembarTabel(wb, 'Pagu rekening', ['Tahun', kata('sub'), 'Kode rekening', 'Uraian', 'Pagu', 'Tanggal', 'Keterangan'],
+    [...prk].sort((a, b) => a.tahun - b.tahun || a.sub_bagian_id - b.sub_bagian_id || String(a.kode_rekening).localeCompare(b.kode_rekening) || String(a.tanggal).localeCompare(b.tanggal)).map(x => [x.tahun, sub(x.sub_bagian_id), x.kode_rekening, x.uraian || '', x.jumlah, x.tanggal, x.keterangan || '']), [8, 24, 24, 40, 15, 12, 26]);
+  if (pdp) tambah.pagu_dipa = pdp.length, lembarTabel(wb, 'Pagu DIPA SPPD', ['Tahun', kata('sub'), 'Jenis', 'Pagu', 'Tanggal', 'Keterangan'], pdp.map(x => [x.tahun, sub(x.sub_bagian_id), jenisDN(x.jenis), x.jumlah, x.tanggal, x.keterangan || '']), [8, 24, 16, 15, 12, 28]);
+  if (plm) tambah.pagu_lembur = plm.length, lembarTabel(wb, 'Pagu lembur', ['Tahun', kata('sub'), 'Pagu', 'Tanggal', 'Keterangan'], plm.map(x => [x.tahun, sub(x.sub_bagian_id), x.jumlah, x.tanggal || '', x.keterangan || '']), [8, 24, 15, 12, 28]);
+  if (bon) tambah.bon_buku = bon.length, lembarTabel(wb, 'Buku Bon', ['Tanggal', 'Pegawai', 'Jenis', 'Kategori', 'Jumlah', 'Keterangan'],
+    bon.map(x => [x.tanggal, peg(x.pegawai_id), x.jenis === 'BON' ? 'Bon diberikan' : 'Setoran kembali', x.kategori === 'UANG_MUKA' ? 'Uang muka' : x.kategori === 'LAINNYA' ? 'Lainnya' : '', x.jumlah, x.keterangan || '']), [12, 30, 16, 12, 14, 40]);
+  if (kas) tambah.kas_buku = kas.length, lembarTabel(wb, 'Cashflow', ['Tanggal', 'Akun', 'Arah', 'Jenis', 'Jumlah', 'Keterangan', 'Sumber'],
+    kas.map(x => [x.tanggal, x.akun === 'KAS' ? 'Kas' : 'Bank', x.arah === 'MASUK' ? 'Masuk' : 'Keluar', x.jenis, x.jumlah, x.keterangan || '', x.a2_id ? 'Otomatis dari A2' : x.bon_id ? 'Otomatis dari Buku Bon' : 'Manual']), [12, 8, 9, 14, 14, 50, 22]);
+
+  // ---- pendukung: apel, indikator kinerja, dokumen, catatan pemeriksaan ----
+  info('Mengambil data apel, kinerja, dokumen, dan catatan pemeriksaan…');
+  const [apel, ind, cap, dok, cat] = await Promise.all(['apel', 'kinerja_indikator', 'kinerja_capaian', 'dokumen', 'catatan_periksa'].map(bacaTabel));
+  const STAP = { HADIR: 'Hadir', IJIN: 'Izin', DL: 'Dinas luar', ALPHA: 'Alpha' };
+  if (apel) tambah.apel = apel.length, lembarTabel(wb, 'Apel', ['Tanggal', 'Pegawai', 'Status', 'Keterangan'], apel.map(x => [x.tanggal, peg(x.pegawai_id), STAP[x.status] || x.status, x.keterangan || '']), [12, 30, 12, 40]);
+  if (ind) {
+    tambah.kinerja_indikator = ind.length;
+    const per = new Map(); (cap || []).forEach(c => { if (!per.has(c.indikator_id)) per.set(c.indikator_id, {}); per.get(c.indikator_id)[c.bulan] = c.nilai; });
+    lembarTabel(wb, 'Indikator kinerja', ['Tahun', 'Indikator', 'Satuan', 'Target', 'Cara hitung', kata('sub'), 'Aktif', ...BLN.map(b => b.slice(0, 3))],
+      ind.map(x => [x.tahun, x.nama, x.satuan || '', x.target, { JUMLAH: 'Jumlah', RATA: 'Rata-rata', TERAKHIR: 'Nilai terakhir' }[x.agregat] || x.agregat, sub(x.sub_bagian_id), x.aktif ? 'Ya' : 'Tidak', ...BLN.map((_, i) => (per.get(x.id) || {})[i + 1] ?? '')]), [8, 44, 12, 12, 14, 24, 8, ...BLN.map(() => 8)]);
+  }
+  if (dok) tambah.dokumen = dok.length, lembarTabel(wb, 'Dokumen', ['Tahun', 'Tanggal', 'Nomor', 'Perihal', 'Kategori', 'Tautan', kata('sub'), 'Keterangan'], dok.map(x => [x.tahun, x.tanggal, x.nomor || '', x.perihal, x.kategori, x.tautan || '', sub(x.sub_bagian_id), x.keterangan || '']), [8, 12, 18, 44, 16, 40, 24, 30]);
+  if (cat) tambah.catatan_periksa = cat.length, lembarTabel(wb, 'Catatan pemeriksaan', ['Tahun', 'Jenis', 'Bulan', 'Catatan', 'Status', 'Balasan', 'Dibuat'],
+    cat.map(x => [x.tahun, { SPPD: 'SPPD', LEMBUR: 'SPJ lembur', A2: 'A2', BON: 'Bon' }[x.jenis] || x.jenis, x.bulan ? BLN[x.bulan - 1] : '', x.catatan, { TERBUKA: 'Terbuka', DIPERBAIKI: 'Sudah diperbaiki', SELESAI: 'Selesai' }[x.status] || x.status, x.balasan || '', String(x.dibuat_pada || '').slice(0, 10)]), [8, 12, 12, 50, 16, 40, 12]);
+
+  // ---- pegawai (beserta peran pejabatnya) ----
+  const tglIni = hariIni();
+  const jabatanPejabat = id => (S.master.pej || []).filter(x => x.pegawai_id === id && x.berlaku_dari <= tglIni && (!x.berlaku_sampai || x.berlaku_sampai >= tglIni)).map(x => x.peran + (x.sub_bagian_id ? ' ' + (S.master.sub_by[x.sub_bagian_id]?.kode || '') : '')).join(', ');
+  lembarTabel(wb, 'Pegawai', ['Nama', 'NIP', 'Kategori', 'Golongan', 'Pangkat', 'Jabatan', 'Pejabat (hari ini)', 'Aktif'], [...S.master.peg].sort((a, b) => a.nama.localeCompare(b.nama)).map(p => [p.nama, p.nip || '', p.jenis === 'NON_ASN' ? 'Non-ASN' : p.jenis, p.riwayat?.golongan || '', p.riwayat?.pangkat || '', p.riwayat?.jabatan || '', jabatanPejabat(p.id), p.aktif ? 'Ya' : 'Tidak']), [30, 22, 10, 10, 18, 36, 24, 8]);
   await unduhBerkas(wb, `Cadangan_SPPD_${new Date().toISOString().slice(0, 10)}.xlsx`);
-  return { sppd: D.keg.filter(k => k.jenis === 'SPPD').length, peserta: baris.length, lembur: (lb || []).length };
+  return { sppd: D.keg.filter(k => k.jenis === 'SPPD').length, peserta: baris.length, lembur: (lb || []).length, ...tambah };
 }
 
+// ---- jenis reset ----
 const RESET_JENIS = {
   sppd: { fn: 'reset_sppd', kata: 'RESET SPPD', judul: 'Reset data SPPD',
-    hapus: 'Semua kegiatan SPPD dan surat tugas, peserta, nomor SPD, riwayat persetujuan dan cetak, Nota Dinas (laporan perjalanan), serta bon/uang muka. Nomor SPD dan nomor urut kembali ke 1.',
-    tetap: 'Master data (pegawai, pejabat, subbagian, tujuan, tarif, rekening), pagu DIPA, data lembur, akun pengguna, dan pengaturan.', angka: j => `${j.kegiatan} kegiatan, ${j.peserta} peserta, ${j.uang_muka} bon` },
+    hapus: 'Semua kegiatan SPPD dan surat tugas, peserta, nomor SPD, riwayat persetujuan dan cetak, Nota Dinas (laporan perjalanan), uang muka SPPD, serta catatan pemeriksaan jenis SPPD. Nomor SPD dan nomor urut kembali ke 1.',
+    tetap: 'Master data, pagu, data lembur, A2, Buku Bon dan Cashflow, akun pengguna, dan pengaturan.', angka: j => `${rpAdm(j.kegiatan)} kegiatan, ${rpAdm(j.peserta)} peserta, ${rpAdm(j.uang_muka)} uang muka` },
   lembur: { fn: 'reset_lembur', kata: 'RESET LEMBUR', judul: 'Reset data lembur',
-    hapus: 'Semua kegiatan lembur beserta pesertanya (dan kunci SPJ lembur).', tetap: 'Tarif lembur, Istilah, master data, SPPD, bon, pagu, dan akun pengguna.', angka: j => `${j.lembur} kegiatan lembur, ${j.lembur_peserta} peserta` },
-  pabrik: { fn: 'reset_pabrik', kata: 'RESET PABRIK', judul: 'Reset pabrik (kosongkan semua)',
-    hapus: 'Seluruh data SPPD, lembur, bon, pagu DIPA, pegawai (beserta riwayatnya), pejabat, subbagian, kode rekening, kendaraan, dan pejabat kecamatan. Tautan akun ke pegawai dilepas.',
-    tetap: 'Akun pengguna dan perannya, Identitas instansi (kop dan logo), Istilah, Templat teks, pengaturan, tarif lembur, dan catatan audit.', angka: j => `${j.kegiatan} SPPD, ${j.lembur} lembur, ${j.pegawai} pegawai, ${j.sub_bagian} ${kataK('sub')}` }
+    hapus: 'Semua kegiatan lembur beserta pesertanya (dan kunci SPJ lembur), serta catatan pemeriksaan jenis lembur.', tetap: 'Tarif lembur, Istilah, pagu lembur, master data, SPPD, A2, bon, dan akun pengguna.', angka: j => `${rpAdm(j.lembur)} kegiatan lembur, ${rpAdm(j.lembur_peserta)} peserta` },
+  a2: { fn: 'reset_a2', kata: 'RESET A2', judul: 'Reset data A2', perlu28: true,
+    hapus: 'Semua A2 (tanda bukti pengeluaran), mutasi Cashflow otomatis dari A2 yang dibayar dari kas atau bank, dan catatan pemeriksaan jenis A2. Nomor A2 mulai lagi dari A2-0001.',
+    tetap: 'Pagu per kode rekening, pagu DIPA, Buku Bon dan Cashflow yang dicatat manual, SPPD, lembur, master data, dan akun pengguna.', angka: j => `${rpAdm(j.a2)} A2` },
+  bon: { fn: 'reset_bon_kas', kata: 'RESET BON', judul: 'Reset Buku Bon dan Cashflow', perlu28: true,
+    hapus: 'Semua catatan Buku Bon (bon dan setoran) beserta mutasi kasnya, serta mutasi Cashflow yang dicatat manual (saldo awal, UP, GU, TU, tarik tunai, dan lain-lain), dan catatan pemeriksaan jenis bon.',
+    tetap: 'A2 beserta mutasi kas otomatisnya (A2 yang dibayar dari bon tetap ada), SPPD, lembur, pagu, master data, dan akun pengguna.', angka: j => `${rpAdm(j.bon_buku)} catatan bon, ${rpAdm(j.kas_buku)} mutasi kas` },
+  pagu: { fn: 'reset_pagu', kata: 'RESET PAGU', judul: 'Reset pagu anggaran', perlu28: true,
+    hapus: 'Semua pagu DIPA perjalanan dinas, pagu DIPA lembur, dan pagu per kode rekening (termasuk riwayat perubahan anggaran).',
+    tetap: 'Realisasi (SPPD, lembur, A2), master data, dan akun pengguna. Pagu perlu diinput ulang di menu Anggaran dan Pagu rekening.', angka: j => `${rpAdm(j.pagu)} pagu SPPD, ${rpAdm(j.pagu_lembur)} pagu lembur, ${rpAdm(j.pagu_rekening)} pagu rekening` },
+  pendukung: { fn: 'reset_pendukung', kata: 'RESET PENDUKUNG', judul: 'Reset apel, indikator kinerja, dan dokumen', perlu28: true,
+    hapus: 'Semua catatan kehadiran apel, indikator kinerja beserta capaian bulanannya, dan daftar dokumen (tautan).',
+    tetap: 'SPPD, lembur, keuangan, master data, dan akun pengguna.', angka: j => `${rpAdm(j.apel)} catatan apel, ${rpAdm(j.kinerja_indikator)} indikator, ${rpAdm(j.dokumen)} dokumen` },
+  pabrik: { fn: 'reset_pabrik', kata: 'RESET PABRIK', judul: 'Reset pabrik (kosongkan semua)', perlu28: true,
+    hapus: 'Seluruh data SPPD, lembur, A2, Buku Bon dan Cashflow, pagu (DIPA, lembur, rekening), kehadiran apel, indikator kinerja, dokumen, catatan pemeriksaan, pegawai (beserta riwayatnya), pejabat, subbagian, kode rekening, kendaraan, dan pejabat kecamatan. Tautan akun ke pegawai dilepas.',
+    tetap: 'Akun pengguna dan perannya, akses fitur dan lingkup anggaran tiap akun, nama dan logo aplikasi, halaman Tentang, Identitas instansi (kop dan logo), Istilah, Templat teks, pengaturan, tarif lembur, dan catatan audit.', angka: j => `${rpAdm(j.kegiatan)} SPPD, ${rpAdm(j.lembur)} lembur, ${rpAdm(j.a2)} A2, ${rpAdm(j.pegawai)} pegawai, ${rpAdm(j.sub_bagian)} ${kataK('sub')}` }
 };
-const STAT_ADMIN = () => [['kegiatan', 'SPPD'], ['peserta', 'Peserta SPPD'], ['uang_muka', 'Bon'], ['lembur', 'Kegiatan lembur'], ['lembur_peserta', 'Peserta lembur'], ['pagu', 'Catatan pagu'], ['pegawai', 'Pegawai'], ['pejabat', 'Pejabat'], ['sub_bagian', kata('sub')], ['tujuan', 'Tujuan'], ['tarif_harian', 'Tarif harian'], ['pengguna', 'Akun pengguna']];
-const statHtml = R => STAT_ADMIN().map(([k, t]) => `<div><b>${Number(R[k]).toLocaleString('id-ID')}</b><span>${esc(t)}</span></div>`).join('');
+const STAT_GRUP = () => [
+  ['SPPD dan lembur', [['kegiatan', 'SPPD'], ['peserta', 'Peserta SPPD'], ['uang_muka', 'Uang muka SPPD'], ['lembur', 'Kegiatan lembur'], ['lembur_peserta', 'Peserta lembur']]],
+  ['Keuangan', [['a2', 'A2'], ['pagu_rekening', 'Pagu rekening'], ['pagu', 'Pagu DIPA SPPD'], ['pagu_lembur', 'Pagu lembur'], ['bon_buku', 'Catatan Buku Bon'], ['kas_buku', 'Mutasi Cashflow']]],
+  ['Pendukung', [['apel', 'Catatan apel'], ['kinerja_indikator', 'Indikator kinerja'], ['kinerja_capaian', 'Capaian bulanan'], ['dokumen', 'Dokumen'], ['catatan_periksa', 'Catatan pemeriksaan']]],
+  ['Master data dan akun', [['pegawai', 'Pegawai'], ['pejabat', 'Pejabat'], ['sub_bagian', kata('sub')], ['rekening', 'Kode rekening ' + kataK('sub')], ['kendaraan', 'Kendaraan'], ['tujuan', 'Tujuan'], ['tarif_harian', 'Tarif harian'], ['pengguna', 'Akun pengguna']]]];
+const statHtml = R => STAT_GRUP().map(([g, ks]) => {
+  const ada = ks.filter(([k]) => R[k] !== undefined && R[k] !== null);
+  return ada.length ? `<div class="ad-g">${esc(g)}</div><div class="ad-stat">${ada.map(([k, t]) => `<div><b>${rpAdm(R[k])}</b><span>${esc(t)}</span></div>`).join('')}</div>` : '';
+}).join('');
 async function segarkanRingkasan() {
-  try { const R = await q(db.rpc('ringkasan_data')); if ($('#ad-stat')) $('#ad-stat').innerHTML = statHtml(R); document.querySelectorAll('.ad-saat').forEach(p => { p.textContent = 'Saat ini: ' + RESET_JENIS[p.dataset.r].angka(R) + '.'; }); } catch (_) { }
+  try { const R = await q(db.rpc('ringkasan_data')); if ($('#ad-stat')) $('#ad-stat').innerHTML = statHtml(R); document.querySelectorAll('.ad-saat').forEach(p => { if (RESET_JENIS[p.dataset.r].perlu28 && R.a2 === undefined) return; p.textContent = 'Saat ini: ' + RESET_JENIS[p.dataset.r].angka(R) + '.'; }); } catch (_) { }
 }
 async function halAdmin() {
   if (!boleh('ADMIN')) { kerangka('admin', '<div class="card">Menu Reset & Impor hanya untuk akun Admin.</div>'); return; }
   kerangka('admin', `<h1>Reset & Impor data</h1><p class="mut" style="margin-top:0">Khusus Admin. Semua tindakan di halaman ini tercatat di catatan audit. <b>Unduh cadangan lebih dulu</b> sebelum mereset.</p><div id="ad-isi" class="mut">Memuat…</div>`);
   let R;
   try { R = await q(db.rpc('ringkasan_data')); }
-  catch (e) { $('#ad-isi').className = ''; $('#ad-isi').innerHTML = `<div class="warn">${esc(galatBelumPasang(e) ? `Fitur Reset & Impor belum dipasang di database. Jalankan ${RESET_SQL} di Supabase (SQL Editor), lalu muat ulang halaman.` : (e.message || String(e)))}</div>`; return; }
+  catch (e) { $('#ad-isi').className = ''; $('#ad-isi').innerHTML = `<div class="warn">${esc(galatBelumPasang(e) ? `Fitur Reset & Impor belum dipasang di database. Jalankan ${RESET_SQL} lalu ${RESET28_SQL} di Supabase (SQL Editor), lalu muat ulang halaman.` : (e.message || String(e)))}</div>`; return; }
+  const baru = R.a2 !== undefined;   // 28 terpasang
   $('#ad-isi').className = '';
-  $('#ad-isi').innerHTML = `<div class="card"><h2 style="margin-top:0">Ringkasan data</h2><div class="ad-stat" id="ad-stat">${statHtml(R)}</div></div>
-   <div class="card"><h2 style="margin-top:0">1. Cadangan (Excel)</h2><p class="mut" style="margin-top:0">Mengunduh satu berkas .xlsx berisi seluruh SPPD (format yang sama dengan impor, sehingga dapat dipulihkan), lembur, bon, dan daftar pegawai.</p>
+  $('#ad-isi').innerHTML = `${baru ? '' : `<div class="warn" id="ad-w28" style="margin-bottom:12px"><b>Pembaruan belum dipasang.</b> Jalankan berkas ${esc(RESET28_SQL)} sekali di Supabase (SQL Editor), lalu muat ulang halaman. Sampai itu dilakukan, ringkasan belum memuat A2, Buku Bon, pagu rekening, dan data baru lain; reset A2, Bon dan Cashflow, Pagu, serta Apel, Kinerja, dan Dokumen belum tersedia; dan reset pabrik dinonaktifkan karena akan gagal bila sudah ada data tersebut. Impor dengan status Terverifikasi juga baru diterima setelah pembaruan.</div>`}
+   <div class="card"><h2 style="margin-top:0">Ringkasan data</h2><div id="ad-stat">${statHtml(R)}</div></div>
+   <div class="card"><h2 style="margin-top:0">1. Cadangan (Excel)</h2><p class="mut" style="margin-top:0">Mengunduh satu berkas .xlsx berisi seluruh data: SPPD (format yang sama dengan impor, sehingga dapat dipulihkan), lembur, uang muka SPPD, A2, pagu (DIPA SPPD, lembur, dan rekening), Buku Bon, Cashflow, apel, indikator kinerja, dokumen, catatan pemeriksaan, dan daftar pegawai. Hanya sheet SPPD yang dapat diimpor kembali; sheet lainnya sebagai arsip.</p>
     <div class="row"><button class="pri" id="ad-cad">Unduh cadangan (.xlsx)</button><span class="mut" id="ad-cad-info"></span></div></div>
    <div class="card"><h2 style="margin-top:0">2. Impor SPPD dari Excel</h2>
-    <p class="mut" style="margin-top:0">Untuk memasukkan riwayat SPPD dari berkas Excel. Pegawai, tujuan, dan ${esc(kataK('sub'))} harus sudah ada di Master data. Uang harian dihitung otomatis; kegiatan yang sudah ada dilewati, jadi aman diulang.</p>
+    <p class="mut" style="margin-top:0">Untuk memasukkan riwayat SPPD dari berkas Excel (status Draft, Terverifikasi, Dicetak, atau Dicairkan). Pegawai, tujuan, dan ${esc(kataK('sub'))} harus sudah ada di Master data. Uang harian dihitung otomatis; kegiatan yang sudah ada dilewati, jadi aman diulang. A2, Buku Bon, pagu, apel, kinerja, dan dokumen diinput lewat menunya masing-masing.</p>
     <div class="row"><button id="ad-fmt">Unduh format Excel</button><div><label>Berkas Excel (.xlsx)</label><input type="file" id="ad-file" accept=".xlsx"></div></div>
     <div id="ad-prev" style="margin-top:12px"></div></div>
-   <h2>3. Reset data</h2><div class="warn" style="margin-bottom:10px">Reset tidak dapat dibatalkan. Ketik kata konfirmasi persis seperti yang diminta.</div>
-   <div id="ad-reset">${Object.entries(RESET_JENIS).map(([k, r]) => `<div class="card bahaya" data-r="${k}"><h2 style="margin-top:0;color:var(--bad)">${esc(r.judul)}</h2>
+   <h2>3. Reset data</h2><div class="warn" style="margin-bottom:10px">Reset tidak dapat dibatalkan. Ketik kata konfirmasi persis seperti yang diminta. Untuk mengosongkan sebagian saja, pilih reset yang paling sempit; <b>Reset pabrik</b> mengosongkan semuanya.</div>
+   <div id="ad-reset">${Object.entries(RESET_JENIS).map(([k, r]) => { const mati = r.perlu28 && !baru; return `<div class="card bahaya" data-r="${k}"><h2 style="margin-top:0;color:var(--bad)">${esc(r.judul)}</h2>
      <p style="margin:4px 0"><b>Dihapus:</b> ${esc(ist(r.hapus))}</p><p style="margin:4px 0"><b>Tetap ada:</b> ${esc(ist(r.tetap))}</p>
-     <p style="margin:4px 0" class="mut ad-saat" data-r="${k}">Saat ini: ${esc(r.angka(R))}.</p>
+     <p style="margin:4px 0" class="mut ad-saat" data-r="${k}">${mati ? '' : 'Saat ini: ' + esc(r.angka(R)) + '.'}</p>
+     ${mati ? `<p style="margin:4px 0;color:var(--warn)"><b>Belum tersedia:</b> jalankan ${esc(RESET28_SQL)} terlebih dahulu.</p>` : ''}
      ${k === 'pabrik' ? '<label style="color:var(--ink);font-size:14px;margin-top:6px"><input type="checkbox" class="ad-ref"> hapus juga tujuan dan tarif harian (data referensi SBM; harus diisi ulang lewat SQL tarif)</label>' : ''}
-     <div class="row" style="margin-top:8px"><div><label>Ketik <b>${esc(r.kata)}</b> untuk mengaktifkan</label><input class="ad-kata" autocomplete="off" placeholder="ketik kata konfirmasi" style="min-width:220px"></div><button class="bad ad-do" disabled>${esc(r.judul)}</button></div></div>`).join('')}</div>`;
+     <div class="row" style="margin-top:8px"><div><label>Ketik <b>${esc(r.kata)}</b> untuk mengaktifkan</label><input class="ad-kata" autocomplete="off" placeholder="ketik kata konfirmasi" style="min-width:220px" ${mati ? 'disabled' : ''}></div><button class="bad ad-do" disabled>${esc(r.judul)}</button></div></div>`; }).join('')}</div>`;
 
   $('#ad-cad').onclick = async () => {
     const b = $('#ad-cad'), info = t => { $('#ad-cad-info').textContent = t; }; b.disabled = true;
-    try { const h = await unduhCadangan(info); info(`Selesai: ${h.sppd} SPPD (${h.peserta} baris peserta), ${h.lembur} kegiatan lembur.`); toast('Cadangan diunduh'); } catch (e) { galat(e); info(''); } finally { b.disabled = false; }
+    try {
+      const h = await unduhCadangan(info);
+      const lain = [['a2', 'A2'], ['bon_buku', 'catatan bon'], ['kas_buku', 'mutasi kas'], ['apel', 'catatan apel'], ['kinerja_indikator', 'indikator kinerja'], ['dokumen', 'dokumen']].filter(([x]) => h[x] !== undefined).map(([x, t]) => `${rpAdm(h[x])} ${t}`);
+      info(`Selesai: ${h.sppd} SPPD (${h.peserta} baris peserta), ${h.lembur} kegiatan lembur${lain.length ? ', ' + lain.join(', ') : ''}.`); toast('Cadangan diunduh');
+    } catch (e) { galat(e); info(''); } finally { b.disabled = false; }
   };
   $('#ad-fmt').onclick = () => aksi(() => unduhFormatImpor(), 'Format Excel diunduh');
   $('#ad-file').onchange = async e => {
@@ -5190,7 +5262,7 @@ async function halAdmin() {
     } catch (err) { const m = String((err && err.message) || err); pv.innerHTML = `<div class="warn">${esc(/zip|central directory|corrupt|signature/i.test(m) ? 'Berkas tidak dapat dibaca. Pastikan berkasnya Excel berformat .xlsx (bukan .xls atau CSV).' : m)}</div>`; }
   };
   document.querySelectorAll('.ad-kata').forEach(inp => { const kartu = inp.closest('[data-r]'), jenis = RESET_JENIS[kartu.dataset.r];
-    inp.oninput = () => { kartu.querySelector('.ad-do').disabled = inp.value.trim() !== jenis.kata; };
+    inp.oninput = () => { kartu.querySelector('.ad-do').disabled = (jenis.perlu28 && !baru) || inp.value.trim() !== jenis.kata; };
     kartu.querySelector('.ad-do').onclick = async () => {
       const r = jenis, body = { p_konfirmasi: inp.value.trim() }; if (kartu.dataset.r === 'pabrik') body.p_hapus_referensi = kartu.querySelector('.ad-ref').checked;
       if (!confirm(`${r.judul.toUpperCase()}\n\nDihapus: ${ist(r.hapus)}\n\nTindakan ini TIDAK DAPAT DIBATALKAN. Lanjutkan?`)) return;
