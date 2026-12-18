@@ -403,6 +403,22 @@ table.dkt .ak2{white-space:nowrap}table.dkt a.btn,table.dkt button{padding:3px 1
 .sp-v{font-style:normal;font-size:10.5px;color:var(--mut);text-align:center;white-space:nowrap;overflow:hidden;min-height:14px;font-variant-numeric:tabular-nums}
 .sp-pl{flex:1;display:flex;align-items:flex-end;background:var(--chip);border-radius:4px 4px 0 0}
 .sp-s{width:100%;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden}.sp-s i{display:block;min-height:3px;border-top:2px solid var(--card)}.sp-s i:first-child{border-top:0}
+
+/* Tabel Kendali */
+.kdl-mx{max-height:none}
+table.kdl{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%}
+table.kdl th,table.kdl td{padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right;background:var(--card)}
+table.kdl th{font-weight:600;color:var(--mut);position:sticky;top:0;z-index:2;border-bottom:2px solid var(--line)}
+table.kdl td.k,table.kdl th.k{text-align:left;font-variant-numeric:tabular-nums;min-width:126px}
+table.kdl td.w,table.kdl th.w{text-align:left;white-space:normal;min-width:190px;max-width:230px}
+table.kdl .kd-s{position:sticky;left:0;z-index:1}table.kdl th.kd-s{z-index:3}
+table.kdl .kd-s2{position:sticky;left:126px;z-index:1;box-shadow:2px 0 0 var(--line)}table.kdl th.kd-s2{z-index:3}
+table.kdl tr.grp td{background:var(--chip);font-weight:700}
+table.kdl td.n{font-variant-numeric:tabular-nums}table.kdl td.n.ada{color:var(--ink)}table.kdl td.n b,table.kdl td.b{font-weight:700}
+table.kdl tfoot td{font-weight:700;border-top:2px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+table.kdl tfoot td.kd-s,table.kdl tfoot td.kd-s2{z-index:2}
+.kdl-w{color:var(--warn);font-weight:600}.kdl-sub{display:block;font-size:11.5px}
+@media (max-width:720px){table.kdl td.w,table.kdl th.w{min-width:170px}table.kdl td.k,table.kdl th.k{min-width:112px}table.kdl .kd-s2{left:112px}}
 </style>
 </head>
 <body>
@@ -564,6 +580,7 @@ const IKON = {
   ekspor: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',
   admin: '<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>',
   tentang: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  kendali: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10M15 9.5v10"/>',
   apel: '<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 3v3M16 3v3M8.5 15l2.5 2.5 4.5-5"/>',
   jaldin: '<path d="M3 17h2l1.5-3H16l3 3h2"/><path d="M7 14l1.5-4.5h6L16 14"/><circle cx="7.5" cy="18.5" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/>',
   kinerja: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
@@ -578,7 +595,7 @@ function daftarMenu() {
   const m = [['dashboard', 'Dashboard'], ['kegiatan', 'Kegiatan'], ['lembur', 'Lembur']], t = [];
   if (punyaFitur('A2')) t.push(['a2', 'A2 (Kuitansi)']);
   if (punyaFitur('REKAP')) t.push(['rekap', 'Rekap']);
-  if (punyaFitur('ANGGARAN')) t.push(['anggaran', 'Anggaran'], ['rekening', 'Pagu rekening']);
+  if (punyaFitur('ANGGARAN')) t.push(['anggaran', 'Anggaran'], ['rekening', 'Pagu rekening'], ['kendali', 'Tabel Kendali']);
   if (punyaFitur('BON')) t.push(['bon', 'Buku Bon'], ['cashflow', 'Cashflow']);
   if (punyaFitur('PERIKSA')) t.push(['periksa', 'Pemeriksaan']);
   t.push(['jaldin', 'Jadwal Jaldin']);
@@ -651,7 +668,7 @@ function rute() {
     if (b === 'spj') return punyaFitur('SPJ_LEMBUR') ? halSPJLembur() : halLembur();
     return halLembur();
   }
-  const FITUR_RUTE = { a2: 'A2', rekening: 'ANGGARAN', anggaran: 'ANGGARAN', rekap: 'REKAP', bon: 'BON', cashflow: 'BON', periksa: 'PERIKSA' }, LIHAT_RUTE = { apel: 'APEL', kinerja: 'KINERJA', dokumen: 'DOKUMEN' };
+  const FITUR_RUTE = { a2: 'A2', rekening: 'ANGGARAN', kendali: 'ANGGARAN', anggaran: 'ANGGARAN', rekap: 'REKAP', bon: 'BON', cashflow: 'BON', periksa: 'PERIKSA' }, LIHAT_RUTE = { apel: 'APEL', kinerja: 'KINERJA', dokumen: 'DOKUMEN' };
   if ((FITUR_RUTE[a] && !punyaFitur(FITUR_RUTE[a])) || (LIHAT_RUTE[a] && !lihatFitur(LIHAT_RUTE[a])) || (a === 'master' && !lihatMaster())) { kerangka('kegiatan', '<h1>Menu tidak tersedia</h1><div class="card">Anda belum memiliki akses ke menu ini. Hubungi Admin bila memerlukannya. <a href="#/kegiatan">Kembali ke Kegiatan</a></div>'); return; }
   if (a === 'a2') { if (b === 'baru') return halFormA2(null); if (b === 'ubah') return halFormA2(+h[2]); if (b === 'cetak') return halCetakA2(h[2]); return halA2(); }
   if (a === 'rekening') return halRekening();
@@ -659,6 +676,7 @@ function rute() {
   if (a === 'anggaran') return halAnggaran();
   if (a === 'bon') return halBukuBon(b);
   if (a === 'cashflow') return halCashflow();
+  if (a === 'kendali') return halKendali();
   if (a === 'jaldin') return halJaldin();
   if (a === 'apel') return halApel(b);
   if (a === 'kinerja') return halKinerja();
@@ -1128,7 +1146,7 @@ async function unduhTabelExcel(nama, judul, kolom, baris, kolomUang = []) {
 
 // --- olah data ---
 function posAnggaran(rs, rsl, pr) {   // satu baris per (subbagian, rekening): pagu, terpakai (A2 + SPPD + lembur), selesai (cair / sudah SPJ / A2)
-  return gabungRekening(rs, rsl, pr).map(o => ({ sub: o.sub, subNama: o.subNama, nama: o.nama || 'Belanja', kode: o.norm || o.kode, norm: o.norm, pagu: o.pagu, ter: o.ter, sel: o.sel, grup: o.grup, a2: o.a2, sppd: o.sppd, lembur: o.lembur }));
+  return gabungRekening(rs, rsl, pr).map(o => ({ key: o.key, sub: o.sub, subNama: o.subNama, nama: o.nama || 'Belanja', kode: o.norm || o.kode, norm: o.norm, pagu: o.pagu, ter: o.ter, sel: o.sel, grup: o.grup, a2: o.a2, sppd: o.sppd, lembur: o.lembur }));
 }
 const adaPagu = x => x.pagu !== null && x.pagu !== undefined;
 function ringkasPos(pos) {
@@ -1317,7 +1335,7 @@ function gabungRekening(rs, rsl, pr) {
   const ambil = (sub, subNama, kode, cad) => {
     const nk = normRek(kode), key = sub + '|' + (nk || cad);
     let o = m.get(key);
-    if (!o) { o = { sub, subNama, kode: kode || '', norm: nk, nama: '', paguRek: null, paguLain: null, tgl: null, ket: null, a2: 0, nA2: 0, sppd: 0, sppdSel: 0, lembur: 0, lemburSel: 0 }; m.set(key, o); }
+    if (!o) { o = { key, sub, subNama, kode: kode || '', norm: nk, nama: '', paguRek: null, paguLain: null, tgl: null, ket: null, a2: 0, nA2: 0, sppd: 0, sppdSel: 0, lembur: 0, lemburSel: 0 }; m.set(key, o); }
     return o;
   };
   (pr || []).forEach(x => {
@@ -1505,7 +1523,7 @@ async function halFormA2(id) {
       const sm = $('#a2-sumber').value, lunas = $('#a2-spj').value === 'LUNAS';
       document.querySelector('.a2-bonpeg-w').style.display = sm === 'BON' ? '' : 'none'; document.querySelector('.a2-lunas-w').style.display = lunas ? '' : 'none';
       const p = $('#a2-bonpeg').value, br = nilai('bruto');
-      $('#a2-bayarinfo').textContent = sm === 'KAS' ? 'Saldo kas berkurang sebesar bruto saat A2 disimpan (pajak ikut keluar dari kas).' : sm === 'BANK' ? 'Saldo bank berkurang sebesar bruto saat A2 disimpan.' : sm === 'TIDAK' ? 'A2 ini tidak ikut dicatat pada Cashflow.' : p && sisaBon[p] !== undefined ? `Sisa bon ${S.master.peg_by[p]?.nama || ''} ${rp(sisaBon[p])}${br && br > sisaBon[p] ? ' · A2 ini melebihi sisa bon (selisih ditalangi pegawai)' : ''}.` : 'Nilai A2 mengurangi sisa bon pegawai yang dipilih.';
+      $('#a2-bayarinfo').textContent = sm === 'KAS' || sm === 'BANK' ? (lunas ? `Saldo ${sm === 'KAS' ? 'kas' : 'bank'} berkurang sebesar bruto pada tanggal pelunasan SPJ${sm === 'KAS' ? ' (pajak ikut keluar dari kas)' : ''}.` : `Belum mengurangi saldo ${sm === 'KAS' ? 'kas' : 'bank'}: A2 baru masuk Cashflow setelah SPJ-nya berstatus lunas.`) : sm === 'TIDAK' ? 'A2 ini tidak ikut dicatat pada Cashflow.' : p && sisaBon[p] !== undefined ? `Sisa bon ${S.master.peg_by[p]?.nama || ''} ${rp(sisaBon[p])}${br && br > sisaBon[p] ? ' · A2 ini melebihi sisa bon (selisih ditalangi pegawai)' : ''}.` : 'Nilai A2 mengurangi sisa bon pegawai yang dipilih.';
     };
     ['#a2-sumber', '#a2-bonpeg', '#a2-spj', '#a2-bruto'].forEach(i => { $(i).addEventListener('change', tampil); $(i).addEventListener('input', tampil); }); tampil();
   }
@@ -1854,7 +1872,7 @@ async function halCashflow() {
     ${tot ? tileD('Realisasi', rpSingkat(tot.terpakai), tot.pagu ? `${persen(tot.terpakai, tot.pagu)}% dari pagu` : 'pagu belum diinput', '#/rekening') + tileD('Pagu belanja', tot.pagu === null ? '–' : rpSingkat(tot.pagu), tot.pagu === null ? 'belum diinput' : `sisa ${rpSingkat(tot.pagu - tot.terpakai)}`, '#/anggaran') : ''}</div>
    <div class="card"><h2 style="margin:0 0 8px">Penerimaan dan pengeluaran ${th}</h2><div class="cf-dua"><div><div class="mut" style="font-size:12.5px">Kas masuk</div><table class="cf-t"><tr><td>UP (Uang Persediaan)</td><td class="n">${angka(T.masuk_up)}</td></tr><tr><td>GU (Ganti Uang)</td><td class="n">${angka(T.masuk_gu)}</td></tr><tr><td>TU (Tambah Uang)</td><td class="n">${angka(T.masuk_tu)}</td></tr><tr><td>Lain-lain, setoran bon, saldo awal</td><td class="n">${angka(T.masuk_lain)}</td></tr><tr class="tot"><td><b>Jumlah</b></td><td class="n"><b>${angka(T.masuk_up + T.masuk_gu + T.masuk_tu + T.masuk_lain)}</b></td></tr></table></div>
      <div><div class="mut" style="font-size:12.5px">Kas keluar</div><table class="cf-t"><tr><td>Belanja dan pajak</td><td class="n">${angka(T.keluar_belanja)}</td></tr><tr><td>Bon pegawai</td><td class="n">${angka(T.keluar_bon)}</td></tr><tr><td>Lain-lain</td><td class="n">${angka(T.keluar_lain)}</td></tr><tr class="tot"><td><b>Jumlah</b></td><td class="n"><b>${angka(T.keluar_belanja + T.keluar_bon + T.keluar_lain)}</b></td></tr></table></div></div>
-     <p class="mut" style="margin:8px 0 0;font-size:12.5px">Tarik tunai dan setor tunai hanya memindahkan saldo antara kas dan bank, sehingga tidak dihitung sebagai kas masuk atau keluar. Belanja yang dibayar dari kas atau bank tercatat otomatis dari A2; bon dan setorannya dari Buku Bon.</p></div>
+     <p class="mut" style="margin:8px 0 0;font-size:12.5px">Tarik tunai dan setor tunai hanya memindahkan saldo antara kas dan bank, sehingga tidak dihitung sebagai kas masuk atau keluar. Belanja dari kas atau bank tercatat otomatis dari A2 yang SPJ-nya sudah lunas (pada tanggal pelunasan); A2 yang belum lunas tampil pada kartu SPJ siap GU. Bon dan setorannya dari Buku Bon.</p></div>
    <div id="cf-form"></div>
    <div class="card"><div class="row"><div><label>Bulan</label><select id="cf-b"><option value="">Semua</option>${BLN.map((b, i) => `<option value="${i + 1}" ${String(f.bln) === String(i + 1) ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
      <div><label>Akun</label><select id="cf-a"><option value="">Kas dan bank</option><option value="KAS" ${f.akun === 'KAS' ? 'selected' : ''}>Kas tunai</option><option value="BANK" ${f.akun === 'BANK' ? 'selected' : ''}>Bank</option></select></div>
@@ -1979,6 +1997,92 @@ async function halDashboardOperator() {
     : `<table class="kartu-m"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th class="n">Peserta</th><th class="n">Uang makan</th><th>Status SPJ</th><th></th></tr></thead><tbody>${L.map(l => `<tr><td data-l="Tanggal">${tgl(l.tanggal)}</td><td class="w"><b>${esc(l.acara)}</b>${S.master.sub.length > 1 ? `<br><small class="mut">${esc(subNama(l.sub_bagian_id))}</small>` : ''}</td><td class="n" data-l="Peserta">${(l.lembur_peserta || []).length}</td>
       <td class="n" data-l="Uang makan">${angka((l.lembur_peserta || []).reduce((a, p) => a + Number(p.uang_makan || 0), 0))}</td>
       <td data-l="Status SPJ">${l.dikunci_pada ? '<span class="badge s-DICAIRKAN">Dikunci · SPJ dibuat</span>' : '<span class="badge s-DRAFT">Belum dikunci</span>'}</td><td class="w">${l.dikunci_pada ? '' : `<a class="btn" href="#/lembur/ubah/${l.id}">Ubah</a>`}<a class="btn" href="#/lembur/sp/${l.id}">Cetak SP</a></td></tr>`).join('')}</tbody></table>`;
+}
+
+// ======================= Tabel Kendali: realisasi per bulan untuk setiap kode rekening =======================
+const KENDALI_A2_BELUM = 'Realisasi A2 per bulan belum dapat dimuat. Jalankan berkas 25_cashflow_lunas_tabel_kendali.sql sekali di Supabase (SQL Editor), lalu muat ulang halaman.';
+const SATUAN_KENDALI = { rp: ['Rupiah', 1], ribu: ['Ribuan rupiah', 1000], juta: ['Jutaan rupiah', 1000000] };
+const nol12 = () => Array(12).fill(0);
+const jml12 = (a, b) => a.map((v, i) => v + b[i]);
+
+async function ambilBulananKendali(tahun, rs, rsl) {
+  const bln = new Map();   // kunci (sub|rekening) -> 12 bulan
+  const tambah = (key, i, v) => { if (!(i >= 0 && i < 12) || !v) return; if (!bln.has(key)) bln.set(key, nol12()); bln.get(key)[i] += Number(v); };
+  const subKode = Object.fromEntries(S.master.sub.map(s => [s.kode, s.id]));
+  const kodeSppd = new Map((rs || []).map(x => [x.sub_bagian_id + '|' + x.jenis, normRek(x.kode_rekening) || ('SPPD' + x.jenis)]));
+  const kodeLembur = new Map((rsl || []).map(x => [x.sub_bagian_id, normRek(x.kode_rekening) || 'LEMBUR']));
+  const [ps, lem, a2] = await Promise.all([
+    amanF(() => semuaBaris(() => db.from('v_rekap_peserta').select('kegiatan_id,urutan,bulan,kode_dn,subbag,sub_bagian_id,jumlah,status').eq('tahun', tahun).eq('jenis', 'SPPD').in('status', STATUS_BIAYA).order('kegiatan_id').order('urutan'))),
+    amanF(() => semuaBaris(() => db.from('lembur_kegiatan').select('id,tanggal,sub_bagian_id,lembur_peserta(uang_makan)').eq('tahun', tahun).order('id'))),
+    amanF(() => q(db.rpc('kendali_a2_bulanan', { p_tahun: tahun })))]);
+  (ps || []).forEach(r => { const sub = r.sub_bagian_id ?? subKode[r.subbag], k = kodeSppd.get(sub + '|' + (r.kode_dn === 'L' ? 'L' : 'D')); if (k) tambah(sub + '|' + k, +String(r.bulan).slice(5, 7) - 1, r.jumlah); });
+  (lem || []).forEach(l => { const k = kodeLembur.get(l.sub_bagian_id); if (k) tambah(l.sub_bagian_id + '|' + k, +String(l.tanggal).slice(5, 7) - 1, (l.lembur_peserta || []).reduce((s, p) => s + Number(p.uang_makan || 0), 0)); });
+  (a2 || []).forEach(x => tambah(x.sub_bagian_id + '|' + (normRek(x.kode_rekening) || ('R' + x.kode_rekening)), x.bulan - 1, x.jumlah));
+  return { bln, a2Ada: !!a2, sppdAda: !!ps, lemAda: !!lem };
+}
+
+async function halKendali() {
+  kerangka('kendali', `<div class="row dash-h"><div><h1>Tabel Kendali</h1><p class="mut" style="margin:0">Pagu dan realisasi belanja per kode rekening untuk tiap bulan.</p></div><div id="kdl-aksi" class="row" style="align-items:flex-end"></div></div><div id="isi" class="mut">Memuat…</div>`);
+  const tahun = S.tahun, f = S.kdl = S.kdl || { sub: '', mode: 'gab', sat: 'rp' };
+  const [rs, rsl, pr] = await Promise.all([ambilPagu(tahun), ambilPaguLembur(tahun), ambilRekening(tahun)]);
+  if (location.hash.replace(/^#\/?/, '').split('/')[0] !== 'kendali') return;
+  $('#isi').className = '';
+  $('#kdl-aksi').innerHTML = `<div><label for="kdl-th">Tahun</label><select id="kdl-th">${[tahun - 1, tahun, tahun + 1].map(t => `<option ${t === tahun ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    ${S.master.sub.length > 1 ? `<div><label for="kdl-sub">${esc(kata('sub'))}</label><select id="kdl-sub"><option value="">Semua</option>${S.master.sub.map(s => `<option value="${s.id}" ${String(f.sub) === String(s.id) ? 'selected' : ''}>${esc(s.nama)}</option>`).join('')}</select></div>` : ''}
+    <div><label for="kdl-mode">Tampilan</label><select id="kdl-mode"><option value="gab" ${f.mode === 'gab' ? 'selected' : ''}>Gabungan ${esc(kataK('sub'))}</option><option value="sub" ${f.mode === 'sub' ? 'selected' : ''}>Per ${esc(kataK('sub'))}</option></select></div>
+    <div><label for="kdl-sat">Satuan</label><select id="kdl-sat">${Object.entries(SATUAN_KENDALI).map(([k, [n]]) => `<option value="${k}" ${f.sat === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <button id="kdl-xls" class="btn-tl">${ikon('unduh')}Unduh Excel</button>`;
+  $('#kdl-th').onchange = e => { S.tahun = +e.target.value; halKendali(); };
+  if ($('#kdl-sub')) $('#kdl-sub').onchange = e => { f.sub = e.target.value; halKendali(); };
+  $('#kdl-mode').onchange = e => { f.mode = e.target.value; halKendali(); }; $('#kdl-sat').onchange = e => { f.sat = e.target.value; halKendali(); };
+  if (!rs && !rsl && !pr) { $('#isi').innerHTML = `<div class="warn">${esc(ANGGARAN_BELUM_PASANG)}</div>`; $('#kdl-xls').disabled = true; return; }
+  const D = await ambilBulananKendali(tahun, rs, rsl);
+  if (location.hash.replace(/^#\/?/, '').split('/')[0] !== 'kendali') return;
+  let pos = posAnggaran(rs, rsl, pr);
+  if (f.sub) pos = pos.filter(x => String(x.sub) === String(f.sub));
+  // satu baris per rekening (gabungan) atau per subbagian dan rekening
+  const peta = new Map();
+  pos.forEach(x => {
+    const id = f.mode === 'gab' ? (x.norm || ('~' + x.nama)) : x.key, bln = D.bln.get(x.key) || nol12();
+    let c = peta.get(id);
+    if (!c) { c = { kode: x.norm || '', nama: x.nama, sub: f.mode === 'sub' ? x.subNama : '', grup: x.grup, pagu: null, ter: 0, bln: nol12() }; peta.set(id, c); }
+    if (adaPagu(x)) c.pagu = (c.pagu || 0) + x.pagu;
+    c.ter += x.ter; c.bln = jml12(c.bln, bln); if (!c.nama) c.nama = x.nama;
+  });
+  const baris = [...peta.values()].map(c => ({ ...c, tot: c.bln.reduce((a, b) => a + b, 0) })).map(c => ({ ...c, lain: c.ter - c.tot, sisa: c.pagu === null ? null : c.pagu - c.ter, pct: c.pagu > 0 ? c.ter * 100 / c.pagu : null }));
+  const kel = new Map(); baris.forEach(b => { if (!kel.has(b.grup)) kel.set(b.grup, []); kel.get(b.grup).push(b); });
+  const grup = [...kel.keys()].sort((a, b) => (a || '~').localeCompare(b || '~')).map(k => {
+    const rows = kel.get(k).sort((a, b) => a.kode.localeCompare(b.kode) || a.sub.localeCompare(b.sub) || a.nama.localeCompare(b.nama)), bp = rows.filter(r => r.pagu !== null);
+    return { nama: namaKel(k), rows, ...jumlahKendali(rows) };
+  });
+  const T = jumlahKendali(baris), adaLain = baris.some(b => Math.abs(b.lain) > 0.5);
+  const [satNama, satBagi] = SATUAN_KENDALI[f.sat] || SATUAN_KENDALI.rp;
+  const fmt = v => v === null || v === undefined ? '<span class="mut">–</span>' : (f.sat === 'rp' ? angka(v) : (v / satBagi).toLocaleString('id-ID', { maximumFractionDigits: f.sat === 'juta' ? 2 : 0 }));
+  const fm = v => v ? fmt(v) : '';
+  const pctTxt = p => p === null ? '<span class="mut">–</span>' : `<span class="${p > 100 ? 'neg' : p >= 90 ? 'kdl-w' : ''}">${String(Math.round(p * 10) / 10).replace('.', ',')}%</span>`;
+  const sisaTxt = s => s === null ? '<span class="mut">–</span>' : s < 0 ? `<span class="neg">−${fmt(-s)}</span>` : fmt(s);
+  const sel = (r, ket) => `<td class="k kd-s">${esc(r.kode || '')}</td><td class="w kd-s2">${ket}</td><td class="n">${fmt(r.pagu)}</td>${r.bln.map((v, i) => `<td class="n${v ? ' ada' : ''}" data-l="${BLN[i].slice(0, 3)}">${fm(v)}</td>`).join('')}<td class="n b">${fmt(r.ter)}</td><td class="n">${sisaTxt(r.pagu === null ? null : r.pagu - r.ter)}</td><td class="n">${pctTxt(r.pagu > 0 ? r.ter * 100 / r.pagu : null)}</td>${adaLain ? `<td class="n">${Math.abs(r.lain || 0) > 0.5 ? fmt(r.lain) : ''}</td>` : ''}`;
+  $('#isi').innerHTML = `${!D.a2Ada ? `<div class="warn" style="margin-bottom:12px">${esc(KENDALI_A2_BELUM)}</div>` : ''}
+   <div class="dg-kpi">${tileD('Pagu belanja', T.pagu === null ? '–' : rpSingkat(T.pagu), T.tanpa ? `${T.tanpa} pos belum diinput pagunya` : 'seluruh rekening berpagu')}${tileD('Realisasi ' + tahun, rpSingkat(T.ter), T.pagu ? `${persen(T.ter, T.pagu)}% dari pagu` : 'pagu belum diinput')}${tileD('Sisa pagu', T.pagu === null ? '–' : `<span${T.pagu - T.ter < 0 ? ' style="color:var(--bad)"' : ''}>${rpSingkat(T.pagu - T.ter)}</span>`, 'pagu dikurangi realisasi')}${tileD('Rekening', baris.length, f.sub ? esc(S.master.sub_by[f.sub]?.nama || '') : f.mode === 'gab' ? 'gabungan semua ' + esc(kataK('sub')) : 'per ' + esc(kataK('sub')))}</div>
+   ${baris.length ? `<div class="card tbl"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0 0 6px">Tabel Kendali ${tahun}</h2><span class="mut" style="font-size:12.5px">Satuan: ${satNama}</span></div>
+   <div class="ar-mx kdl-mx"><table class="kdl"><thead><tr><th class="k kd-s">Kode rekening</th><th class="w kd-s2">Uraian belanja</th><th class="n">Pagu</th>${BLN.map(b => `<th class="n">${b.slice(0, 3)}</th>`).join('')}<th class="n">Realisasi</th><th class="n">Sisa</th><th class="n">%</th>${adaLain ? '<th class="n" title="Realisasi yang tidak dapat dipetakan ke bulan">Selisih</th>' : ''}</tr></thead>
+    <tbody>${grup.map(g => `<tr class="grp"><td class="k kd-s"></td><td class="w kd-s2"><b>${esc(g.nama)}</b></td><td class="n">${fmt(g.pagu)}</td>${g.bln.map(v => `<td class="n">${fm(v)}</td>`).join('')}<td class="n b">${fmt(g.ter)}</td><td class="n">${sisaTxt(g.pagu === null ? null : g.pagu - g.ter)}</td><td class="n">${pctTxt(g.pagu > 0 ? g.ter * 100 / g.pagu : null)}</td>${adaLain ? `<td class="n">${Math.abs(g.lain) > 0.5 ? fmt(g.lain) : ''}</td>` : ''}</tr>${g.rows.map(r => `<tr>${sel(r, `${esc(r.nama)}${r.sub ? `<small class="mut kdl-sub">${esc(r.sub)}</small>` : ''}`)}</tr>`).join('')}`).join('')}
+    </tbody><tfoot><tr class="tot"><td class="k kd-s"></td><td class="w kd-s2"><b>Jumlah</b></td><td class="n">${fmt(T.pagu)}</td>${T.bln.map(v => `<td class="n">${fm(v)}</td>`).join('')}<td class="n b">${fmt(T.ter)}</td><td class="n">${sisaTxt(T.pagu === null ? null : T.pagu - T.ter)}</td><td class="n">${pctTxt(T.pagu > 0 ? T.ter * 100 / T.pagu : null)}</td>${adaLain ? `<td class="n">${Math.abs(T.lain) > 0.5 ? fmt(T.lain) : ''}</td>` : ''}</tr></tfoot></table></div>
+   <p class="mut" style="margin:8px 0 0;font-size:12.5px">Realisasi = A2 (bruto, menurut tanggal A2) + biaya SPPD yang sudah diajukan sampai dicairkan (menurut bulan berangkat) + uang makan lembur (menurut tanggal lembur, sebelum PPh 21), sama dengan angka di Dashboard dan Pagu rekening. Pagu "–" berarti belum diinput.${adaLain ? ' Kolom Selisih menunjukkan realisasi yang tidak dapat dipetakan ke bulan.' : ''}</p></div>`
+   : '<div class="card"><p class="mut" style="margin:0">Belum ada data pagu atau realisasi pada pilihan ini.</p></div>'}`;
+  $('#kdl-xls').onclick = async e => {
+    if (!baris.length) return toast('Belum ada data untuk diunduh.', true);
+    const bt = e.currentTarget; bt.disabled = true;
+    const R = r => [r.kode || '', r.nama + (r.sub ? ' (' + r.sub + ')' : ''), r.pagu, ...r.bln.map(v => v || ''), r.ter, r.pagu === null ? '' : r.pagu - r.ter, r.pagu > 0 ? Math.round(r.ter * 1000 / r.pagu) / 10 : ''];
+    const isi = []; grup.forEach(g => { isi.push(['', g.nama, g.pagu, ...g.bln.map(v => v || ''), g.ter, g.pagu === null ? '' : g.pagu - g.ter, g.pagu > 0 ? Math.round(g.ter * 1000 / g.pagu) / 10 : '']); g.rows.forEach(r => isi.push(R(r))); });
+    isi.push(['', 'Jumlah', T.pagu, ...T.bln.map(v => v || ''), T.ter, T.pagu === null ? '' : T.pagu - T.ter, T.pagu > 0 ? Math.round(T.ter * 1000 / T.pagu) / 10 : '']);
+    try { await unduhTabelExcel('Tabel_kendali', `Tabel Kendali ${tahun}`, ['Kode rekening', 'Uraian belanja', 'Pagu', ...BLN.map(b => b.slice(0, 3)), 'Realisasi', 'Sisa', '%'], isi, [3, ...Array.from({ length: 12 }, (_, i) => 4 + i), 16, 17]); toast('Berkas Excel diunduh'); }
+    catch (er) { galat(er); } finally { bt.disabled = false; }
+  };
+}
+function jumlahKendali(rows) {
+  const bp = rows.filter(r => r.pagu !== null);
+  return { pagu: bp.length ? bp.reduce((a, r) => a + r.pagu, 0) : null, ter: rows.reduce((a, r) => a + r.ter, 0), bln: rows.reduce((a, r) => jml12(a, r.bln), nol12()), lain: rows.reduce((a, r) => a + (r.lain ?? (r.ter - r.bln.reduce((x, y) => x + y, 0))), 0), tanpa: rows.length - bp.length };
 }
 
 
