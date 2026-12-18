@@ -294,6 +294,42 @@ table.a2t .neg{color:var(--bad);font-weight:600}
  table.a2t.kartu-m td.ak{width:auto;display:flex;gap:6px}table.a2t.kartu-m td.ak .btn,table.a2t.kartu-m td.ak button{width:auto;flex:1;margin:0}
  table.a2t.kartu-m tfoot{display:block}table.a2t.kartu-m tfoot tr{display:grid}
 }
+
+/* ---- Tahap 3: Buku Bon, Cashflow, SPJ, dashboard Operator, pengaturan aplikasi ---- */
+table.bbt,table.cft{width:100%;font-size:13px}table.bbt th,table.bbt td,table.cft th,table.cft td{padding:6px 6px;vertical-align:middle}
+table.bbt td.n,table.cft td.n,table.bbt th.n,table.cft th.n{white-space:nowrap}table.bbt td.b{font-weight:600}
+table.bbt .neg,table.cft .neg,.bbt td.neg{color:var(--bad);font-weight:600}.neg{color:var(--bad)}
+table.bbt tr.klik.pilih{background:var(--chip)}table.bbt tr.klik.pilih td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
+table.bbt td.bb-b,table.bbt th.bb-b{width:26%;min-width:150px}
+.bb-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--chip);gap:2px}.bb-bar i{display:block;height:100%;min-width:3px}
+.bb-leg{margin-top:10px}.ig-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut)}.ig-leg span{display:inline-flex;align-items:center;gap:6px}.ig-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+td.ak2{white-space:nowrap}td.ak2 button,td.ak2 .btn{padding:3px 9px;font-size:12px;margin-right:4px}td.u{min-width:180px}td.ok{color:var(--ok)}
+.cf-dua{display:grid;grid-template-columns:1fr 1fr;gap:22px}table.cf-t{width:100%;font-size:13.5px;border-collapse:collapse}table.cf-t td{padding:5px 0;border-bottom:1px solid var(--line)}table.cf-t tr.tot td{border-top:2px solid var(--line);border-bottom:0;padding-top:7px}
+.spj-BERKAS{color:var(--warn)}.spj-LUNAS{color:var(--ok)}
+.gu-l{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card)}.gu-l label{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}.gu-l label:last-child{border-bottom:0}.gu-l .n{margin-left:auto;white-space:nowrap;font-weight:600}.gu-l .gu-all{font-weight:600}
+/* operator */
+.pip{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.pip i{width:14px;height:5px;border-radius:3px;background:var(--line)}.pip i.sd{background:var(--ig-3)}.pip i.ini{background:var(--pri)}.pip.bk i.ini{background:var(--bad)}
+.op-chip{display:flex;flex-wrap:wrap;gap:6px}.op-chip button{border-radius:99px;padding:3px 11px;font-size:12.5px}.op-chip button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}.op-chip button b{margin-left:3px}
+.op-ul{list-style:none;margin:0;padding:0}.op-ul li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.op-ul li:last-child{border-bottom:0}
+.op-perlu{border-left:4px solid var(--warn)}
+tr.op-j>td{background:var(--chip);padding:10px 12px}
+.lacak .lc-pos{margin-bottom:8px}.lc-pipa{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 12px}.lc-pipa div{font-size:11.5px;color:var(--mut);text-align:center}.lc-pipa span{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:4px}.lc-pipa .sd span{background:var(--ig-3)}.lc-pipa .sd{color:var(--ink)}.lc-pipa .ini span{background:var(--pri)}.lc-pipa .ini{color:var(--ink);font-weight:600}.lc-pipa .bk span{background:var(--bad)}.lc-pipa .bk{color:var(--bad);font-weight:600}
+.lc-log{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}.lc-log li{position:relative;padding:3px 0 9px 10px;font-size:13px}.lc-log li::before{content:"";position:absolute;left:-20px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--pri);border:2px solid var(--card)}.lc-log li.bk::before{background:var(--bad)}.lc-log li.sd::before{background:var(--ig-3)}.lc-cat{margin-top:3px;padding:5px 8px;border-left:3px solid var(--warn);background:var(--card);border-radius:4px}
+/* pengaturan aplikasi dan akses fitur */
+.grid-ap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.ap-bar{display:flex;align-items:center;gap:10px;background:var(--bar,#0f7a8a);color:#fff;border-radius:8px;padding:9px 12px}.ap-bar img{height:32px;width:auto;max-width:90px;object-fit:contain}.ap-bar b{display:block;font-size:14px}.ap-bar small{display:block;opacity:.85;font-size:11.5px}
+.ap-login{text-align:center;border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:10px}.ap-login img{height:64px;width:auto;max-width:60%;object-fit:contain}.ap-login h3{margin:6px 0 0;font-size:16px}.ap-login p{margin:2px 0;color:var(--mut);font-size:13px}.ap-login i{font-style:normal;font-size:12px;color:var(--pri);font-weight:600}
+table.akf{width:100%;font-size:12.5px}table.akf th{white-space:normal;vertical-align:bottom}table.akf select{width:100%;min-width:146px;font-size:11.5px}table.akf td,table.akf th{min-width:0}table.akf td{vertical-align:top;padding:6px 4px}
+@media (max-width:900px){.grid-ap{grid-template-columns:1fr}}
+@media (max-width:720px){
+ .cf-dua{grid-template-columns:1fr;gap:12px}
+ table.bbt.kartu-m tr,table.cft.kartu-m tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+ table.bbt.kartu-m td.bb-b{grid-column:1/-1;width:auto;min-width:0}table.bbt.kartu-m td.bb-b::before{display:none}
+ table.cft.kartu-m td.u,table.bbt.kartu-m td.u{grid-column:1/-1}table.cft.kartu-m td.ak2,table.bbt.kartu-m td.ak2{grid-column:1/-1}
+ table.akf.kartu-m tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lc-pipa{grid-template-columns:repeat(5,minmax(0,1fr))}.lc-pipa div{font-size:10.5px}
+}
+table.cft td:first-child{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -377,7 +413,8 @@ const peran = () => S.profil?.peran;
 const boleh = (...p) => p.includes(peran());
 const bisaBuat = () => boleh('ADMIN', 'OPERATOR', 'PPTK', 'BENDAHARA', 'KABAG');   // membuat, mengubah, dan mengajukan SPPD (semua peran)
 const LOGO_APP = document.querySelector('link[rel="icon"][type="image/svg+xml"]')?.getAttribute('href') || '';   // logo kecil di header = favicon
-const lihatAnggaran = () => boleh('ADMIN', 'BENDAHARA', 'PPTK', 'KABAG');  // menu Anggaran, Rekap, Pemeriksaan, Master data
+const lihatAnggaran = () => punyaFitur('ANGGARAN');
+const lihatMaster = () => boleh('ADMIN', 'BENDAHARA', 'PPTK', 'KABAG');  // menu Anggaran, Rekap, Pemeriksaan, Master data
 const bolehTulisMaster = () => boleh('ADMIN', 'BENDAHARA');              // tambah, ubah, hapus: Anggaran dan Master data
 const kelolaPengguna = () => boleh('ADMIN', 'BENDAHARA');                // menu Pengguna (hanya ada pada paket template)
 
@@ -405,6 +442,7 @@ async function muatMaster() {
 
 // ======================= Auth & kerangka =======================
 async function mulai() {
+  await muatBrand();
   const { data } = await db.auth.getSession();
   S.user = data.session?.user || null;
   db.auth.onAuthStateChange((_e, ses) => { const baru = ses?.user || null; if ((baru?.id) !== (S.user?.id)) { S.user = baru; mulai2(); } });
@@ -417,12 +455,13 @@ async function mulai2() {
     S.profil = rows[0] && rows[0].aktif ? rows[0] : null;
     if (!S.profil) return tampilTanpaAkses();
     await muatMaster();
+    await muatFitur();
   } catch (e) { galat(e); return tampilTanpaAkses(); }
   window.addEventListener('hashchange', rute);
   rute();
 }
 function tampilLogin() {
-  $('#app').innerHTML = `<div class="login-wrap"><div class="login card"><img class="login-logo" src="${LOGO}" alt="Lambang Kabupaten Batang"><h1>Bagian Prokompim</h1><p class="mut">Setda Kabupaten Batang</p><p class="login-app">Aplikasi SPPD</p>
+  $('#app').innerHTML = `<div class="login-wrap"><div class="login card"><img class="login-logo" src="${esc(logoMasuk())}" alt=""><h1>${esc(brand('judul_login'))}</h1><p class="mut">${esc(brand('subjudul_login'))}</p><p class="login-app">${esc(brand('label_login'))}</p>
   <form id="f"><label>Email</label><input id="em" type="email" required style="width:100%"><br><br>
   <label>Kata sandi</label><input id="pw" type="password" required style="width:100%"><br><br>
   <button class="pri" style="width:100%">Masuk</button></form><p style="text-align:center;margin:14px 0 0"><a href="#" id="pasang" hidden>Pasang aplikasi di HP</a></p></div></div>`;
@@ -446,6 +485,7 @@ const IKON = {
   rekening: '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18" cy="17" r="3"/>',
   anggaran: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/>',
   bon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6"/>',
+  cashflow: '<path d="M3 17l5.5-5.5 4 4L21 7M15 7h6v6"/>',
   periksa: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
   master: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   ekspor: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',
@@ -458,8 +498,14 @@ const IKON = {
 const ikon = (n, k = 'ik') => `<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true">${IKON[n] || ''}</svg>`;
 const VERSI_APP = '2026.12.18';
 function daftarMenu() {
-  const m = [['dashboard', 'Dashboard'], ['kegiatan', 'Kegiatan'], ['lembur', 'Lembur']];
-  if (lihatAnggaran()) m.push(null, ['a2', 'A2 (Kuitansi)'], ['rekap', 'Rekap'], ['anggaran', 'Anggaran'], ['rekening', 'Pagu rekening'], ['bon', 'Bon'], ['periksa', 'Pemeriksaan'], ['master', 'Master data']);
+  const m = [['dashboard', 'Dashboard'], ['kegiatan', 'Kegiatan'], ['lembur', 'Lembur']], t = [];
+  if (punyaFitur('A2')) t.push(['a2', 'A2 (Kuitansi)']);
+  if (punyaFitur('REKAP')) t.push(['rekap', 'Rekap']);
+  if (punyaFitur('ANGGARAN')) t.push(['anggaran', 'Anggaran'], ['rekening', 'Pagu rekening']);
+  if (punyaFitur('BON')) t.push(['bon', 'Buku Bon'], ['cashflow', 'Cashflow']);
+  if (punyaFitur('PERIKSA')) t.push(['periksa', 'Pemeriksaan']);
+  if (lihatMaster()) t.push(['master', 'Master data']);
+  if (t.length) m.push(null, ...t);
   if (boleh('ADMIN')) m.push(null, ['ekspor', 'Ekspor'], ['admin', 'Reset & Impor']);
   m.push(null, ['tentang', 'Tentang']);
   return m;
@@ -473,7 +519,7 @@ function kerangka(aktif, isi) {
   const nama = S.profil.nama;
   $('#app').innerHTML = `<header class="atas"><div class="tb">
     <button class="ib" id="hb" aria-label="Buka atau tutup menu" aria-expanded="false" title="Menu">${ikon('menu')}</button>
-    <a class="brand" href="#/dashboard">${LOGO_APP ? `<img class="logo" src="${LOGO_APP}" alt="">` : ''}<div>SPPD Prokompim<small>Setda Kabupaten Batang</small></div></a>
+    <a class="brand" href="#/dashboard">${logoBilah() ? `<img class="logo" src="${esc(logoBilah())}" alt="">` : ''}<div>${esc(brand('nama_app'))}<small>${esc(brand('subjudul'))}</small></div></a>
     <form class="cari-g" id="cg" role="search">${ikon('cari')}<input id="cg-i" type="search" placeholder="Cari kegiatan (acara, tujuan, nama)…" aria-label="Cari kegiatan" autocomplete="off"></form>
     <button class="ib" id="sink" aria-label="Muat ulang data" title="Muat ulang data">${ikon('sinkron')}</button>
     <div class="avw"><button class="av" id="avb" aria-haspopup="true" aria-expanded="false" title="${esc(nama)}">${esc(inisialNama(nama))}</button>
@@ -521,20 +567,127 @@ function rute() {
     if (b === 'ubah') return halFormLembur(+h[2], null);
     if (b === 'salin') return halFormLembur(null, +h[2]);
     if (b === 'sp') return halCetakLembur(+h[2]);
-    if (b === 'spj') return lihatAnggaran() ? halSPJLembur() : halLembur();
+    if (b === 'spj') return punyaFitur('SPJ_LEMBUR') ? halSPJLembur() : halLembur();
     return halLembur();
   }
-  if (a === 'a2' && lihatAnggaran()) { if (b === 'baru') return halFormA2(null); if (b === 'ubah') return halFormA2(+h[2]); if (b === 'cetak') return halCetakA2(h[2]); return halA2(); }
-  if (a === 'rekening' && lihatAnggaran()) return halRekening();
-  if (['a2', 'rekening', 'rekap', 'anggaran', 'bon', 'periksa', 'master'].includes(a) && !lihatAnggaran()) { kerangka('kegiatan', '<h1>Menu tidak tersedia</h1><div class="card">Menu A2, Rekap, Anggaran, Pagu rekening, Pemeriksaan, dan Master data hanya untuk PPTK, Bendahara, Kepala Bagian, dan Admin. <a href="#/kegiatan">Kembali ke Kegiatan</a></div>'); return; }
+  const FITUR_RUTE = { a2: 'A2', rekening: 'ANGGARAN', anggaran: 'ANGGARAN', rekap: 'REKAP', bon: 'BON', cashflow: 'BON', periksa: 'PERIKSA' };
+  if ((FITUR_RUTE[a] && !punyaFitur(FITUR_RUTE[a])) || (a === 'master' && !lihatMaster())) { kerangka('kegiatan', '<h1>Menu tidak tersedia</h1><div class="card">Anda belum memiliki akses ke menu ini. Hubungi Admin bila memerlukannya. <a href="#/kegiatan">Kembali ke Kegiatan</a></div>'); return; }
+  if (a === 'a2') { if (b === 'baru') return halFormA2(null); if (b === 'ubah') return halFormA2(+h[2]); if (b === 'cetak') return halCetakA2(h[2]); return halA2(); }
+  if (a === 'rekening') return halRekening();
   if (a === 'rekap') return halRekap();
   if (a === 'anggaran') return halAnggaran();
-  if (a === 'bon') return halBon();
+  if (a === 'bon') return halBukuBon(b);
+  if (a === 'cashflow') return halCashflow();
   if (a === 'periksa') return halPeriksa();
   if (a === 'master') return halMaster(b || 'pegawai');
   if (a === 'ekspor') return halEkspor();
   if (a === 'admin') return halAdmin();
   halDaftar();
+}
+
+// ======================= Nama aplikasi, logo, dan akses fitur per pengguna =======================
+const APP_BAWAAN = { nama_app: 'SPPD Prokompim', subjudul: 'Setda Kabupaten Batang', judul_tab: 'SPPD Prokompim Setda Batang', judul_login: 'Bagian Prokompim', subjudul_login: 'Setda Kabupaten Batang', label_login: 'Aplikasi SPPD', logo: null };
+S.app = { ...APP_BAWAAN };
+const brand = k => (S.app && S.app[k]) || APP_BAWAAN[k];
+const logoBilah = () => (S.app && S.app.logo) || LOGO_APP;
+const logoMasuk = () => (S.app && S.app.logo) || LOGO;
+function terapkanBrand() {
+  document.title = brand('judul_tab');
+  document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l => {
+    if (l.dataset.asli === undefined) l.dataset.asli = JSON.stringify([l.getAttribute('href'), l.getAttribute('type'), l.getAttribute('sizes')]);
+    const [h, t, z] = JSON.parse(l.dataset.asli);
+    if (S.app.logo) { const m = /^data:([^;,]+)/.exec(S.app.logo); l.setAttribute('href', S.app.logo); if (m) l.setAttribute('type', m[1]); l.removeAttribute('sizes'); }
+    else { l.setAttribute('href', h); t ? l.setAttribute('type', t) : l.removeAttribute('type'); z ? l.setAttribute('sizes', z) : l.removeAttribute('sizes'); }
+  });
+  const am = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (am) am.setAttribute('content', brand('nama_app').slice(0, 24));
+}
+try { const c = JSON.parse(localStorage.getItem('sppd.brand') || 'null'); if (c && typeof c === 'object') S.app = { ...APP_BAWAAN, ...c }; } catch (_) { }
+terapkanBrand();
+async function muatBrand() {   // dibaca sebelum masuk (peran anon diizinkan); tidak boleh menggagalkan aplikasi
+  try {
+    const r = await Promise.race([db.from('pengaturan_aplikasi').select('*').eq('id', 1).limit(1), new Promise(ok => setTimeout(() => ok(null), 3000))]);
+    if (r && !r.error) {
+      const d = (r.data || [])[0];
+      S.app = { ...APP_BAWAAN, ...(d ? Object.fromEntries(Object.entries(d).filter(([k, v]) => v !== null && k in APP_BAWAAN)) : {}) };
+      S.appAda = true;
+      try { localStorage.setItem('sppd.brand', JSON.stringify(d ? S.app : null)); } catch (_) { }
+    } else if (r && r.error) S.appAda = false;
+  } catch (_) { }
+  terapkanBrand();
+}
+
+// ---------- Akses fitur ----------
+const FITUR = [
+  ['SPJ_LEMBUR', 'SPJ lembur', 'Halaman SPJ lembur: rekap, kuitansi, dan dokumen SPJ lembur'],
+  ['A2', 'A2 (Kuitansi)', 'Daftar, pembuatan, dan cetak A2'],
+  ['REKAP', 'Rekap', 'Rekap SPPD dan lembur'],
+  ['ANGGARAN', 'Anggaran dan Pagu rekening', 'Pagu DIPA, pagu per kode rekening, dan realisasi'],
+  ['BON', 'Buku Bon dan Cashflow', 'Bon pegawai, saldo kas dan bank, SPJ siap GU'],
+  ['PERIKSA', 'Pemeriksaan', 'Pemeriksaan kelengkapan dan kewajaran data']
+];
+const PERAN_FITUR_BAWAAN = ['ADMIN', 'BENDAHARA', 'PPTK', 'KABAG'];
+const punyaFitur = k => peran() === 'ADMIN' || (S.fitur && Object.prototype.hasOwnProperty.call(S.fitur, k) ? !!S.fitur[k] : PERAN_FITUR_BAWAAN.includes(peran()));
+async function muatFitur() {   // sebelum SQL 23 dipasang, dipakai bawaan peran
+  S.fitur = null; S.sql23 = false;
+  try { const r = await db.rpc('fitur_saya'); if (!r.error && Array.isArray(r.data) && r.data.length) { S.fitur = Object.fromEntries(r.data.map(x => [x.fitur, !!x.izin])); S.sql23 = true; } } catch (_) { }
+}
+const SQL23_BELUM = 'Fitur ini belum dipasang di database. Jalankan berkas 23_bon_cashflow_akses_aplikasi.sql sekali di Supabase (SQL Editor), lalu muat ulang halaman.';
+
+// Panel Admin di Master data > Pengguna: tambah atau cabut fitur untuk pengguna tertentu
+async function panelAksesFitur(pg) {
+  if (!boleh('ADMIN')) return;
+  const host = document.createElement('div'); $('main').append(host);
+  let ov;
+  try { ov = await q(db.from('akses_fitur').select('pengguna_id,fitur,izin')); }
+  catch (e) { host.innerHTML = `<div class="warn" style="margin-top:14px">Akses fitur per pengguna: ${esc(SQL23_BELUM)}</div>`; return; }
+  const asli = new Map(ov.map(x => [x.pengguna_id + '|' + x.fitur, x.izin]));
+  const users = pg.filter(u => u.aktif && u.peran !== 'ADMIN');
+  const nilaiAwal = (u, f) => { const v = asli.get(u.id + '|' + f); return v === true ? 'ya' : v === false ? 'tidak' : ''; };
+  host.innerHTML = `<div class="card tbl" id="af"><h2 style="margin-top:0">Akses fitur per pengguna</h2>
+   <p class="mut" style="margin-top:0">Atur fitur yang dapat dibuka tiap pengguna di luar bawaan perannya. <b>Ikut peran</b> = mengikuti peran (PPTK, Bendahara, dan Kabag memiliki semua fitur di bawah; Operator tidak memiliki satu pun). <b>Izinkan</b> menambahkan fitur, <b>Cabut</b> menutupnya. Izin membuka menu dan data untuk <i>dilihat atau dicetak</i>; mengubah data tetap hanya untuk Bendahara dan Admin. Akun Admin selalu memiliki semua fitur.</p>
+   ${users.length ? `<table class="akf kartu-m"><thead><tr><th>Pengguna</th>${FITUR.map(([, n]) => `<th>${esc(n)}</th>`).join('')}<th></th></tr></thead><tbody>${users.map((u, i) => `<tr>
+     <td class="w"><b>${esc(u.nama)}</b><br><small class="mut">${esc(u.peran)}${u.email ? ' · ' + esc(u.email) : ''}</small></td>
+     ${FITUR.map(([f, n]) => `<td data-l="${esc(n)}"><select id="af-${i}-${f}" data-f="${f}"><option value="" ${nilaiAwal(u, f) === '' ? 'selected' : ''}>Ikut peran (${PERAN_FITUR_BAWAAN.includes(u.peran) ? 'boleh' : 'tidak'})</option><option value="ya" ${nilaiAwal(u, f) === 'ya' ? 'selected' : ''}>Izinkan</option><option value="tidak" ${nilaiAwal(u, f) === 'tidak' ? 'selected' : ''}>Cabut</option></select></td>`).join('')}
+     <td class="w"><button data-af="${i}">Simpan</button></td></tr>`).join('')}</tbody></table>` : '<p class="mut" style="margin:0">Belum ada pengguna non-Admin yang aktif.</p>'}</div>`;
+  host.querySelectorAll('[data-af]').forEach(b => b.onclick = async () => {
+    const i = +b.dataset.af, u = users[i], ubah = FITUR.map(([f]) => [f, $(`#af-${i}-${f}`).value]).filter(([f, v]) => v !== nilaiAwal(u, f));
+    if (!ubah.length) return toast('Tidak ada perubahan untuk ' + u.nama + '.');
+    const ok = await aksi(async () => { for (const [f, v] of ubah) await q(db.rpc('atur_akses_fitur', { p_pengguna: u.id, p_fitur: f, p_izin: v === 'ya' ? true : v === 'tidak' ? false : null })); return true; }, 'Akses ' + u.nama + ' disimpan');
+    if (ok) halMaster('pengguna');
+  });
+}
+
+// ---------- Master data > Nama dan logo aplikasi (khusus Admin) ----------
+const KOLOM_APP = [['nama_app', 'Nama aplikasi (bilah atas)'], ['subjudul', 'Baris kedua bilah atas'], ['judul_tab', 'Judul tab peramban'], ['judul_login', 'Judul halaman masuk'], ['subjudul_login', 'Baris di bawah judul halaman masuk'], ['label_login', 'Keterangan kecil di halaman masuk']];
+async function masterAplikasi(tabs) {
+  const adm = boleh('ADMIN'); let logoBaru = S.app.logo || null;
+  const nilaiForm = () => { const o = {}; KOLOM_APP.forEach(([k]) => { o[k] = ($('#ap-' + k)?.value || '').trim(); }); o.logo = logoBaru; return o; };
+  const pratinjau = () => {
+    const o = adm ? nilaiForm() : S.app, p = k => esc(o[k] || APP_BAWAAN[k]), lg = esc(o.logo || LOGO_APP || LOGO);
+    $('#ap-pra').innerHTML = `<div class="ap-bar"><img src="${lg}" alt=""><div><b>${p('nama_app')}</b><small>${p('subjudul')}</small></div></div>
+      <div class="ap-login"><img src="${esc(o.logo || LOGO)}" alt=""><h3>${p('judul_login')}</h3><p>${p('subjudul_login')}</p><i>${p('label_login')}</i></div><p class="mut" style="font-size:12px;margin:8px 0 0">Judul tab: ${p('judul_tab')}</p>`;
+  };
+  kerangka('master', `<h1>Master data</h1>${tabs}
+   ${S.appAda === false ? `<div class="warn">${esc(SQL23_BELUM)}</div>` : ''}
+   <p class="mut">Nama, judul, dan logo yang tampil pada halaman masuk, bilah atas, dan ikon tab peramban. Kosongkan isian untuk memakai teks bawaan. Nama dan ikon aplikasi yang sudah dipasang di layar HP mengikuti berkas pemasangannya dan berubah setelah dipasang ulang.</p>
+   <div class="grid-ap"><div class="card"><div class="grid">${KOLOM_APP.map(([k, t]) => `<div><label for="ap-${k}">${t}</label><input id="ap-${k}" style="width:100%" value="${esc(S.app[k] === APP_BAWAAN[k] ? '' : S.app[k] || '')}" placeholder="${esc(APP_BAWAAN[k])}" ${adm ? '' : 'disabled'}></div>`).join('')}</div>
+     ${adm ? `<div class="row" style="margin-top:14px;align-items:flex-end"><div><label>Logo (PNG/JPG/SVG; otomatis diperkecil)</label><input type="file" id="ap-logo" accept="image/*"></div><button id="ap-logo-bawaan">Pakai logo bawaan</button></div>
+     <div class="row" style="margin-top:16px"><button class="pri" id="ap-simpan">Simpan</button><button id="ap-reset">Kembalikan semua ke bawaan</button></div>` : '<p class="mut">Tampilan baca saja. Hanya akun Admin yang dapat mengubah nama dan logo aplikasi.</p>'}</div>
+   <div class="card"><h2 style="margin-top:0">Pratinjau</h2><div id="ap-pra"></div></div></div>`);
+  pratinjau();
+  if (!adm) return;
+  KOLOM_APP.forEach(([k]) => { $('#ap-' + k).oninput = pratinjau; });
+  $('#ap-logo').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { logoBaru = await olahLogo(f); pratinjau(); toast('Logo dimuat. Klik Simpan untuk menerapkan.'); } catch (x) { galat(x); e.target.value = ''; } };
+  $('#ap-logo-bawaan').onclick = () => { logoBaru = null; $('#ap-logo').value = ''; pratinjau(); };
+  $('#ap-simpan').onclick = async () => {
+    const ok = await aksi(async () => { await q(db.rpc('simpan_pengaturan_aplikasi', { p_data: nilaiForm() })); return true; }, 'Pengaturan aplikasi disimpan');
+    if (ok) { await muatBrand(); halMaster('aplikasi'); }
+  };
+  $('#ap-reset').onclick = async () => {
+    if (!confirm('Kembalikan nama, judul, dan logo aplikasi ke bawaan?')) return;
+    const ok = await aksi(async () => { await q(db.rpc('reset_pengaturan_aplikasi')); return true; }, 'Dikembalikan ke bawaan');
+    if (ok) { try { localStorage.removeItem('sppd.brand'); } catch (_) { } S.app = { ...APP_BAWAAN }; await muatBrand(); halMaster('aplikasi'); }
+  };
 }
 
 // ======================= Dashboard =======================
@@ -651,15 +804,17 @@ function pasangKartu(d) {
 const tileD = (l, v, s, href) => `<${href ? `a href="${href}"` : 'div'} class="ig-t"><div class="l">${l}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</${href ? 'a' : 'div'}>`;
 
 async function halDashboard() {
+  if (peran() === 'OPERATOR') return halDashboardOperator();
   kerangka('dashboard', `<div class="row dash-h"><h1>Dashboard</h1><div><label for="dt">Tahun</label><select id="dt">${[S.tahun - 1, S.tahun, S.tahun + 1].map(t => `<option ${t === S.tahun ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div><div id="isi" class="mut">Memuat…</div>`);
   $('#dt').onchange = e => { S.tahun = +e.target.value; halDashboard(); };
   const tahun = S.tahun, ang = lihatAnggaran();
-  const [kg, ps, rs, rsl, bln, lem, pr, a2b] = await Promise.all([
+  const [kg, ps, rs, rsl, bln, lem, pr, a2b, rkas] = await Promise.all([
     amanF(() => semuaBaris(() => db.from('kegiatan').select('id,jenis,status').eq('tahun', tahun).order('id'))),
     amanF(() => semuaBaris(() => db.from('v_rekap_peserta').select('kegiatan_id,nama_cetak,kode_dn,lama_hari,jumlah,status,jenis').eq('tahun', tahun).eq('jenis', 'SPPD').in('status', STATUS_BIAYA).order('kegiatan_id'))),
     ang ? ambilPagu(tahun) : null, ang ? ambilPaguLembur(tahun) : null, ang ? ambilBulanan(tahun) : null,
     amanF(() => semuaBaris(() => db.from('lembur_kegiatan').select('id,lembur_peserta(uang_makan)').eq('tahun', tahun).order('id'))),
-    ang ? ambilRekening(tahun) : null, ang ? ambilA2Bulanan(tahun) : null
+    ang ? ambilRekening(tahun) : null, ang ? ambilA2Bulanan(tahun) : null,
+    S.sql23 && punyaFitur('BON') ? ambilRingkasanKas(tahun) : null
   ]);
   if (bln && a2b && a2b.length === 12) bln.forEach((b, i) => { b.A = a2b[i]; });
   if (location.hash.replace(/^#\/?/, '').split('/')[0] !== 'dashboard' && location.hash.replace(/^#\/?/, '') !== '') return;   // pengguna sudah pindah halaman
@@ -672,6 +827,7 @@ async function halDashboard() {
   const tiles = [tileD('Kegiatan SPPD ' + tahun, nKeg, `${(cnt.DRAFT || 0) + (cnt.DIKEMBALIKAN || 0)} masih draft / dikembalikan`, '#/kegiatan'),
     tileD('Menunggu verifikasi', cnt.DIAJUKAN || 0, 'status Diajukan'), tileD('Sudah dicairkan', cnt.DICAIRKAN || 0, `${cnt.DICETAK || 0} dicetak, ${cnt.TERVERIFIKASI || 0} terverifikasi`)];
   if (lem) tiles.push(tileD('Lembur ' + tahun, lemN + ' kegiatan', `${lemOrang} orang-hari · ${rpSingkat(lemRp)}`, '#/lembur'));
+  if (rkas) { const T = k => Number(rkas[k] || 0); tiles.push(tileD('Saldo kas', `<span${T('saldo_kas') < 0 ? ' style="color:var(--bad)"' : ''}>${rpSingkat(T('saldo_kas'))}</span>`, `bank ${rpSingkat(T('saldo_bank'))}`, '#/cashflow'), tileD('SPJ siap GU', rpSingkat(T('spj_berkas')), `bon beredar ${rpSingkat(T('bon_beredar'))}`, '#/cashflow')); }
   if (ang && pos.length) tiles.push(tileD('Total pagu DIPA', total.pagu === null ? '–' : rpSingkat(total.pagu), total.pagu === null ? 'belum diinput' : `terpakai ${rpSingkat(total.terpakai)}`, '#/anggaran'), tileD('Sisa pagu', `<span${total.pagu !== null && total.pagu - total.terpakai < 0 ? ' style="color:var(--bad)"' : ''}>${total.pagu === null ? '–' : rpSingkat(total.pagu - total.terpakai)}</span>`, total.pagu > 0 ? `serapan ${Math.round(total.terpakai * 100 / total.pagu)}%` : ''));
   const kartu = [{ id: 'ak', judul: 'Aktivitas perjalanan dinas per pegawai', w: ang ? '' : 'w2', render: p => htmlAktivitas(per, p) }];
   if (ang) kartu.push(
@@ -749,7 +905,7 @@ function gabungRekening(rs, rsl, pr) {
 }
 
 // ---------- Daftar A2 ----------
-const A2_FILTER_BAWAAN = { bulan: '', sub: '', rek: '', cari: '' };
+const A2_FILTER_BAWAAN = { bulan: '', sub: '', rek: '', cari: '', spj: '' };
 async function halA2() {
   kerangka('a2', '<div class="row dash-h"><h1>A2 · Tanda Bukti Pengeluaran</h1><div id="a2-aksi" class="row"></div></div><div id="isi" class="mut">Memuat…</div>');
   const tahun = S.tahun, tulis = bolehTulisMaster();
@@ -768,7 +924,7 @@ async function halA2() {
   $('#a2t').onchange = e => { S.tahun = +e.target.value; halA2(); };
   const saring = () => {
     const c = f.cari.trim().toLowerCase();
-    return rows.filter(a => (!f.bulan || +String(a.tanggal).slice(5, 7) === +f.bulan) && (!f.sub || String(a.sub_bagian_id) === f.sub) && (!f.rek || normRek(a.kode_rekening) === f.rek)
+    return rows.filter(a => (!f.bulan || +String(a.tanggal).slice(5, 7) === +f.bulan) && (!f.sub || String(a.sub_bagian_id) === f.sub) && (!f.rek || normRek(a.kode_rekening) === f.rek) && (!f.spj || a.status_spj === f.spj)
       && (!c || [a.no_a2, a.uraian, a.penerima, a.kode_rekening, a.pejabat_pengadaan, pptkNamaA2(a)].join(' ').toLowerCase().includes(c)));
   };
   $('#isi').innerHTML = `<div class="dg-kpi" id="a2-kpi"></div>
@@ -776,22 +932,24 @@ async function halA2() {
      <div><label>Bulan</label><select id="a2-b"><option value="">Semua</option>${BLN.map((b, i) => `<option value="${i + 1}" ${String(f.bulan) === String(i + 1) ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
      <div><label>${esc(kata('sub'))}</label><select id="a2-s"><option value="">Semua</option>${S.master.sub.map(s => `<option value="${s.id}" ${String(f.sub) === String(s.id) ? 'selected' : ''}>${esc(s.nama)}</option>`).join('')}</select></div>
      <div><label>Kode rekening</label><select id="a2-r"><option value="">Semua</option>${rekList.map(([n, k]) => `<option value="${esc(n)}" ${f.rek === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+     ${S.sql23 ? `<div><label>Status SPJ</label><select id="a2-j"><option value="">Semua</option><option value="BERKAS" ${f.spj === 'BERKAS' ? 'selected' : ''}>Berkas (siap GU)</option><option value="LUNAS" ${f.spj === 'LUNAS' ? 'selected' : ''}>Lunas</option></select></div>` : ''}
      <div style="flex:1;min-width:180px"><label>Cari</label><input id="a2-c" type="search" style="width:100%" placeholder="Uraian, penerima, nomor, PPTK…" value="${esc(f.cari)}"></div>
-     <button id="a2-cetak">Cetak yang tampil</button><button id="a2-xls" class="btn-tl">${ikon('unduh')}Unduh Excel</button></div></div>
+     ${S.sql23 && tulis ? '<button id="a2-gu">Tandai SPJ lunas…</button>' : ''}<button id="a2-cetak">Cetak yang tampil</button><button id="a2-xls" class="btn-tl">${ikon('unduh')}Unduh Excel</button></div></div>
+   <div id="a2-gu-panel"></div>
    <div class="card tbl" id="a2-tab"></div>
    <p class="mut" style="font-size:12.5px">Nilai <b>bruto</b> adalah nilai realisasi; potongan pajak termasuk di dalamnya. Perjalanan dinas dan lembur dibuat di menu masing-masing (kuitansinya otomatis), tetapi ikut dihitung pada realisasi per kode rekening di menu <a href="#/rekening">Pagu rekening</a> dan di Dashboard. ${tulis ? '' : 'Hanya Bendahara dan Admin yang dapat membuat atau mengubah A2.'}</p>`;
   const gambar = () => {
     const data = saring(), tot = { n: data.length, bruto: jmlK(data, a => a.bruto), pot: jmlK(data, potA2) };
     $('#a2-kpi').innerHTML = tileD('A2 ' + tahun + (data.length !== rows.length ? ' (tersaring)' : ''), tot.n, `bruto ${rpSingkat(tot.bruto)}`)
       + tileD('Potongan pajak', rpSingkat(tot.pot), `dibayarkan ${rpSingkat(tot.bruto - tot.pot)}`)
-      + tileD('Perjalanan dinas', rpSingkat(sppdTot), 'kuitansi di menu Kegiatan', '#/kegiatan') + tileD('Lembur', rpSingkat(lemTot), 'kuitansi di SPJ lembur', '#/lembur');
+      + (S.sql23 ? tileD('SPJ siap GU', rpSingkat(jmlK(data.filter(a => a.status_spj !== 'LUNAS'), a => a.bruto)), `${data.filter(a => a.status_spj !== 'LUNAS').length} A2 berkas · ${data.filter(a => a.status_spj === 'LUNAS').length} lunas`) : '') + tileD('Perjalanan dinas', rpSingkat(sppdTot), 'kuitansi di menu Kegiatan', '#/kegiatan') + tileD('Lembur', rpSingkat(lemTot), 'kuitansi di SPJ lembur', '#/lembur');
     const tg = new Map(); data.forEach(a => { const k = String(a.tanggal).slice(0, 10); if (!tg.has(k)) tg.set(k, []); tg.get(k).push(a); });
     const kol = 13 + (tulis ? 1 : 0);
     const nol = v => Number(v) ? `<td class="n" data-l="">${angka(v)}</td>` : '<td class="n z">–</td>';
     const baris = [...tg.entries()].map(([k, arr]) => {
       const d = dt(k); arr.sort((x, y) => pptkNamaA2(x).localeCompare(pptkNamaA2(y)) || x.id - y.id);
       return `<tr class="tg"><td colspan="${kol}">${HARI_ID[d.getUTCDay()]}, ${tglP(k)} <span class="mut">· ${arr.length} A2 · bruto ${rp(jmlK(arr, a => a.bruto))}</span></td></tr>` + arr.map(a => `<tr>
-        <td class="k" data-l="Kode A2">${esc(a.no_a2)}</td>
+        <td class="k" data-l="Kode A2">${esc(a.no_a2)}${S.sql23 ? `<br><span class="badge spj-${a.status_spj}" title="${a.status_spj === 'LUNAS' ? 'SPJ sudah diganti lewat GU' + (a.tgl_lunas ? ' (' + tgl(a.tgl_lunas) + ')' : '') : 'SPJ berkas siap GU'}${a.sumber_bayar === 'BON' ? ' · dibayar dari bon' : ''}">${a.status_spj === 'LUNAS' ? 'Lunas' : 'Berkas'}</span>` : ''}</td>
         <td class="w u" data-l="">${esc(a.uraian)}<br><small class="mut">${esc(normRek(a.kode_rekening))}${a.penerima ? ' · ' + esc(a.penerima) : ''}${S.master.sub.length > 1 ? ' · ' + esc(subNama(a.sub_bagian_id)) : ''}</small></td>
         <td class="n b" data-l="Bruto">${angka(a.bruto)}</td>${POT_A2.map(([c, n]) => Number(a[c]) ? `<td class="n" data-l="${n}">${angka(a[c])}</td>` : '<td class="n z">–</td>').join('')}
         <td data-l="${esc(kata('pptk'))}">${esc(tanpaGelar(pptkNamaA2(a)))}</td><td data-l="Pejabat pengadaan">${esc(tanpaGelar(a.pejabat_pengadaan))}</td>
@@ -803,15 +961,26 @@ async function halA2() {
     $('#a2-cetak').disabled = !data.length; $('#a2-xls').disabled = !data.length;
     S.a2data = data;
   };
-  const sinkron = () => { f.bulan = $('#a2-b').value; f.sub = $('#a2-s').value; f.rek = $('#a2-r').value; f.cari = $('#a2-c').value; gambar(); };
-  ['#a2-b', '#a2-s', '#a2-r'].forEach(i => $(i).onchange = sinkron); $('#a2-c').oninput = sinkron;
+  const sinkron = () => { f.bulan = $('#a2-b').value; f.sub = $('#a2-s').value; f.rek = $('#a2-r').value; f.cari = $('#a2-c').value; if ($('#a2-j')) f.spj = $('#a2-j').value; gambar(); };
+  ['#a2-b', '#a2-s', '#a2-r', '#a2-j'].forEach(i => { if ($(i)) $(i).onchange = sinkron; }); $('#a2-c').oninput = sinkron;
+  if ($('#a2-gu')) $('#a2-gu').onclick = () => {
+    const bk = saring().filter(a => a.status_spj !== 'LUNAS'), host = $('#a2-gu-panel');
+    if (!bk.length) { host.innerHTML = ''; return toast('Tidak ada A2 berstatus Berkas pada penyaringan ini.'); }
+    host.innerHTML = `<div class="card" style="background:var(--chip);border-color:var(--tl)"><b>Tandai SPJ lunas (sudah diganti lewat GU)</b><p class="mut" style="margin:4px 0 8px">Centang A2 yang sudah dibayar kembali melalui GU. Penyaringan di atas ikut berlaku.</p>
+      <div class="gu-l"><label class="gu-all"><input type="checkbox" id="gu-semua" checked> Pilih semua (${bk.length})</label>${bk.map(a => `<label><input type="checkbox" data-g="${a.id}" checked> <b>${esc(a.no_a2)}</b> · ${tgl(a.tanggal)} · ${esc(a.uraian)} <span class="n">${rp(a.bruto)}</span></label>`).join('')}</div>
+      <div class="row" style="margin-top:10px;align-items:flex-end"><div><label>Tanggal lunas</label><input id="gu-tgl" type="date" value="${hariIni()}"></div><button class="pri" id="gu-ok">Tandai lunas</button><button id="gu-batal">Batal</button><span id="gu-tot" class="mut"></span></div></div>`;
+    const hit = () => { const ids = [...host.querySelectorAll('[data-g]:checked')].map(x => +x.dataset.g); $('#gu-tot').textContent = `${ids.length} A2 · ${rp(jmlK(bk.filter(a => ids.includes(a.id)), a => a.bruto))}`; $('#gu-ok').disabled = !ids.length; return ids; };
+    host.querySelectorAll('[data-g]').forEach(x => { x.onchange = hit; }); $('#gu-semua').onchange = e => { host.querySelectorAll('[data-g]').forEach(x => { x.checked = e.target.checked; }); hit(); }; hit();
+    $('#gu-batal').onclick = () => { host.innerHTML = ''; };
+    $('#gu-ok').onclick = async () => { const ids = hit(); const ok = await aksi(() => q(db.rpc('tandai_spj', { p_ids: ids, p_status: 'LUNAS', p_tanggal: $('#gu-tgl').value || null })).then(() => true), 'SPJ ditandai lunas'); if (ok) halA2(); };
+  };
   $('#a2-cetak').onclick = () => { S.a2cetak = (S.a2data || []).map(a => a.id); location.hash = '#/a2/cetak/banyak'; };
   $('#a2-xls').onclick = async e => {
     const bt = e.currentTarget; bt.disabled = true;
     try {
       const d = S.a2data || [];
-      await unduhTabelExcel('A2', `A2 – Tanda Bukti Pengeluaran ${tahun}`, ['Tanggal', 'Kode A2', 'Kode rekening', 'Uraian', 'Penerima', kata('sub'), 'Bruto', ...POT_A2.map(x => x[1]), 'Dibayarkan', kata('pptk'), 'Pejabat pengadaan'],
-        d.map(a => [a.tanggal, a.no_a2, a.kode_rekening, a.uraian, a.penerima || '', subNama(a.sub_bagian_id), Number(a.bruto), ...POT_A2.map(([c]) => Number(a[c] || 0)), Number(a.bruto) - potA2(a), pptkNamaA2(a), a.pejabat_pengadaan || '']), [7, 8, 9, 10, 11, 12, 13, 14, 15]);
+      await unduhTabelExcel('A2', `A2 – Tanda Bukti Pengeluaran ${tahun}`, ['Tanggal', 'Kode A2', 'Kode rekening', 'Uraian', 'Penerima', kata('sub'), 'Bruto', ...POT_A2.map(x => x[1]), 'Dibayarkan', kata('pptk'), 'Pejabat pengadaan', ...(S.sql23 ? ['Status SPJ'] : [])],
+        d.map(a => [a.tanggal, a.no_a2, a.kode_rekening, a.uraian, a.penerima || '', subNama(a.sub_bagian_id), Number(a.bruto), ...POT_A2.map(([c]) => Number(a[c] || 0)), Number(a.bruto) - potA2(a), pptkNamaA2(a), a.pejabat_pengadaan || '', ...(S.sql23 ? [a.status_spj === 'LUNAS' ? 'Lunas' : 'Berkas'] : [])]), [7, 8, 9, 10, 11, 12, 13, 14, 15]);
       toast('Berkas Excel diunduh');
     } catch (er) { galat(er); } finally { bt.disabled = false; }
   };
@@ -857,6 +1026,12 @@ async function halFormA2(id) {
     <div class="grid g-pot" style="margin-top:12px">${POT_A2.map(([k, n]) => f(k, n + ' (Rp)', `<input id="a2-${k}" type="number" min="0" step="1" style="width:100%" value="${num(k)}">`)).join('')}
       ${f('lain_ket', 'Keterangan "Lain-lain"', `<input id="a2-lain_ket" type="text" style="width:100%" value="${v('lain_ket')}" placeholder="mis. denda, retribusi">`)}</div>
     <div id="a2-ring" class="a2-ring"></div>
+    ${S.sql23 ? `<h3 style="margin:16px 0 4px;font-size:14px">Pembayaran dan SPJ</h3><div class="grid">
+      ${f('sumber', 'Dibayar dari', `<select id="a2-sumber" style="width:100%"><option value="KAS">Kas tunai</option><option value="BANK">Rekening bank</option><option value="BON">Bon pegawai</option><option value="TIDAK">Tidak dicatat di buku kas</option></select>`)}
+      ${f('bonpeg', 'Pemegang bon', `<select id="a2-bonpeg" style="width:100%"><option value="">— pilih pegawai —</option>${opsiPeg().map(([i, n]) => `<option value="${i}">${esc(n)}</option>`).join('')}</select>`, 'a2-bonpeg-w')}
+      ${f('spj', 'Status SPJ', `<select id="a2-spj" style="width:100%"><option value="BERKAS">Berkas (siap GU)</option><option value="LUNAS">Lunas (sudah diganti GU)</option></select>`)}
+      ${f('tgllunas', 'Tanggal lunas', `<input id="a2-tgllunas" type="date" style="width:100%">`, 'a2-lunas-w')}</div>
+      <div id="a2-bayarinfo" class="mut" style="margin-top:4px;font-size:13px"></div>` : ''}
     <div style="margin-top:12px"><label for="a2-catatan">Catatan (tidak dicetak)</label><input id="a2-catatan" type="text" style="width:100%" value="${v('catatan')}"></div>
     <div class="row" style="margin-top:14px"><button class="pri" id="a2-simpan">Simpan</button><button id="a2-cetak2">Simpan dan cetak</button><a class="btn" href="#/a2">Batal</a>${a ? '<button class="bad" id="a2-hapus" style="margin-left:auto">Hapus A2 ini</button>' : ''}</div></div>`;
   const nilai = k => Number($('#a2-' + k).value) || 0;
@@ -881,10 +1056,22 @@ async function halFormA2(id) {
   document.querySelectorAll('#a2-tanggal,#a2-sub,#a2-kode,#a2-bruto,' + POT_A2.map(([k]) => '#a2-' + k).join(',')).forEach(e => { e.oninput = hitung; e.onchange = hitung; });
   $('#a2-tanggal').onchange = async () => { const th = +String($('#a2-tanggal').value).slice(0, 4); if (th && th !== thData) await muat(th); hitung(); };
   hitung();
+  if (S.sql23) {
+    $('#a2-sumber').value = a ? a.sumber_bayar || 'TIDAK' : 'KAS'; $('#a2-bonpeg').value = a && a.bon_pegawai_id ? a.bon_pegawai_id : ''; $('#a2-spj').value = a ? a.status_spj || 'BERKAS' : 'BERKAS'; $('#a2-tgllunas').value = a && a.tgl_lunas ? a.tgl_lunas : hariIni();
+    const sisaBon = {}; (punyaFitur('BON') ? amanF(() => q(db.rpc('ringkasan_bon', { p_tahun: thData }))) : Promise.resolve(null)).then(r => { (r || []).forEach(x => { sisaBon[x.pegawai_id] = Number(x.sisa); }); tampil(); });
+    const tampil = () => {
+      const sm = $('#a2-sumber').value, lunas = $('#a2-spj').value === 'LUNAS';
+      document.querySelector('.a2-bonpeg-w').style.display = sm === 'BON' ? '' : 'none'; document.querySelector('.a2-lunas-w').style.display = lunas ? '' : 'none';
+      const p = $('#a2-bonpeg').value, br = nilai('bruto');
+      $('#a2-bayarinfo').textContent = sm === 'KAS' ? 'Saldo kas berkurang sebesar bruto saat A2 disimpan (pajak ikut keluar dari kas).' : sm === 'BANK' ? 'Saldo bank berkurang sebesar bruto saat A2 disimpan.' : sm === 'TIDAK' ? 'A2 ini tidak ikut dicatat pada Cashflow.' : p && sisaBon[p] !== undefined ? `Sisa bon ${S.master.peg_by[p]?.nama || ''} ${rp(sisaBon[p])}${br && br > sisaBon[p] ? ' · A2 ini melebihi sisa bon (selisih ditalangi pegawai)' : ''}.` : 'Nilai A2 mengurangi sisa bon pegawai yang dipilih.';
+    };
+    ['#a2-sumber', '#a2-bonpeg', '#a2-spj', '#a2-bruto'].forEach(i => { $(i).addEventListener('change', tampil); $(i).addEventListener('input', tampil); }); tampil();
+  }
   const simpan = async cetak => {
     const o = { id: a ? a.id : null, tanggal: $('#a2-tanggal').value, sub_bagian_id: subId(), no_a2: $('#a2-no').value.trim(), kode_rekening: $('#a2-kode').value.trim(), uraian: $('#a2-uraian').value.trim(),
       penerima: $('#a2-penerima').value.trim(), penerima_alamat: $('#a2-alamat').value.trim(), pejabat_pengadaan: $('#a2-pengadaan').value.trim(), bruto: nilai('bruto'), lain_ket: $('#a2-lain_ket').value.trim(), catatan: $('#a2-catatan').value.trim() };
     POT_A2.forEach(([k]) => { o[k] = nilai(k); });
+    if (S.sql23) { o.sumber_bayar = $('#a2-sumber').value; o.bon_pegawai_id = o.sumber_bayar === 'BON' ? Number($('#a2-bonpeg').value) || null : null; o.status_spj = $('#a2-spj').value; o.tgl_lunas = o.status_spj === 'LUNAS' ? $('#a2-tgllunas').value || null : null; if (o.sumber_bayar === 'BON' && !o.bon_pegawai_id) return toast('Pilih pegawai pemegang bon.', true); }
     if (!o.tanggal) return toast('Tanggal wajib diisi.', true);
     if (!o.kode_rekening) return toast('Kode rekening wajib diisi.', true);
     if (!o.uraian) return toast('Uraian pembayaran wajib diisi.', true);
@@ -1110,6 +1297,248 @@ async function halRekening() {
     };
   };
 }
+
+// ======================= Buku Bon dan Cashflow =======================
+const tabBon = aktif => `<div class="tab">${[['buku', 'Buku Bon', '#/bon'], ['cash', 'Cashflow', '#/cashflow'], ['sppd', 'Uang muka SPPD', '#/bon/sppd']].map(([k, t, h]) => `<button class="${k === aktif ? 'on' : ''}" onclick="location.hash='${h}'">${t}</button>`).join('')}</div>`;
+const ambilRingkasanKas = th => amanF(async () => (await q(db.rpc('ringkasan_kas', { p_tahun: th })))[0] || null);
+const num0 = v => Number(v || 0);
+const seg4 = (a, b, c, d) => { const t = a + b + c + d || 1; return [['--ig-1', a, 'SPJ lunas'], ['--ig-2', b, 'SPJ berkas'], ['--ig-3', c, 'Disetor kembali'], ['--ig-4', d, 'Sisa bon']].filter(x => x[1] > 0).map(([w, v, n]) => `<i style="width:${(v * 100 / t).toFixed(2)}%;background:var(${w})" title="${n} ${rp(v)}"></i>`).join(''); };
+
+// ---------- Buku Bon: per pegawai ----------
+async function halBukuBon(sub) {
+  if (sub === 'sppd') return halBonSppd();
+  kerangka('bon', `<div class="row dash-h"><h1>Buku Bon</h1><div id="bb-aksi" class="row" style="align-items:flex-end"></div></div>${tabBon('buku')}<div id="isi" class="mut">Memuat…</div>`);
+  const th = S.tahun, tulis = bolehTulisMaster();
+  const [rb, ent] = await Promise.all([amanF(() => q(db.rpc('ringkasan_bon', { p_tahun: th }))), amanF(() => semuaBaris(() => db.from('bon_buku').select('*').eq('tahun', th).order('tanggal').order('id')))]);
+  $('#isi').className = '';
+  $('#bb-aksi').innerHTML = `<div><label for="bb-th">Tahun</label><select id="bb-th">${[th - 1, th, th + 1].map(t => `<option ${t === th ? 'selected' : ''}>${t}</option>`).join('')}</select></div>${tulis && rb ? '<button class="pri" id="bb-bon">+ Catat bon</button><button id="bb-setor">+ Setoran kembali</button>' : ''}<button id="bb-xls" class="btn-tl">${ikon('unduh')}Unduh Excel</button>`;
+  $('#bb-th').onchange = e => { S.tahun = +e.target.value; halBukuBon(); };
+  if (!rb || !ent) { $('#isi').innerHTML = `<div class="warn">${esc(SQL23_BELUM)}</div>`; $('#bb-xls').disabled = true; return; }
+  const nama = id => S.master.peg_by[id]?.nama || ('#' + id);
+  const R = rb.map(r => ({ id: r.pegawai_id, awal: num0(r.saldo_awal), bon: num0(r.bon), setor: num0(r.setor), spj: num0(r.spj), lunas: num0(r.spj_lunas), berkas: num0(r.spj_berkas), sisa: num0(r.sisa) }))
+    .sort((a, b) => Math.abs(b.sisa) - Math.abs(a.sisa) || nama(a.id).localeCompare(nama(b.id)));
+  const jml = f => R.reduce((s, r) => s + f(r), 0), beredar = jml(r => Math.max(r.sisa, 0)), talangan = jml(r => Math.min(r.sisa, 0));
+  if (!S.bbSel || !R.some(r => r.id === S.bbSel)) S.bbSel = R[0]?.id || null;
+  $('#isi').innerHTML = `<div class="dg-kpi">${tileD('Bon beredar', rp(beredar), `${R.filter(r => r.sisa > 0).length} pegawai belum mempertanggungjawabkan`)}${tileD('Bon diberikan ' + th, rpSingkat(jml(r => r.bon)), `setoran kembali ${rpSingkat(jml(r => r.setor))}`)}${tileD('SPJ dari bon', rpSingkat(jml(r => r.spj)), `lunas ${rpSingkat(jml(r => r.lunas))} · berkas ${rpSingkat(jml(r => r.berkas))}`)}${talangan < 0 ? tileD('Ditalangi pegawai', `<span style="color:var(--bad)">${rp(-talangan)}</span>`, 'SPJ melebihi bon; perlu diganti') : ''}</div>
+   <div id="bb-form"></div>
+   <div class="card tbl"><h2 style="margin:0 0 6px">Bon per pegawai ${th}</h2>${R.length ? `<table class="kartu-m bbt"><thead><tr><th>Pegawai</th><th class="n">Saldo awal</th><th class="n">Bon</th><th class="n">Setoran</th><th class="n">SPJ (A2)</th><th class="n">SPJ lunas</th><th class="n">SPJ berkas</th><th class="n">Sisa bon</th><th class="bb-b">Bon dan SPJ</th></tr></thead><tbody>${R.map(r => `<tr class="klik${r.id === S.bbSel ? ' pilih' : ''}" data-p="${r.id}"><td class="w"><b>${esc(nama(r.id))}</b></td><td class="n" data-l="Saldo awal">${r.awal ? angka(r.awal) : '–'}</td><td class="n" data-l="Bon">${r.bon ? angka(r.bon) : '–'}</td><td class="n" data-l="Setoran">${r.setor ? angka(r.setor) : '–'}</td><td class="n" data-l="SPJ (A2)">${r.spj ? angka(r.spj) : '–'}</td><td class="n" data-l="SPJ lunas">${r.lunas ? angka(r.lunas) : '–'}</td><td class="n" data-l="SPJ berkas">${r.berkas ? angka(r.berkas) : '–'}</td><td class="n b${r.sisa < 0 ? ' neg' : ''}" data-l="Sisa bon">${r.sisa ? angka(r.sisa) : '0'}</td><td class="bb-b"><span class="bb-bar">${seg4(r.lunas, r.berkas, r.setor, Math.max(r.sisa, 0))}</span></td></tr>`).join('')}</tbody><tfoot><tr class="tot"><td><b>Jumlah</b></td>${['awal', 'bon', 'setor', 'spj', 'lunas', 'berkas', 'sisa'].map(k => `<td class="n">${angka(jml(r => r[k]))}</td>`).join('')}<td></td></tr></tfoot></table>
+    <div class="ig-leg bb-leg"><span><i style="background:var(--ig-1)"></i>SPJ lunas</span><span><i style="background:var(--ig-2)"></i>SPJ berkas</span><span><i style="background:var(--ig-3)"></i>Disetor kembali</span><span><i style="background:var(--ig-4)"></i>Sisa bon</span></div>` : `<p class="mut" style="margin:0">Belum ada bon pada tahun ${th}.${tulis ? ' Klik "+ Catat bon" untuk mencatat bon pertama.' : ''}</p>`}
+    <p class="mut" style="margin:8px 0 0;font-size:12.5px"><b>Sisa bon</b> = saldo awal + bon − setoran − SPJ. SPJ adalah A2 yang dibayar dari bon pegawai tersebut (pilih "Bon pegawai" pada form A2). Tanda minus berarti pegawai menalangi. <b>SPJ berkas</b> sudah diserahkan dan siap GU; <b>SPJ lunas</b> sudah diganti lewat GU. Uang muka yang dipotongkan dari uang SPPD ada di tab Uang muka SPPD.</p></div>
+   <div class="card tbl" id="bb-rinci"></div>`;
+  const rinci = async () => {
+    const r = R.find(x => x.id === S.bbSel), host = $('#bb-rinci');
+    if (!r) { host.innerHTML = '<p class="mut" style="margin:0">Pilih pegawai pada tabel untuk melihat rinciannya.</p>'; return; }
+    host.innerHTML = `<h2 style="margin:0 0 6px">Rincian ${esc(nama(r.id))} ${th}</h2><p class="mut" style="margin:0">Memuat…</p>`;
+    const rows = await amanF(() => q(db.rpc('rincian_bon', { p_pegawai: r.id, p_tahun: th })));
+    if (!rows) { host.innerHTML = `<div class="warn">${esc(SQL23_BELUM)}</div>`; return; }
+    let saldo = r.awal; const byId = new Map(ent.map(e => [e.id, e]));
+    const baris = rows.map(x => {
+      const j = num0(x.jumlah), plus = x.jenis === 'BON'; saldo += plus ? j : -j; const e = byId.get(x.ref_id);
+      const ket = x.jenis === 'BON' ? `Bon ${e && e.kategori === 'LAINNYA' ? '(lainnya)' : '(uang muka)'}` : x.jenis === 'SETOR' ? 'Setoran kembali' : `SPJ A2 · ${x.status_spj === 'LUNAS' ? 'lunas' : 'berkas'}`;
+      const aksiBtn = x.jenis === 'SPJ' ? (punyaFitur('A2') && tulis ? `<a class="btn" href="#/a2/ubah/${x.ref_id}">Buka A2</a>` : '') : (tulis ? `<button data-e="${x.ref_id}">Ubah</button><button class="bad" data-h="${x.ref_id}">Hapus</button>` : '');
+      return `<tr><td data-l="Tanggal">${tgl(x.tanggal)}</td><td data-l="Jenis">${ket}</td><td class="w u">${esc(x.keterangan || '')}</td><td class="n${plus ? '' : ' ok'}" data-l="Jumlah">${plus ? '+' : '−'}${angka(j)}</td><td class="n b${saldo < 0 ? ' neg' : ''}" data-l="Saldo">${angka(saldo)}</td><td class="w ak2">${aksiBtn}</td></tr>`;
+    }).join('');
+    host.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Rincian ${esc(nama(r.id))} ${th}</h2><span class="mut">Sisa bon <b${r.sisa < 0 ? ' class="neg"' : ''}>${rp(r.sisa)}</b></span></div>
+     <table class="kartu-m" style="margin-top:8px"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th class="n">Jumlah</th><th class="n">Saldo</th><th></th></tr></thead><tbody>${r.awal ? `<tr><td colspan="4" class="mut">Saldo awal tahun (dibawa dari tahun sebelumnya)</td><td class="n b">${angka(r.awal)}</td><td></td></tr>` : ''}${baris || '<tr><td colspan="6" class="mut">Belum ada catatan pada tahun ini.</td></tr>'}</tbody></table>`;
+    host.querySelectorAll('[data-e]').forEach(b => b.onclick = () => formBon(byId.get(+b.dataset.e)));
+    host.querySelectorAll('[data-h]').forEach(b => b.onclick = async () => {
+      const e = byId.get(+b.dataset.h); if (!confirm(`Hapus catatan ${e.jenis === 'BON' ? 'bon' : 'setoran'} ${rp(e.jumlah)} (${tgl(e.tanggal)})?\nMutasi kas yang bersesuaian ikut terhapus.`)) return;
+      const ok = await aksi(() => q(db.rpc('hapus_bon', { p_id: e.id })).then(() => true), 'Catatan dihapus'); if (ok) halBukuBon();
+    });
+  };
+  async function formBon(pre, jenisAwal) {
+    const e = pre && pre.id ? pre : null, sel = e ? e.pegawai_id : (pre?.pegawai_id || S.bbSel || ''), jenis = e ? e.jenis : (jenisAwal || 'BON');
+    const akunLama = e ? ((await amanF(() => q(db.from('kas_buku').select('akun').eq('bon_id', e.id))))?.[0]?.akun || 'KAS') : 'KAS';
+    $('#bb-form').innerHTML = `<div class="card" style="background:var(--chip);border-color:var(--tl)"><b>${e ? 'Ubah' : 'Catat'} ${jenis === 'BON' ? 'bon' : 'setoran kembali'}</b><div class="grid" style="margin-top:8px">
+      <div><label>Pegawai *</label><select id="bf-peg" style="width:100%" ${e ? 'disabled' : ''}><option value="">— pilih —</option>${opsiPeg().map(([a, b]) => `<option value="${a}" ${String(a) === String(sel) ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></div>
+      <div><label>Jenis</label><select id="bf-jenis" style="width:100%" ${e ? 'disabled' : ''}><option value="BON" ${jenis === 'BON' ? 'selected' : ''}>Bon diberikan</option><option value="SETOR" ${jenis === 'SETOR' ? 'selected' : ''}>Setoran kembali</option></select></div>
+      <div id="bf-kat-w"><label>Kategori bon</label><select id="bf-kat" style="width:100%"><option value="UANG_MUKA" ${e?.kategori !== 'LAINNYA' ? 'selected' : ''}>Uang muka</option><option value="LAINNYA" ${e?.kategori === 'LAINNYA' ? 'selected' : ''}>Lainnya</option></select></div>
+      <div><label>Tanggal *</label><input id="bf-tgl" type="date" style="width:100%" value="${esc(e ? e.tanggal : hariIni())}"></div>
+      <div><label>Jumlah (Rp) *</label><input id="bf-jml" type="number" min="1" step="1" style="width:100%" value="${e ? e.jumlah : ''}"></div>
+      <div><label id="bf-akun-l">Dikeluarkan dari</label><select id="bf-akun" style="width:100%"><option value="KAS" ${akunLama === 'KAS' ? 'selected' : ''}>Kas tunai</option><option value="BANK" ${akunLama === 'BANK' ? 'selected' : ''}>Rekening bank</option></select></div>
+      <div style="grid-column:1/-1"><label>Keterangan</label><input id="bf-ket" style="width:100%" value="${esc(e?.keterangan || '')}" placeholder="mis. Uang muka belanja kebutuhan rapat"></div></div>
+      <div id="bf-info" class="mut" style="margin-top:6px"></div><div class="row" style="margin-top:10px"><button class="pri" id="bf-simpan">Simpan</button><button id="bf-batal">Batal</button></div></div>`;
+    const info = () => {
+      const j = $('#bf-jenis').value, p = +$('#bf-peg').value, r = R.find(x => x.id === p), n = $('#bf-jml').value;
+      $('#bf-kat-w').style.display = j === 'BON' ? '' : 'none'; $('#bf-akun-l').textContent = j === 'BON' ? 'Dikeluarkan dari' : 'Diterima ke';
+      $('#bf-info').textContent = [r ? `Sisa bon ${nama(p)} saat ini ${rp(r.sisa)}.` : p ? 'Belum ada bon untuk pegawai ini.' : '', n ? 'Terbaca: ' + rp(n) : '', j === 'SETOR' && r && Number(n) > r.sisa ? 'Setoran melebihi sisa bon.' : ''].filter(Boolean).join(' ');
+    };
+    ['#bf-jenis', '#bf-peg', '#bf-jml'].forEach(i => { $(i).oninput = info; $(i).onchange = info; }); info();
+    $('#bf-batal').onclick = () => { $('#bb-form').innerHTML = ''; };
+    $('#bf-simpan').onclick = async () => {
+      const o = { id: e ? e.id : null, pegawai_id: +$('#bf-peg').value, jenis: $('#bf-jenis').value, kategori: $('#bf-kat').value, tanggal: $('#bf-tgl').value, jumlah: Number($('#bf-jml').value), akun: $('#bf-akun').value, keterangan: $('#bf-ket').value.trim() };
+      if (!o.pegawai_id) return toast('Pilih pegawai.', true); if (!o.tanggal) return toast('Tanggal wajib diisi.', true); if (!(o.jumlah > 0)) return toast('Jumlah harus lebih dari nol.', true);
+      const ok = await aksi(() => q(db.rpc('simpan_bon', { p_data: o })).then(() => true), e ? 'Catatan diubah' : o.jenis === 'BON' ? 'Bon dicatat' : 'Setoran dicatat');
+      if (ok) { S.bbSel = o.pegawai_id; halBukuBon(); }
+    };
+    $('#bb-form').scrollIntoView?.({ block: 'nearest' });
+  }
+  document.querySelectorAll('tr.klik[data-p]').forEach(tr => tr.onclick = () => { S.bbSel = +tr.dataset.p; document.querySelectorAll('tr.klik[data-p]').forEach(x => x.classList.toggle('pilih', x === tr)); rinci(); });
+  if (tulis) { const a = $('#bb-bon'), b = $('#bb-setor'); if (a) a.onclick = () => formBon(null, 'BON'); if (b) b.onclick = () => formBon(null, 'SETOR'); }
+  $('#bb-xls').onclick = async e => {
+    const bt = e.currentTarget; bt.disabled = true;
+    try { await unduhTabelExcel('Buku_Bon', `Buku Bon ${th}`, ['Pegawai', 'Saldo awal', 'Bon', 'Setoran', 'SPJ (A2)', 'SPJ lunas', 'SPJ berkas', 'Sisa bon'], R.map(r => [nama(r.id), r.awal, r.bon, r.setor, r.spj, r.lunas, r.berkas, r.sisa]), [2, 3, 4, 5, 6, 7, 8]); toast('Berkas Excel diunduh'); }
+    catch (er) { galat(er); } finally { bt.disabled = false; }
+  };
+  rinci();
+}
+
+// ---------- Cashflow: buku kas dan bank ----------
+const JENIS_KAS = {   // kode form -> pengiriman ke simpan_kas
+  UP: { t: 'Uang Persediaan (UP)', jenis: 'UP', akun: 'BANK' }, GU: { t: 'Ganti Uang (GU)', jenis: 'GU', akun: 'BANK' }, TU: { t: 'Tambah Uang (TU)', jenis: 'TU', akun: 'BANK' },
+  SALDO_AWAL: { t: 'Saldo awal', jenis: 'SALDO_AWAL', akun: 'BANK' },
+  BELANJA: { t: 'Belanja / pembayaran', jenis: 'BELANJA', akun: 'KAS' }, PAJAK: { t: 'Setor pajak', jenis: 'PAJAK', akun: 'BANK' },
+  TARIK: { t: 'Tarik tunai dari bank', jenis: 'PINDAH', dari: 'BANK' }, SETOR_BANK: { t: 'Setor tunai ke bank', jenis: 'PINDAH', dari: 'KAS' },
+  LAIN_MASUK: { t: 'Penerimaan lain (mis. bunga bank)', jenis: 'LAIN', arah: 'MASUK', akun: 'BANK' }, LAIN_KELUAR: { t: 'Pengeluaran lain (mis. biaya admin bank)', jenis: 'LAIN', arah: 'KELUAR', akun: 'BANK' }
+};
+const LABEL_JENIS_KAS = { SALDO_AWAL: 'Saldo awal', UP: 'UP', GU: 'GU', TU: 'TU', PINDAH: 'Tarik / setor tunai', BON: 'Bon pegawai', BON_KEMBALI: 'Setoran bon', BELANJA: 'Belanja', PAJAK: 'Pajak', LAIN: 'Lain-lain' };
+const kodeFormKas = e => e.jenis === 'PINDAH' ? (e.arah === 'KELUAR' ? (e.akun === 'BANK' ? 'TARIK' : 'SETOR_BANK') : (e.akun === 'KAS' ? 'TARIK' : 'SETOR_BANK')) : e.jenis === 'LAIN' ? (e.arah === 'MASUK' ? 'LAIN_MASUK' : 'LAIN_KELUAR') : e.jenis;
+
+async function halCashflow() {
+  kerangka('cashflow', `<div class="row dash-h"><h1>Cashflow</h1><div id="cf-aksi" class="row" style="align-items:flex-end"></div></div>${tabBon('cash')}<div id="isi" class="mut">Memuat…</div>`);
+  const th = S.tahun, tulis = bolehTulisMaster();
+  const [rk, ent, rs, rsl, pr] = await Promise.all([ambilRingkasanKas(th), amanF(() => semuaBaris(() => db.from('kas_buku').select('*').eq('tahun', th).order('tanggal').order('id'))),
+    punyaFitur('ANGGARAN') ? ambilPagu(th) : null, punyaFitur('ANGGARAN') ? ambilPaguLembur(th) : null, punyaFitur('ANGGARAN') ? ambilRekening(th) : null]);
+  $('#isi').className = '';
+  $('#cf-aksi').innerHTML = `<div><label for="cf-th">Tahun</label><select id="cf-th">${[th - 1, th, th + 1].map(t => `<option ${t === th ? 'selected' : ''}>${t}</option>`).join('')}</select></div>${tulis && rk ? '<button class="pri" id="cf-baru">+ Catat mutasi kas</button>' : ''}<button id="cf-xls" class="btn-tl">${ikon('unduh')}Unduh Excel</button>`;
+  $('#cf-th').onchange = e => { S.tahun = +e.target.value; halCashflow(); };
+  if (!rk || !ent) { $('#isi').innerHTML = `<div class="warn">${esc(SQL23_BELUM)}</div>`; $('#cf-xls').disabled = true; return; }
+  const T = Object.fromEntries(Object.entries(rk).map(([k, v]) => [k, num0(v)]));
+  const tot = (rs || rsl || pr) ? ringkasPos(posAnggaran(rs, rsl, pr)) : null;
+  const neg = v => v < 0 ? ' style="color:var(--bad)"' : '';
+  const f = S.cff = S.cff || { bln: '', akun: '', jenis: '', cari: '' };
+  $('#isi').innerHTML = `${T.saldo_kas < 0 || T.saldo_bank < 0 ? `<div class="warn" style="margin-bottom:12px">Saldo ${T.saldo_kas < 0 ? 'kas' : 'bank'} negatif. Periksa pencatatan: mungkin UP, GU, TU, atau saldo awal belum dicatat.</div>` : ''}
+   <div class="dg-kpi">${tileD('Saldo kas (tunai)', `<span${neg(T.saldo_kas)}>${rp(T.saldo_kas)}</span>`, `awal tahun ${rpSingkat(T.saldo_kas_awal)}`)}${tileD('Saldo bank', `<span${neg(T.saldo_bank)}>${rp(T.saldo_bank)}</span>`, `awal tahun ${rpSingkat(T.saldo_bank_awal)}`)}${tileD('Bon beredar', `<span${T.bon_beredar > 0 ? ' style="color:var(--bad)"' : ''}>${rp(T.bon_beredar)}</span>`, 'belum dipertanggungjawabkan', '#/bon')}${tileD('SPJ siap GU', rp(T.spj_berkas), `A2 berkas · lunas ${rpSingkat(T.spj_lunas)} tahun ini`, '#/a2')}
+    ${tot ? tileD('Realisasi', rpSingkat(tot.terpakai), tot.pagu ? `${persen(tot.terpakai, tot.pagu)}% dari pagu` : 'pagu belum diinput', '#/rekening') + tileD('Pagu belanja', tot.pagu === null ? '–' : rpSingkat(tot.pagu), tot.pagu === null ? 'belum diinput' : `sisa ${rpSingkat(tot.pagu - tot.terpakai)}`, '#/anggaran') : ''}</div>
+   <div class="card"><h2 style="margin:0 0 8px">Penerimaan dan pengeluaran ${th}</h2><div class="cf-dua"><div><div class="mut" style="font-size:12.5px">Kas masuk</div><table class="cf-t"><tr><td>UP (Uang Persediaan)</td><td class="n">${angka(T.masuk_up)}</td></tr><tr><td>GU (Ganti Uang)</td><td class="n">${angka(T.masuk_gu)}</td></tr><tr><td>TU (Tambah Uang)</td><td class="n">${angka(T.masuk_tu)}</td></tr><tr><td>Lain-lain, setoran bon, saldo awal</td><td class="n">${angka(T.masuk_lain)}</td></tr><tr class="tot"><td><b>Jumlah</b></td><td class="n"><b>${angka(T.masuk_up + T.masuk_gu + T.masuk_tu + T.masuk_lain)}</b></td></tr></table></div>
+     <div><div class="mut" style="font-size:12.5px">Kas keluar</div><table class="cf-t"><tr><td>Belanja dan pajak</td><td class="n">${angka(T.keluar_belanja)}</td></tr><tr><td>Bon pegawai</td><td class="n">${angka(T.keluar_bon)}</td></tr><tr><td>Lain-lain</td><td class="n">${angka(T.keluar_lain)}</td></tr><tr class="tot"><td><b>Jumlah</b></td><td class="n"><b>${angka(T.keluar_belanja + T.keluar_bon + T.keluar_lain)}</b></td></tr></table></div></div>
+     <p class="mut" style="margin:8px 0 0;font-size:12.5px">Tarik tunai dan setor tunai hanya memindahkan saldo antara kas dan bank, sehingga tidak dihitung sebagai kas masuk atau keluar. Belanja yang dibayar dari kas atau bank tercatat otomatis dari A2; bon dan setorannya dari Buku Bon.</p></div>
+   <div id="cf-form"></div>
+   <div class="card"><div class="row"><div><label>Bulan</label><select id="cf-b"><option value="">Semua</option>${BLN.map((b, i) => `<option value="${i + 1}" ${String(f.bln) === String(i + 1) ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
+     <div><label>Akun</label><select id="cf-a"><option value="">Kas dan bank</option><option value="KAS" ${f.akun === 'KAS' ? 'selected' : ''}>Kas tunai</option><option value="BANK" ${f.akun === 'BANK' ? 'selected' : ''}>Bank</option></select></div>
+     <div><label>Jenis</label><select id="cf-j"><option value="">Semua</option>${Object.entries(LABEL_JENIS_KAS).map(([k, t]) => `<option value="${k}" ${f.jenis === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+     <div style="flex:1;min-width:160px"><label>Cari</label><input id="cf-c" type="search" style="width:100%" placeholder="Keterangan…" value="${esc(f.cari)}"></div></div></div>
+   <div class="card tbl" id="cf-tab"></div>`;
+  let kas = T.saldo_kas_awal, bank = T.saldo_bank_awal;
+  const L = ent.map(e => { const j = num0(e.jumlah), d = e.arah === 'MASUK' ? j : -j; if (e.akun === 'KAS') kas += d; else bank += d; return { ...e, jumlah: j, sk: kas, sb: bank }; });
+  const gambar = () => {
+    const c = f.cari.trim().toLowerCase();
+    const data = L.filter(e => (!f.bln || +String(e.tanggal).slice(5, 7) === +f.bln) && (!f.akun || e.akun === f.akun) && (!f.jenis || e.jenis === f.jenis) && (!c || String(e.keterangan || '').toLowerCase().includes(c)));
+    $('#cf-tab').innerHTML = data.length ? `<table class="kartu-m cft"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Akun</th><th class="n">Masuk</th><th class="n">Keluar</th><th class="n">Saldo kas</th><th class="n">Saldo bank</th><th></th></tr></thead><tbody>${data.map(e => {
+      const otomatis = e.bon_id || e.a2_id, sumber = e.bon_id ? '<a href="#/bon">Buku Bon</a>' : e.a2_id ? (punyaFitur('A2') ? `<a href="#/a2/ubah/${e.a2_id}">A2</a>` : 'A2') : '';
+      return `<tr><td data-l="Tanggal">${tgl(e.tanggal)}</td><td class="w u">${esc(e.keterangan || LABEL_JENIS_KAS[e.jenis])}</td><td data-l="Jenis"><span class="badge">${esc(LABEL_JENIS_KAS[e.jenis] || e.jenis)}</span></td><td data-l="Akun">${e.akun === 'KAS' ? 'Kas' : 'Bank'}</td><td class="n" data-l="Masuk">${e.arah === 'MASUK' ? angka(e.jumlah) : '–'}</td><td class="n" data-l="Keluar">${e.arah === 'KELUAR' ? angka(e.jumlah) : '–'}</td><td class="n${e.sk < 0 ? ' neg' : ''}" data-l="Saldo kas">${angka(e.sk)}</td><td class="n${e.sb < 0 ? ' neg' : ''}" data-l="Saldo bank">${angka(e.sb)}</td><td class="w ak2">${otomatis ? `<span class="mut" style="font-size:12px">dari ${sumber}</span>` : tulis ? `<button data-e="${e.id}">Ubah</button><button class="bad" data-h="${e.id}">Hapus</button>` : ''}</td></tr>`;
+    }).join('')}</tbody></table>` : `<p class="mut" style="margin:0">${ent.length ? 'Tidak ada catatan yang cocok.' : 'Belum ada mutasi kas pada tahun ' + th + '.' + (tulis ? ' Mulailah dengan mencatat saldo awal dan UP.' : '')}</p>`;
+    $('#cf-tab').querySelectorAll('[data-e]').forEach(b => b.onclick = () => formKas(L.find(x => x.id === +b.dataset.e)));
+    $('#cf-tab').querySelectorAll('[data-h]').forEach(b => b.onclick = async () => {
+      const e = L.find(x => x.id === +b.dataset.h); if (!confirm(`Hapus catatan ${LABEL_JENIS_KAS[e.jenis]} ${rp(e.jumlah)} (${tgl(e.tanggal)})?${e.jenis === 'PINDAH' ? '\nPasangannya (kas atau bank) ikut terhapus.' : ''}`)) return;
+      const ok = await aksi(() => q(db.rpc('hapus_kas', { p_id: e.id })).then(() => true), 'Catatan dihapus'); if (ok) halCashflow();
+    });
+  };
+  const sinkron = () => { f.bln = $('#cf-b').value; f.akun = $('#cf-a').value; f.jenis = $('#cf-j').value; f.cari = $('#cf-c').value; gambar(); };
+  ['#cf-b', '#cf-a', '#cf-j'].forEach(i => { $(i).onchange = sinkron; }); $('#cf-c').oninput = sinkron;
+  function formKas(pre) {
+    const e = pre && pre.id ? pre : null, kode = e ? kodeFormKas(e) : (pre?.kode || 'UP');
+    $('#cf-form').innerHTML = `<div class="card" style="background:var(--chip);border-color:var(--tl)"><b>${e ? 'Ubah' : 'Catat'} mutasi kas</b><div class="grid" style="margin-top:8px">
+      <div style="grid-column:1/-1"><label>Jenis *</label><select id="kf-jenis" style="width:100%">${Object.entries(JENIS_KAS).map(([k, x]) => `<option value="${k}" ${k === kode ? 'selected' : ''}>${esc(x.t)}</option>`).join('')}</select></div>
+      <div id="kf-akun-w"><label>Akun *</label><select id="kf-akun" style="width:100%"><option value="KAS" ${e?.akun === 'KAS' ? 'selected' : ''}>Kas tunai</option><option value="BANK" ${e?.akun === 'BANK' || !e ? 'selected' : ''}>Rekening bank</option></select></div>
+      <div><label>Tanggal *</label><input id="kf-tgl" type="date" style="width:100%" value="${esc(e ? e.tanggal : hariIni())}"></div>
+      <div><label>Jumlah (Rp) *</label><input id="kf-jml" type="number" min="1" step="1" style="width:100%" value="${e ? e.jumlah : ''}"></div>
+      <div style="grid-column:1/-1"><label>Keterangan</label><input id="kf-ket" style="width:100%" value="${esc(e?.keterangan || '')}" placeholder="mis. SP2D UP No. …"></div></div>
+      <div id="kf-info" class="mut" style="margin-top:6px"></div><div class="row" style="margin-top:10px"><button class="pri" id="kf-simpan">Simpan</button><button id="kf-batal">Batal</button></div></div>`;
+    const sesuai = () => { const x = JENIS_KAS[$('#kf-jenis').value]; $('#kf-akun-w').style.display = x.jenis === 'PINDAH' ? 'none' : ''; if (!e && x.akun) $('#kf-akun').value = x.akun;
+      $('#kf-info').textContent = [x.jenis === 'PINDAH' ? (x.dari === 'BANK' ? 'Saldo bank berkurang, saldo kas bertambah.' : 'Saldo kas berkurang, saldo bank bertambah.') : '', $('#kf-jml').value ? 'Terbaca: ' + rp($('#kf-jml').value) : ''].filter(Boolean).join(' '); };
+    $('#kf-jenis').onchange = sesuai; $('#kf-jml').oninput = sesuai; sesuai();
+    $('#kf-batal').onclick = () => { $('#cf-form').innerHTML = ''; };
+    $('#kf-simpan').onclick = async () => {
+      const x = JENIS_KAS[$('#kf-jenis').value], o = { id: e ? e.id : null, tanggal: $('#kf-tgl').value, jenis: x.jenis, akun: $('#kf-akun').value, arah: x.arah, dari: x.dari, jumlah: Number($('#kf-jml').value), keterangan: $('#kf-ket').value.trim() };
+      if (!o.tanggal) return toast('Tanggal wajib diisi.', true); if (!(o.jumlah > 0)) return toast('Jumlah harus lebih dari nol.', true);
+      const ok = await aksi(() => q(db.rpc('simpan_kas', { p_data: o })).then(() => true), e ? 'Catatan diubah' : 'Mutasi kas dicatat'); if (ok) halCashflow();
+    };
+    $('#cf-form').scrollIntoView?.({ block: 'nearest' });
+  }
+  if ($('#cf-baru')) $('#cf-baru').onclick = () => formKas(null);
+  $('#cf-xls').onclick = async e => {
+    const bt = e.currentTarget; bt.disabled = true;
+    try { await unduhTabelExcel('Cashflow', `Cashflow ${th}`, ['Tanggal', 'Keterangan', 'Jenis', 'Akun', 'Masuk', 'Keluar', 'Saldo kas', 'Saldo bank'], L.map(x => [x.tanggal, x.keterangan || '', LABEL_JENIS_KAS[x.jenis] || x.jenis, x.akun === 'KAS' ? 'Kas' : 'Bank', x.arah === 'MASUK' ? x.jumlah : 0, x.arah === 'KELUAR' ? x.jumlah : 0, x.sk, x.sb]), [5, 6, 7, 8]); toast('Berkas Excel diunduh'); }
+    catch (er) { galat(er); } finally { bt.disabled = false; }
+  };
+  gambar();
+}
+
+// ======================= Dashboard Operator: kalender + rekap SPJ milik sendiri dengan pelacakan status =======================
+const TAHAP_SPPD = [['DRAFT', 'Draft'], ['DIAJUKAN', 'Diajukan'], ['TERVERIFIKASI', 'Terverifikasi'], ['DICETAK', 'Dicetak'], ['DICAIRKAN', 'Dicairkan']];
+const POSISI_SPPD = {
+  DRAFT: 'Belum diajukan. Lengkapi datanya lalu ajukan.',
+  DIAJUKAN: 'Menunggu verifikasi.',
+  DIKEMBALIKAN: 'Dikembalikan. Perbaiki sesuai catatan lalu ajukan ulang.',
+  TERVERIFIKASI: 'Sudah diverifikasi. Menunggu dokumen dicetak.',
+  DICETAK: 'Dokumen sudah dicetak. Menunggu pencairan oleh Bendahara.',
+  DICAIRKAN: 'Selesai. Sudah dicairkan.'
+};
+const idxTahap = s => s === 'DIKEMBALIKAN' ? 1 : Math.max(0, TAHAP_SPPD.findIndex(x => x[0] === s));
+const waktuP = ts => { if (!ts) return '–'; const d = new Date(ts); if (isNaN(d)) return '–'; return d.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' }).replace(/\./g, ':').replace(',', ''); };
+const pipaStatus = s => `<span class="pip${s === 'DIKEMBALIKAN' ? ' bk' : ''}" title="${esc(STATUS[s] || s)}">${TAHAP_SPPD.map((t, i) => `<i class="${i < idxTahap(s) ? 'sd' : i === idxTahap(s) ? 'ini' : ''}"></i>`).join('')}</span>`;
+const DOK_CETAK = { SPD: 'SPD', KUITANSI: 'Kuitansi', RPD: 'Rincian (RPD)', REKAP_RPD: 'Rekap RPD', SURAT_TUGAS: 'Surat Tugas', NOTA_DINAS: 'Nota Dinas' };
+
+// Jejak satu kegiatan: dibuat -> diajukan -> verifikasi / dikembalikan -> dicetak -> dicairkan
+async function jejakKegiatan(k) {
+  const [ps, rc] = await Promise.all([
+    amanF(() => q(db.from('persetujuan').select('tahap,keputusan,catatan,peran,waktu').eq('kegiatan_id', k.id).order('waktu'))),
+    amanF(() => q(db.from('riwayat_cetak').select('dokumen,waktu').eq('kegiatan_id', k.id).order('waktu')))]);
+  const ev = [{ w: k.dibuat_pada, t: 'Dibuat', k: 'sd' }];
+  if (k.diajukan_pada) ev.push({ w: k.diajukan_pada, t: 'Diajukan untuk diverifikasi', k: 'sd' });
+  (ps || []).forEach(p => ev.push({ w: p.waktu, t: p.keputusan === 'SETUJU' ? (p.tahap === 'REVISI' ? 'Revisi disetujui' : 'Diverifikasi (disetujui)') : 'Dikembalikan untuk diperbaiki', k: p.keputusan === 'SETUJU' ? 'sd' : 'bk', cat: p.catatan, oleh: p.peran }));
+  const cetak = new Map(); (rc || []).forEach(r => { if (!cetak.has(r.dokumen)) cetak.set(r.dokumen, r); });
+  [...cetak.values()].forEach(r => ev.push({ w: r.waktu, t: 'Dicetak: ' + (DOK_CETAK[r.dokumen] || r.dokumen), k: 'sd' }));
+  if (k.status === 'DICAIRKAN') ev.push({ w: k.diubah_pada, t: 'Dicairkan oleh Bendahara', k: 'sd', ket: 'tanggal perubahan terakhir' });
+  ev.sort((a, b) => String(a.w).localeCompare(String(b.w)));
+  return ev;
+}
+const htmlJejak = (k, ev) => `<div class="lacak"><div class="lc-pos"><b>${esc(STATUS[k.status] || k.status)}</b> · ${esc(POSISI_SPPD[k.status] || '')}</div>
+  <div class="lc-pipa">${TAHAP_SPPD.map((t, i) => `<div class="${i < idxTahap(k.status) ? 'sd' : i === idxTahap(k.status) ? (k.status === 'DIKEMBALIKAN' ? 'bk' : 'ini') : ''}"><span></span>${esc(t[1])}</div>`).join('')}</div>
+  <ol class="lc-log">${ev.map(e => `<li class="${e.k}"><b>${esc(e.t)}</b>${e.oleh ? ` <small class="mut">oleh ${esc(e.oleh)}</small>` : ''}<div class="mut">${waktuP(e.w)}${e.ket ? ' · ' + esc(e.ket) : ''}</div>${e.cat ? `<div class="lc-cat">Catatan: ${esc(e.cat)}</div>` : ''}</li>`).join('')}</ol>
+  <div class="row" style="margin-top:8px"><a class="btn" href="#/kegiatan/${k.id}">Buka kegiatan</a>${k.status === 'DRAFT' || k.status === 'DIKEMBALIKAN' ? `<a class="btn pri" href="#/ubah/${k.id}">Ubah dan ajukan</a>` : ''}</div></div>`;
+
+async function halDashboardOperator() {
+  kerangka('dashboard', `<div class="row dash-h"><div><h1>Dashboard</h1><p class="mut" style="margin:0">${esc(S.profil.nama)}. Kalender dan rekap SPJ yang Anda buat, lengkap dengan statusnya.</p></div><div id="op-aksi" class="row" style="align-items:flex-end"></div></div><div id="isi" class="mut">Memuat…</div>`);
+  const tahun = S.tahun, saya = S.user.id;
+  $('#op-aksi').innerHTML = `<div><label for="dt">Tahun</label><select id="dt">${[tahun - 1, tahun, tahun + 1].map(t => `<option ${t === tahun ? 'selected' : ''}>${t}</option>`).join('')}</select></div>${bisaBuat() ? '<a class="btn pri" href="#/baru">+ SPPD baru</a><a class="btn" href="#/lembur/baru">+ Lembur</a>' : ''}`;
+  $('#dt').onchange = e => { S.tahun = +e.target.value; halDashboardOperator(); };
+  const [keg, lem] = await Promise.all([
+    amanF(() => semuaBaris(() => db.from('kegiatan').select('id,jenis,acara,tgl_berangkat,tgl_kembali,status,dalam_revisi,sub_bagian_id,dibuat_pada,diajukan_pada,diubah_pada,peserta(jumlah)').or(`dibuat_oleh.eq.${saya},diajukan_oleh.eq.${saya}`).eq('tahun', tahun).order('id', { ascending: false }))),
+    amanF(() => semuaBaris(() => db.from('lembur_kegiatan').select('id,tanggal,acara,sub_bagian_id,dikunci_pada,lembur_peserta(uang_makan)').eq('dibuat_oleh', saya).eq('tahun', tahun).order('tanggal', { ascending: false }).order('id', { ascending: false })))]);
+  $('#isi').className = '';
+  const K = keg || [], L = lem || [], n = s => K.filter(k => s.includes(k.status)).length;
+  const biaya = k => (k.peserta || []).reduce((a, p) => a + Number(p.jumlah || 0), 0);
+  const subNama = id => S.master.sub_by[id]?.nama || '';
+  const f = S.opf = S.opf || { st: '', cari: '' };
+  $('#isi').innerHTML = `<div class="card"><h2 style="margin-top:0">Kalender SPPD dan lembur</h2><div id="op-kal"></div></div>
+   <div class="card tbl"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Rekap SPJ SPPD saya ${tahun}</h2><span class="mut" id="op-jml"></span></div>
+     <div class="row op-f" style="margin:10px 0"><div class="op-chip" id="op-chip"></div><input id="op-cari" type="search" placeholder="Cari kegiatan…" value="${esc(f.cari)}" style="flex:1;min-width:160px"></div><div id="op-tab"></div></div>
+   <div class="card tbl"><h2 style="margin:0 0 8px">Rekap SPJ lembur saya ${tahun}</h2><div id="op-lem"></div></div>`;
+  if (typeof kalenderLembur === 'function') kalenderLembur($('#op-kal'), { pilihSub: S.master.sub.length > 1, tombol: bisaBuat() });
+  const buka = new Set();
+  const gambar = () => {
+    const c = f.cari.trim().toLowerCase();
+    const data = K.filter(k => (!f.st || k.status === f.st) && (!c || [k.acara, k.id, STATUS[k.status]].join(' ').toLowerCase().includes(c)));
+    $('#op-chip').innerHTML = [['', 'Semua', K.length], ...Object.keys(STATUS).map(s => [s, STATUS[s], n([s])]).filter(x => x[2])].map(([s, t, j]) => `<button class="${f.st === s ? 'on' : ''}" data-s="${s}">${esc(t)} <b>${j}</b></button>`).join('');
+    $('#op-jml').textContent = data.length === K.length ? `${K.length} kegiatan` : `${data.length} dari ${K.length} kegiatan`;
+    $('#op-tab').innerHTML = !K.length ? `<p class="mut" style="margin:0">Belum ada SPPD yang Anda buat pada tahun ${tahun}.${bisaBuat() ? ' Klik "+ SPPD baru" untuk memulai.' : ''}</p>` : !data.length ? '<p class="mut" style="margin:0">Tidak ada kegiatan yang cocok.</p>'
+      : `<table class="kartu-m"><thead><tr><th>ID</th><th>Kegiatan</th><th>Tanggal</th><th class="n">Peserta</th><th class="n">Total biaya</th><th>Status</th><th></th></tr></thead><tbody>${data.map(k => `<tr class="op-r" data-id="${k.id}"><td data-l="ID">${k.id}</td><td class="w"><a href="#/kegiatan/${k.id}"><b>${esc(k.acara)}</b></a>${S.master.sub.length > 1 ? `<br><small class="mut">${esc(subNama(k.sub_bagian_id))}</small>` : ''}</td>
+        <td data-l="Tanggal">${tgl(k.tgl_berangkat)}${k.tgl_kembali !== k.tgl_berangkat ? ' – ' + tgl(k.tgl_kembali) : ''}</td><td class="n" data-l="Peserta">${(k.peserta || []).length}</td><td class="n" data-l="Total biaya">${biaya(k) ? angka(biaya(k)) : '–'}</td>
+        <td data-l="Status">${badge(k.status)} ${pipaStatus(k.status)}</td><td class="w"><button data-l="" data-j="${k.id}">${buka.has(k.id) ? 'Tutup' : 'Lacak'}</button></td></tr>${buka.has(k.id) ? `<tr class="op-j"><td colspan="7" id="op-j-${k.id}"><span class="mut">Memuat jejak…</span></td></tr>` : ''}`).join('')}</tbody></table>`;
+    $('#op-chip').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { f.st = b.dataset.s; gambar(); });
+    $('#op-tab').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { const id = +b.dataset.j; buka.has(id) ? buka.delete(id) : buka.add(id); gambar(); });
+    buka.forEach(async id => { const el = $('#op-j-' + id), k = K.find(x => x.id === id); if (el && k) { const ev = await jejakKegiatan(k); const e2 = $('#op-j-' + id); if (e2) e2.innerHTML = htmlJejak(k, ev); } });
+  };
+  $('#op-cari').oninput = e => { f.cari = e.target.value; gambar(); };
+  gambar();
+  $('#op-lem').innerHTML = !lem ? `<p class="mut" style="margin:0">${esc(LEMBUR_BELUM_PASANG)}</p>` : !L.length ? `<p class="mut" style="margin:0">Belum ada kegiatan lembur yang Anda buat pada tahun ${tahun}.</p>`
+    : `<table class="kartu-m"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th class="n">Peserta</th><th class="n">Uang makan</th><th>Status SPJ</th><th></th></tr></thead><tbody>${L.map(l => `<tr><td data-l="Tanggal">${tgl(l.tanggal)}</td><td class="w"><b>${esc(l.acara)}</b>${S.master.sub.length > 1 ? `<br><small class="mut">${esc(subNama(l.sub_bagian_id))}</small>` : ''}</td><td class="n" data-l="Peserta">${(l.lembur_peserta || []).length}</td>
+      <td class="n" data-l="Uang makan">${angka((l.lembur_peserta || []).reduce((a, p) => a + Number(p.uang_makan || 0), 0))}</td>
+      <td data-l="Status SPJ">${l.dikunci_pada ? '<span class="badge s-DICAIRKAN">Dikunci · SPJ dibuat</span>' : '<span class="badge s-DRAFT">Belum dikunci</span>'}</td><td class="w">${l.dikunci_pada ? '' : `<a class="btn" href="#/lembur/ubah/${l.id}">Ubah</a>`}<a class="btn" href="#/lembur/sp/${l.id}">Cetak SP</a></td></tr>`).join('')}</tbody></table>`;
+}
+
 
 // ======================= Daftar kegiatan =======================
 async function halDaftar() {
@@ -1734,8 +2163,8 @@ function kelompokBon(um, ps) {   // satu baris per (kegiatan, penerima): hak SPP
   return [...out.values()].map(x => ({ ...x, potong: x.bon - x.disetor, bayar: x.hak - (x.bon - x.disetor) }));
 }
 const htmlBayar = x => x.bayar >= 0 ? rp(x.bayar) : `<span style="color:var(--bad)">−${rp(-x.bayar)}</span><br><small class="mut">lebih, disetor ke Bendahara</small>`;
-async function halBon() {
-  kerangka('bon', '<h1>Bon / uang muka pegawai</h1><div id="isi" class="mut">Memuat…</div>');
+async function halBonSppd() {
+  kerangka('bon', '<h1>Bon / uang muka pegawai</h1>' + tabBon('sppd') + '<div id="isi" class="mut">Memuat…</div>');
   const tahun = S.tahun, bolehBon = boleh('ADMIN', 'BENDAHARA');
   let um, ps = [];
   try {
@@ -1775,7 +2204,7 @@ async function halBon() {
       <td data-l="Perhitungan">${x.belum ? '<span class="badge" style="color:var(--warn)">belum</span>' : `<span class="badge" style="color:var(--ok)">${tgl(x.tgl_hitung)}</span>`}</td></tr>`).join('') || '<tr><td colspan="9" class="mut">Tidak ada data.</td></tr>';
   };
   tampil();
-  $('#bn-th').onchange = e => { S.tahun = +e.target.value; halBon(); };
+  $('#bn-th').onchange = e => { S.tahun = +e.target.value; halBonSppd(); };
   $('#bn-peg').onchange = tampil; $('#bn-st').onchange = tampil;
   $('#bn-cetak').onclick = () => window.print();
   $('#bn-xls').onclick = async ev => {
@@ -1834,7 +2263,7 @@ async function formBon(tahun, um) {   // Bendahara/Admin mencatat bon langsung d
     if (!(jml > 0)) return galat({ message: 'Jumlah bon harus lebih dari nol.' });
     if (!$('#bf-tgl').value) return galat({ message: 'Tanggal diberikan wajib diisi.' });
     const r = await aksi(() => q(db.rpc('catat_uang_muka', { p_kegiatan_id: kid, p_pegawai_id: pid, p_jumlah: jml, p_tgl: $('#bf-tgl').value, p_keterangan: $('#bf-ket').value.trim() || null })), 'Bon tercatat');
-    if (r !== undefined) halBon();
+    if (r !== undefined) halBonSppd();
   };
 }
 
@@ -1959,7 +2388,7 @@ MSPEC.tarif_lembur = {
   field: () => [{ k: 'kelompok', t: 'Kelompok', tipe: 'select', opsi: Object.entries(KEL_LEMBUR), wajib: 1 }, { k: 'uang_makan', t: 'Uang makan per hari (Rp)', tipe: 'number', wajib: 1 },
     { k: 'pph_persen', t: 'PPh 21 (%)', tipe: 'number', wajib: 1, bawaan: 0 }, { k: 'berlaku_dari', t: 'Berlaku dari', tipe: 'date', wajib: 1 }, { k: 'berlaku_sampai', t: 'Berlaku sampai', tipe: 'date' }]
 };
-const MTABS = [['pegawai', 'Pegawai'], ['subbagian', 'Subbagian'], ['pejabat', 'Pejabat'], ['kecamatan', 'Pejabat kecamatan'], ['tujuan', 'Tujuan'], ['tarif', 'Tarif harian'], ['rekening', 'Kode rekening'], ['kendaraan', 'Kendaraan'], ['instansi', 'Identitas instansi'], ['pengguna', 'Pengguna'], ['pengaturan', 'Pengaturan'], ['tarif_lembur', 'Tarif lembur'], ['istilah', 'Istilah']];
+const MTABS = [['pegawai', 'Pegawai'], ['subbagian', 'Subbagian'], ['pejabat', 'Pejabat'], ['kecamatan', 'Pejabat kecamatan'], ['tujuan', 'Tujuan'], ['tarif', 'Tarif harian'], ['rekening', 'Kode rekening'], ['kendaraan', 'Kendaraan'], ['instansi', 'Identitas instansi'], ['pengguna', 'Pengguna'], ['aplikasi', 'Nama & logo aplikasi'], ['pengaturan', 'Pengaturan'], ['tarif_lembur', 'Tarif lembur'], ['istilah', 'Istilah']];
 const PERAN_PENGGUNA = [['ADMIN', 'ADMIN — kelola semua data'], ['OPERATOR', 'OPERATOR — buat dan ajukan SPPD'], ['PPTK', 'PPTK — buat SPPD, verifikasi subbagian'], ['BENDAHARA', 'BENDAHARA — buat SPPD, verifikasi, cairkan'], ['KABAG', 'KABAG — buat SPPD, lihat anggaran']];
 
 function inputField(f, v) {
@@ -1990,9 +2419,9 @@ function pesanDB(e) {
 async function halMaster(tab) {
   if (!MTABS.some(t => t[0] === tab)) tab = 'pegawai';
   const admin = kelolaPengguna(), tulis = bolehTulisMaster();
-  const tabs = `<div class="tab">${MTABS.filter(([k]) => k !== 'pengguna' || admin).map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" onclick="location.hash='#/master/${k}'">${esc(ist(t))}</button>`).join('')}</div>`;
+  const tabs = `<div class="tab">${MTABS.filter(([k]) => (k !== 'pengguna' || admin) && (k !== 'aplikasi' || boleh('ADMIN'))).map(([k, t]) => `<button class="${k === tab ? 'on' : ''}" onclick="location.hash='#/master/${k}'">${esc(ist(t))}</button>`).join('')}</div>`;
   kerangka('master', `<h1>Master data</h1>${tabs}<div class="mut">Memuat…</div>`);
-  try { if (tab === 'pegawai') return await masterPegawai(tabs, tulis); if (tab === 'instansi') return await masterInstansi(tabs, tulis); if (tab === 'pengguna') return await masterPengguna(tabs, admin); if (tab === 'istilah') return await masterIstilah(tabs, tulis); return await masterUmum(tab, tabs, tulis); } catch (e) { galat(e); }
+  try { if (tab === 'pegawai') return await masterPegawai(tabs, tulis); if (tab === 'instansi') return await masterInstansi(tabs, tulis); if (tab === 'pengguna') return await masterPengguna(tabs, admin); if (tab === 'aplikasi') return await masterAplikasi(tabs); if (tab === 'istilah') return await masterIstilah(tabs, tulis); return await masterUmum(tab, tabs, tulis); } catch (e) { galat(e); }
 }
 
 async function masterUmum(tab, tabs, admin) {
@@ -2072,6 +2501,7 @@ async function masterPengguna(tabs, admin) {
     const ok = await aksi(async () => { await q(db.from('pengguna').update({ nama, peran: peranBaru, pegawai_id: $('#pp' + i).value ? Number($('#pp' + i).value) : null, aktif }).eq('id', u.id)); return true; }, 'Pengguna disimpan');
     if (ok) halMaster('pengguna');
   });
+  await panelAksesFitur(pg);
 }
 
 // ---- Istilah: sebutan unit, jabatan, dan pejabat yang dapat disesuaikan dengan struktur organisasi OPD ----
@@ -2766,7 +3196,7 @@ async function halLembur() {
     <div><label>${esc(kata('sub'))}</label><select id="lb-sub"><option value="">Semua</option>${S.master.sub.map(x => `<option value="${x.id}" ${String(x.id) === String(f.sub) ? 'selected' : ''}>${esc(x.nama)}</option>`).join('')}</select></div>
     <div><label>Bulan</label><select id="lb-bln"><option value="">Semua</option>${BLN.map((b, i) => `<option value="${i + 1}" ${String(i + 1) === String(f.bulan) ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
     <div><label>Cari</label><input id="lb-cari" value="${esc(f.cari)}" placeholder="Kegiatan / nama"></div>
-    <div style="margin-left:auto" class="row">${uang ? '<a class="btn" href="#/lembur/spj">SPJ Lembur</a>' : ''}${bisaBuat() ? '<a class="btn pri" href="#/lembur/baru">+ Kegiatan lembur</a>' : ''}</div></div></div>
+    <div style="margin-left:auto" class="row">${punyaFitur('SPJ_LEMBUR') ? '<a class="btn" href="#/lembur/spj">SPJ Lembur</a>' : ''}${bisaBuat() ? '<a class="btn pri" href="#/lembur/baru">+ Kegiatan lembur</a>' : ''}</div></div></div>
    <div class="card tbl"><table class="kartu-m"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>${esc(kata('sub'))}</th><th>Jam</th><th class="n">Peserta</th>${uang ? '<th class="n">Uang makan</th>' : ''}<th>Status</th><th></th></tr></thead><tbody id="lb-tb"></tbody></table></div>`;
   const tampil = () => {
     const c = f.cari.toLowerCase();
@@ -3408,7 +3838,7 @@ function blokJudul(ws, r, teks) { const c = ws.getCell(r, 1); c.value = teks; c.
 async function bangunExcel(f, D) {
   await muatExcelJS();
   const { keg, ps } = D;
-  const wb = new ExcelJS.Workbook(); wb.creator = 'SPPD Prokompim Setda Kab. Batang'; wb.created = new Date();
+  const wb = new ExcelJS.Workbook(); wb.creator = brand('nama_app') + ' · ' + brand('subjudul'); wb.created = new Date();
   const sub = f.sub ? (S.master.sub_by[f.sub]?.kode || '') : 'Semua ' + kataK('sub');
   const meta = `Periode berangkat ${tgl(f.dari)} s.d. ${tgl(f.sampai)} · Status: ${f.status.map(s => STATUS[s]).join(', ')} · ${sub}${f.jenis ? ' · ' + JENIS_K[f.jenis] : ''} · Dibuat ${new Date().toLocaleString('id-ID')} oleh ${S.profil.nama}`;
   const T = ps.reduce((a, p) => { NAMA_BIAYA.forEach(([c]) => { a[c] += Number(p[c]) || 0; }); a.jumlah += Number(p.jumlah) || 0; a.oh += p.k.lama_hari; return a; }, { harian: 0, transport: 0, inap: 0, kontribusi: 0, representasi: 0, jumlah: 0, oh: 0 });
