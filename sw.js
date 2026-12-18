@@ -2,7 +2,7 @@
    Data (Supabase) TIDAK pernah disimpan di sini; permintaan ke server data selalu langsung ke jaringan.
    Halaman utama selalu diambil dari jaringan lebih dulu, sehingga pembaruan index.html langsung terpakai.
    Bila Anda mengubah daftar ASET di bawah, naikkan nomor VERSI agar cadangan lama diganti. */
-const VERSI = 'sppd-20261219';
+const VERSI = 'sppd-20261219b';
 const ASET = ['./', 'index.html', 'manifest.webmanifest',
   'ikon/favicon-32.png', 'ikon/icon-192.png', 'ikon/icon-512.png', 'ikon/apple-touch-icon.png'];
 
@@ -18,6 +18,11 @@ self.addEventListener('fetch', e => {
   if (r.mode === 'navigate' || u.pathname.endsWith('/index.html') || u.pathname.endsWith('/')) {   // halaman utama: jaringan dulu
     e.respondWith(fetch(r).then(res => { const salin = res.clone(); caches.open(VERSI).then(c => c.put('index.html', salin)); return res; })
       .catch(() => caches.match('index.html').then(m => m || caches.match('./'))));
+    return;
+  }
+  if (u.pathname.endsWith('/manifest.webmanifest')) {   // nama/ikon aplikasi: jaringan dulu agar perubahan langsung terpakai
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const salin = res.clone(); caches.open(VERSI).then(c => c.put(r, salin)); } return res; })
+      .catch(() => caches.match(r)));
     return;
   }
   e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok) { const salin = res.clone(); caches.open(VERSI).then(c => c.put(r, salin)); } return res; })));
