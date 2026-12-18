@@ -453,6 +453,18 @@ table.pkt tr.pk-d>td{background:var(--chip);padding:0}
 .lingkup-info{margin:0 0 12px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--pri) 30%,var(--line));border-left-width:4px;border-radius:8px;background:color-mix(in srgb,var(--pri) 6%,var(--card));font-size:.9em}
 /* Reset & Impor: kelompok ringkasan */
 .ad-g{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:14px 0 6px}.ad-g:first-child{margin-top:0}
+/* Ekspor: kartu modul */
+.ek-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.ek-m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ek-m.on{border-color:var(--tl);box-shadow:0 0 0 1px var(--tl) inset}
+.ek-h{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);cursor:pointer;margin:0}
+.ek-m p{margin:6px 0 8px;font-size:13px}
+.ek-l{display:flex;flex-wrap:wrap;gap:4px 6px}.ek-l span{background:var(--chip);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--ink)}
+.ek-w{font-size:12px;margin-top:8px}
+.ek-o{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.ek-pil{padding:4px 12px}
+.ek-solo{display:inline-flex;gap:6px;align-items:center}.ek-solo .ik{width:16px;height:16px}
+.ek-o .row{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}.ek-o .row label{display:inline-flex;gap:5px;align-items:center;margin:0}
 </style>
 </head>
 <body>
@@ -4811,18 +4823,18 @@ function tulisTabel(ws, r, kol, rows, o = {}) {
 }
 function blokJudul(ws, r, teks) { const c = ws.getCell(r, 1); c.value = teks; c.font = { bold: true, size: 12, color: { argb: 'FF1D3F72' } }; return r + 1; }
 
-async function bangunExcel(f, D) {
+async function bangunExcel(f, D, wbLuar, awalan = '') {
   await muatExcelJS();
   const { keg, ps } = D;
-  const wb = new ExcelJS.Workbook(); wb.creator = brand('nama_app') + ' · ' + brand('subjudul'); wb.created = new Date();
+  const wb = wbLuar || new ExcelJS.Workbook(); if (!wbLuar) { wb.creator = brand('nama_app') + ' · ' + brand('subjudul'); wb.created = new Date(); }
   const sub = f.sub ? (S.master.sub_by[f.sub]?.kode || '') : 'Semua ' + kataK('sub');
   const meta = `Periode berangkat ${tgl(f.dari)} s.d. ${tgl(f.sampai)} · Status: ${f.status.map(s => STATUS[s]).join(', ')} · ${sub}${f.jenis ? ' · ' + JENIS_K[f.jenis] : ''} · Dibuat ${new Date().toLocaleString('id-ID')} oleh ${S.profil.nama}`;
   const T = ps.reduce((a, p) => { NAMA_BIAYA.forEach(([c]) => { a[c] += Number(p[c]) || 0; }); a.jumlah += Number(p.jumlah) || 0; a.oh += p.k.lama_hari; return a; }, { harian: 0, transport: 0, inap: 0, kontribusi: 0, representasi: 0, jumlah: 0, oh: 0 });
   const urutJml = (a, b) => b.jumlah - a.jumlah;
 
   // ---- 1. Ringkasan ----
-  let ws = wb.addWorksheet('Ringkasan', { properties: { tabColor: { argb: 'FF1D3F72' } } });
-  judulSheet(ws, 'RINGKASAN PERJALANAN DINAS (SPPD) — BAGIAN PROKOMPIM SETDA KAB. BATANG', meta);
+  let ws = wb.addWorksheet(awalan + 'Ringkasan', { properties: { tabColor: { argb: 'FF1D3F72' } } });
+  judulSheet(ws, 'RINGKASAN PERJALANAN DINAS (SPPD) — ' + (brand('nama_app') + ' ' + brand('subjudul')).toUpperCase(), meta);
   let r = 4; r = blokJudul(ws, r, 'Ikhtisar umum');
   const unik = new Set(ps.map(p => p.pegawai_id)).size;
   const nSppd = keg.filter(k => k.jenis === 'SPPD').length, nD = keg.filter(k => k.kode_dn === 'D').length, nL = keg.filter(k => k.kode_dn === 'L').length;
@@ -4838,33 +4850,33 @@ async function bangunExcel(f, D) {
   ws.getColumn(1).width = 38;
 
   // ---- 2. Per Bulan ----
-  ws = wb.addWorksheet('Per Bulan'); judulSheet(ws, 'REKAP PER BULAN', meta);
+  ws = wb.addWorksheet(awalan + 'Per Bulan'); judulSheet(ws, 'REKAP PER BULAN', meta);
   const mb = ringkas(ps, p => String(p.k.tgl_berangkat).slice(0, 7));
   const bulan = []; { const [y0, m0] = f.dari.split('-').map(Number), [y1, m1] = f.sampai.split('-').map(Number); for (let y = y0, m = m0; (y < y1 || (y === y1 && m <= m1)) && bulan.length < 60; m === 12 ? (y++, m = 1) : m++) bulan.push(`${y}-${String(m).padStart(2, '0')}`); }
   const rowsBln = bulan.map(b => { const x = mb.get(b); return { label: BLN[+b.slice(5) - 1] + ' ' + b.slice(0, 4), nkeg: x ? x.keg.size : 0, ps: x?.ps || 0, oh: x?.oh || 0, ...Object.fromEntries(NAMA_BIAYA.map(([c]) => [c, x?.[c] || 0])), jumlah: x?.jumlah || 0 }; });
   tulisTabel(ws, 4, KOL_AGG('Bulan'), rowsBln, { total: true, beku: true });
 
   // ---- 3. Per Subbagian (dalam/luar) ----
-  ws = wb.addWorksheet('Per ' + kata('sub')); judulSheet(ws, 'REKAP PER ' + kata('sub').toUpperCase(), meta);
+  ws = wb.addWorksheet(awalan + 'Per ' + kata('sub')); judulSheet(ws, 'REKAP PER ' + kata('sub').toUpperCase(), meta);
   r = 4; r = blokJudul(ws, r, 'Per ' + kataK('sub')); r = tulisTabel(ws, r, KOL_AGG(kata('sub')), aggRows(ringkas(ps, p => p.k.sub || '-'), urutJml), { total: true });
   r = blokJudul(ws, r, 'Per ' + kataK('sub') + ' dan dalam/luar daerah'); r = tulisTabel(ws, r, KOL_AGG(kata('sub') + ' — Dalam/Luar'), aggRows(ringkas(ps, p => `${p.k.sub || '-'} — ${p.k.kode_dn === 'D' ? 'Dalam daerah' : 'Luar daerah'}`), (a, b) => a.label.localeCompare(b.label)), { total: true });
 
   // ---- 4. Per Tujuan ----
-  ws = wb.addWorksheet('Per Tujuan'); judulSheet(ws, 'REKAP PER TUJUAN', meta + ' · Biaya dihitung pada tujuan pertama (utama) tiap kegiatan agar tidak terhitung ganda; jumlah kegiatan/peserta memuat semua tujuan.');
+  ws = wb.addWorksheet(awalan + 'Per Tujuan'); judulSheet(ws, 'REKAP PER TUJUAN', meta + ' · Biaya dihitung pada tujuan pertama (utama) tiap kegiatan agar tidak terhitung ganda; jumlah kegiatan/peserta memuat semua tujuan.');
   const mt = new Map();
   ps.forEach(p => { p.k.tuj.forEach((t, i) => { if (!mt.has(t.nama)) mt.set(t.nama, { label: t.nama, tingkat: t.tingkat === 'KECAMATAN' ? 'Kecamatan' : 'Kab/Kota', dl: t.kode_dn === 'D' ? 'Dalam' : 'Luar', keg: new Set(), ps: 0, oh: 0, harian: 0, transport: 0, inap: 0, kontribusi: 0, representasi: 0, jumlah: 0 }); const x = mt.get(t.nama); x.keg.add(p.kegiatan_id); x.ps++; x.oh += p.k.lama_hari; if (i === 0) { NAMA_BIAYA.forEach(([c]) => { x[c] += Number(p[c]) || 0; }); x.jumlah += Number(p.jumlah) || 0; } }); });
   const kolT = KOL_AGG('Tujuan'); kolT.splice(1, 0, { j: 'Tingkat', k: 'tingkat', w: 11, mid: 1 }, { j: 'Dalam/Luar', k: 'dl', w: 10, mid: 1 });
   tulisTabel(ws, 4, kolT, aggRows(mt, urutJml), { total: true, beku: true, filter: true, tanpaTotal: ['nkeg', 'ps', 'oh'] });
 
   // ---- 5. Per Pegawai ----
-  ws = wb.addWorksheet('Per Pegawai'); judulSheet(ws, 'REKAP PER PEGAWAI', meta);
+  ws = wb.addWorksheet(awalan + 'Per Pegawai'); judulSheet(ws, 'REKAP PER PEGAWAI', meta);
   const mp = new Map();
   ps.forEach(p => { if (!mp.has(p.pegawai_id)) mp.set(p.pegawai_id, { label: p.nama_cetak, nip: p.nip_cetak, jenis: JENIS_PEG[p.jenis_cetak] || 'ASN', gol: p.golongan_cetak, keg: new Set(), ps: 0, oh: 0, harian: 0, transport: 0, inap: 0, kontribusi: 0, representasi: 0, jumlah: 0 }); const x = mp.get(p.pegawai_id); x.keg.add(p.kegiatan_id); x.ps++; x.oh += p.k.lama_hari; NAMA_BIAYA.forEach(([c]) => { x[c] += Number(p[c]) || 0; }); x.jumlah += Number(p.jumlah) || 0; });
   const kolP = KOL_AGG('Nama pegawai'); kolP.splice(1, 0, { j: 'NIP', k: 'nip', w: 24 }, { j: 'Jenis', k: 'jenis', w: 9, mid: 1 }, { j: 'Golongan', k: 'gol', w: 10, mid: 1 }); kolP.splice(5, 1);  // peserta = jumlah kegiatan
   tulisTabel(ws, 4, kolP, aggRows(mp, (a, b) => b.nkeg - a.nkeg || b.jumlah - a.jumlah), { total: true, beku: true, filter: true });
 
   // ---- 6. Per Kategori ----
-  ws = wb.addWorksheet('Per Kategori'); judulSheet(ws, 'REKAP PER KATEGORI', meta);
+  ws = wb.addWorksheet(awalan + 'Per Kategori'); judulSheet(ws, 'REKAP PER KATEGORI', meta);
   r = 4;
   const kat = (judul, ket, kunci, urut, campur) => { r = blokJudul(ws, r, judul); r = tulisTabel(ws, r, KOL_AGG(ket), aggRows(ringkas(ps, kunci), urut), { total: true, tanpaTotal: campur ? ['nkeg'] : [] }); };
   kat('Per jenis kegiatan', 'Jenis kegiatan', p => JENIS_K[p.k.jenis] || p.k.jenis);
@@ -4879,7 +4891,7 @@ async function bangunExcel(f, D) {
   ws.getColumn(1).width = 34;
 
   // ---- 7. Data Kegiatan ----
-  ws = wb.addWorksheet('Data Kegiatan'); judulSheet(ws, 'DATA KEGIATAN', meta);
+  ws = wb.addWorksheet(awalan + 'Data Kegiatan'); judulSheet(ws, 'DATA KEGIATAN', meta);
   const bySum = {}; ps.forEach(p => { const a = bySum[p.kegiatan_id] ||= { n: 0, harian: 0, transport: 0, inap: 0, kontribusi: 0, representasi: 0, jumlah: 0 }; a.n++; NAMA_BIAYA.forEach(([c]) => { a[c] += Number(p[c]) || 0; }); a.jumlah += Number(p.jumlah) || 0; });
   const dk = keg.map(k => { const a = bySum[k.id] || { n: 0, harian: 0, transport: 0, inap: 0, kontribusi: 0, representasi: 0, jumlah: 0 }; return { id: k.id, berangkat: dtDate(k.tgl_berangkat), kembali: dtDate(k.tgl_kembali), lama: k.lama_hari, acara: k.acara, tujuan: k.tujuan_teks, dl: k.kode_dn === 'D' ? 'Dalam' : k.kode_dn === 'L' ? 'Luar' : '', sub: k.sub, jenis: JENIS_K[k.jenis] || k.jenis, status: STATUS[k.status] || k.status, lembur: k.is_lembur ? 'Ya' : '', kend: kendTeks(k.kendaraan), nst: k.no_surat_tugas_urut ? nomorST(k) : '', tst: dtDate(k.tgl_surat_tugas), spj: dtDate(k.tgl_spj), jml_ps: a.n, harian: a.harian, transport: a.transport, inap: a.inap, kontribusi: a.kontribusi, representasi: a.representasi, jumlah: a.jumlah }; });
   tulisTabel(ws, 4, [{ j: 'ID', k: 'id', w: 7, mid: 1 }, { j: 'Tgl berangkat', k: 'berangkat', w: 13, tgl: 1 }, { j: 'Tgl kembali', k: 'kembali', w: 13, tgl: 1 }, { j: 'Lama (hari)', k: 'lama', w: 8, mid: 1, n: 1, nototal: 1 }, { j: 'Acara / kegiatan', k: 'acara', w: 60, wrap: 1 }, { j: 'Tujuan', k: 'tujuan', w: 28, wrap: 1 },
@@ -4887,7 +4899,7 @@ async function bangunExcel(f, D) {
     { j: 'Jumlah peserta', k: 'jml_ps', w: 9, n: 1 }, ...NAMA_BIAYA.map(([c, t]) => ({ j: t, k: c, w: 14, n: 1, rp: 1 })), { j: 'Jumlah biaya', k: 'jumlah', w: 16, n: 1, rp: 1 }], dk, { total: true, beku: true, filter: true });
 
   // ---- 8. Data Peserta ----
-  ws = wb.addWorksheet('Data Peserta'); judulSheet(ws, 'DATA PESERTA PER KEGIATAN', meta);
+  ws = wb.addWorksheet(awalan + 'Data Peserta'); judulSheet(ws, 'DATA PESERTA PER KEGIATAN', meta);
   const dp = ps.map(p => ({ kid: p.kegiatan_id, berangkat: dtDate(p.k.tgl_berangkat), kembali: dtDate(p.k.tgl_kembali), acara: p.k.acara, tujuan: p.k.tujuan_teks, dl: p.k.kode_dn === 'D' ? 'Dalam' : p.k.kode_dn === 'L' ? 'Luar' : '', sub: p.k.sub, status: STATUS[p.k.status] || p.k.status, urut: p.urutan, spd: p.no_spd ? `${p.no_spd}/${p.tahun_spd}` : '', nama: p.nama_cetak, nip: p.nip_cetak, gol: p.golongan_cetak, pangkat: p.pangkat_cetak, jabatan: p.jabatan_cetak, eselon: p.eselon_cetak, jenis: JENIS_PEG[p.jenis_cetak] || 'ASN', ikut: (p.pengikut || p.jenis_cetak === 'NON_ASN') ? 'Pengikut' : '', tarif: p.tarif_dasar, lembur: p.tambahan_lembur, harian: p.harian, transport: p.transport, inap: p.inap, kontribusi: p.kontribusi, representasi: p.representasi, jumlah: p.jumlah }));
   tulisTabel(ws, 4, [{ j: 'ID kegiatan', k: 'kid', w: 9, mid: 1 }, { j: 'Tgl berangkat', k: 'berangkat', w: 13, tgl: 1 }, { j: 'Tgl kembali', k: 'kembali', w: 13, tgl: 1 }, { j: 'Acara / kegiatan', k: 'acara', w: 50, wrap: 1 }, { j: 'Tujuan', k: 'tujuan', w: 24, wrap: 1 }, { j: 'Dalam/Luar', k: 'dl', w: 10, mid: 1 }, { j: kata('sub'), k: 'sub', w: 11, mid: 1 }, { j: 'Status', k: 'status', w: 14, mid: 1 },
     { j: 'No.', k: 'urut', w: 5, mid: 1 }, { j: 'No. SPD', k: 'spd', w: 10, mid: 1 }, { j: 'Nama', k: 'nama', w: 32 }, { j: 'NIP', k: 'nip', w: 24 }, { j: 'Gol', k: 'gol', w: 8, mid: 1 }, { j: 'Pangkat', k: 'pangkat', w: 18 }, { j: 'Jabatan', k: 'jabatan', w: 36, wrap: 1 }, { j: 'Eselon', k: 'eselon', w: 8, mid: 1 }, { j: 'Jenis', k: 'jenis', w: 9, mid: 1 }, { j: 'Kedudukan', k: 'ikut', w: 10, mid: 1 },
@@ -4897,38 +4909,391 @@ async function bangunExcel(f, D) {
 const kendTeks = v => (!v || ['0', '-', ''].includes(String(v.nopol || '').trim())) ? '' : `${v.jenis} ${v.nopol}`;
 function dtDate(d) { if (!d) return null; const [y, m, dd] = String(d).slice(0, 10).split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd)); }
 
+// ======================= Ekspor Excel: semua modul (SPPD, lembur, A2, anggaran, bon dan cashflow, pendukung) =======================
+const EK_SUMBER_A2 = { KAS: 'Kas', BANK: 'Bank', BON: 'Bon pegawai', TIDAK: 'Tidak dicatat kas' };
+const EK_JENIS_BON = { BON: 'Bon diberikan', SETOR: 'Setoran kembali', SETORAN: 'Setoran kembali', KEMBALI: 'Setoran kembali' };
+const EK_SPJ = { BERKAS: 'Berkas (siap GU)', LUNAS: 'Lunas' };
+const EK_ST_PERIKSA = { TERBUKA: 'Terbuka', DIPERBAIKI: 'Sudah diperbaiki', SELESAI: 'Selesai' };
+const EK_JENIS_PERIKSA = { SPPD: 'SPPD', LEMBUR: 'SPJ lembur', A2: 'A2', BON: 'Bon' };
+const EK_MODUL = () => [
+  { k: 'sppd', judul: 'Perjalanan dinas (SPPD)', ket: 'Biaya perjalanan dinas menurut bulan, tujuan, pegawai, dan kategori, serta data lengkap kegiatan dan peserta.', waktu: 'tanggal berangkat',
+    lembar: ['Ringkasan', 'Per Bulan', 'Per ' + kata('sub'), 'Per Tujuan', 'Per Pegawai', 'Per Kategori', 'Data Kegiatan', 'Data Peserta'] },
+  { k: 'lembur', judul: 'Lembur (uang makan)', ket: 'Uang makan lembur dan PPh 21 menurut bulan, ' + kata('sub') + ', kelompok, dan pegawai, beserta data per peserta.', waktu: 'tanggal lembur',
+    lembar: ['Lembur Ringkasan', 'Lembur Per Pegawai', 'Lembur Data'] },
+  { k: 'a2', judul: 'A2 (tanda bukti pengeluaran)', ket: 'Daftar A2 dengan potongan pajak, status SPJ, dan sumber pembayaran; rekap menurut kode rekening dan bulan.', waktu: 'tanggal A2',
+    lembar: ['A2 Data', 'A2 Per Rekening', 'A2 Per Bulan'] },
+  { k: 'anggaran', judul: 'Anggaran: pagu dan realisasi', ket: 'Pagu, realisasi (A2 + SPPD + lembur), dan sisa per kode rekening, pagu DIPA SPPD dan lembur, serta Tabel Kendali per bulan.', waktu: 'tahun anggaran',
+    lembar: ['Pagu dan Realisasi', 'Pagu SPPD dan Lembur', 'Tabel Kendali', 'Kendali per ' + kata('sub')] },
+  { k: 'bon', judul: 'Buku Bon dan Cashflow', ket: 'Saldo bon tiap pegawai, catatan bon dan setoran, kas masuk dan keluar tiap bulan, saldo kas dan bank, serta seluruh mutasi kas.', waktu: 'tahun; catatan menurut tanggal',
+    lembar: ['Bon per Pegawai', 'Bon Data', 'Cashflow Bulanan', 'Cashflow Mutasi'] },
+  { k: 'lain', judul: 'Apel, kinerja, dokumen, dan pemeriksaan', ket: 'Presensi apel dan rekap kehadiran, indikator kinerja dengan capaian bulanan, daftar dokumen, dan catatan pemeriksaan SPJ.', waktu: 'tanggal; kinerja dan pemeriksaan per tahun',
+    lembar: ['Apel Data', 'Apel per Pegawai', 'Indikator Kinerja', 'Dokumen', 'Catatan Pemeriksaan'] }
+];
+
+const ekBulan = (dari, sampai) => { const o = []; let [y, m] = dari.slice(0, 7).split('-').map(Number); const [y1, m1] = sampai.slice(0, 7).split('-').map(Number); while ((y < y1 || (y === y1 && m <= m1)) && o.length < 60) { o.push(`${y}-${String(m).padStart(2, '0')}`); m === 12 ? (y++, m = 1) : m++; } return o; };
+const ekNamaBulan = b => BLN[+b.slice(5) - 1] + ' ' + b.slice(0, 4);
+const ekNum = v => Number(v) || 0;
+const ekNamaSub = id => S.master.sub_by[id]?.nama || '';
+const ekKodeSub = id => S.master.sub_by[id]?.kode || '';
+const ekPeg = id => S.master.peg_by[id]?.nama || (id ? '#' + id : '');
+const ekKolBulan = () => BLN.map((b, i) => ({ j: b.slice(0, 3), k: 'm' + i, w: 12, n: 1, rp: 1 }));
+const ekPct = (a, b) => b > 0 ? Math.round(a * 1000 / b) / 10 : null;
+function ekMeta(F, tambah) {
+  const sub = F.sub ? ekNamaSub(F.sub) : 'Semua ' + kataK('sub');
+  return `Periode ${tgl(F.dari)} s.d. ${tgl(F.sampai)} · ${sub}${tambah ? ' · ' + tambah : ''} · Dibuat ${new Date().toLocaleString('id-ID')} oleh ${S.profil.nama}`;
+}
+function ekBold(ws, nomorBaris, jumlahKolom) {   // baris judul kelompok / jumlah: tebal dan berlatar
+  const r = ws.getRow(nomorBaris);
+  for (let i = 1; i <= jumlahKolom; i++) { const c = r.getCell(i); c.font = { bold: true }; c.fill = GAYA.tot; }
+}
+function ekPasangKolomBulan(o, bln) { bln.forEach((v, i) => { o['m' + i] = v || null; }); return o; }
+
+// ---------------- 1. SPPD (memakai bangunExcel yang sudah ada) ----------------
+async function ekSppd(wb, F, banyak) {
+  const f = { dari: F.dari, sampai: F.sampai, sub: F.sub, jenis: F.jenis, status: F.status };
+  const D = await ambilDataEkspor(f);
+  if (!D.keg.length) return { lewat: 'Perjalanan dinas: tidak ada kegiatan pada periode, status, dan ' + kata('sub') + ' yang dipilih.' };
+  await bangunExcel(f, D, wb, banyak ? 'SPPD ' : '');
+  return { kpi: [['Kegiatan SPPD dan surat tugas', D.keg.length, 'n'], ['Peserta (orang × kegiatan)', D.ps.length, 'n'], ['Total biaya perjalanan dinas', jmlK(D.ps, p => p.jumlah), 'rp']] };
+}
+
+// ---------------- 2. Lembur ----------------
+function ekAggLembur(P, kunci) {
+  const m = new Map();
+  P.forEach(x => [].concat(kunci(x)).forEach(l => {
+    if (!m.has(l)) m.set(l, { label: l, keg: new Set(), hari: 0, kotor: 0, pph: 0, bersih: 0 });
+    const r = m.get(l); r.keg.add(x.k.id); r.hari++; r.kotor += x.kotor; r.pph += x.pph; r.bersih += x.kotor - x.pph;
+  }));
+  return [...m.values()].map(r => ({ ...r, nkeg: r.keg.size }));
+}
+const ekKolLembur = judul => [{ j: judul, k: 'label', w: 34 }, { j: 'Jumlah kegiatan', k: 'nkeg', w: 11, n: 1 }, { j: 'Peserta-hari', k: 'hari', w: 11, n: 1 }, { j: 'Uang makan (kotor)', k: 'kotor', w: 17, n: 1, rp: 1 },
+  { j: 'PPh 21', k: 'pph', w: 14, n: 1, rp: 1 }, { j: 'Diterima (bersih)', k: 'bersih', w: 17, n: 1, rp: 1 }];
+async function ekLembur(wb, F) {
+  const rows = await amanF(() => semuaBaris(() => { let x = db.from('lembur_kegiatan').select('*,lembur_peserta(*)').gte('tanggal', F.dari).lte('tanggal', F.sampai); if (F.sub) x = x.eq('sub_bagian_id', F.sub); return x.order('tanggal').order('id'); }));
+  if (!rows) return { lewat: 'Lembur: data belum dapat dimuat (fitur lembur belum dipasang di database).' };
+  const P = []; rows.forEach(k => [...(k.lembur_peserta || [])].sort((a, b) => a.urutan - b.urutan).forEach(p => P.push({ k, p, kotor: ekNum(p.uang_makan), pph: ekNum(p.pph) })));
+  if (!rows.length) return { lewat: 'Lembur: tidak ada kegiatan lembur pada periode yang dipilih.' };
+  const meta = ekMeta(F);
+  const T = { kotor: jmlK(P, x => x.kotor), pph: jmlK(P, x => x.pph) };
+  // Ringkasan
+  let ws = wb.addWorksheet('Lembur Ringkasan'); judulSheet(ws, 'RINGKASAN LEMBUR (UANG MAKAN)', meta);
+  let r = 4; r = blokJudul(ws, r, 'Ikhtisar');
+  [['Jumlah kegiatan lembur', rows.length], ['Peserta-hari (orang × hari)', P.length], ['Pegawai berbeda', new Set(P.map(x => x.p.pegawai_id || x.p.nama_cetak)).size], ['Uang makan (kotor)', T.kotor, 1], ['PPh 21', T.pph, 1], ['Diterima (bersih)', T.kotor - T.pph, 1, 1]].forEach(([a, b, rp, teb]) => {
+    const c1 = ws.getCell(r, 1), c2 = ws.getCell(r, 2); c1.value = a; c2.value = b; c2.numFmt = FMT_RP; kotak(c1); kotak(c2); if (teb) { c1.font = c2.font = { bold: true }; c1.fill = c2.fill = GAYA.tot; } r++;
+  });
+  r += 1;
+  const mb = new Map(ekAggLembur(P, x => String(x.k.tanggal).slice(0, 7)).map(x => [x.label, x]));
+  const bln = ekBulan(F.dari, F.sampai).map(b => mb.get(b) ? { ...mb.get(b), label: ekNamaBulan(b) } : { label: ekNamaBulan(b), nkeg: 0, hari: 0, kotor: 0, pph: 0, bersih: 0 });
+  r = blokJudul(ws, r, 'Per bulan'); r = tulisTabel(ws, r, ekKolLembur('Bulan'), bln, { total: true });
+  r = blokJudul(ws, r, 'Per ' + kataK('sub')); r = tulisTabel(ws, r, ekKolLembur(kata('sub')), ekAggLembur(P, x => ekNamaSub(x.k.sub_bagian_id) || '-').sort((a, b) => b.kotor - a.kotor), { total: true, tanpaTotal: [] });
+  r = blokJudul(ws, r, 'Per kelompok pegawai'); r = tulisTabel(ws, r, ekKolLembur('Kelompok'), ekAggLembur(P, x => KEL_TEKS[x.p.kelompok] || x.p.kelompok || '-').sort((a, b) => a.label.localeCompare(b.label)), { total: true, tanpaTotal: ['nkeg'] });
+  ws.getColumn(1).width = 38;
+  // Per pegawai
+  ws = wb.addWorksheet('Lembur Per Pegawai'); judulSheet(ws, 'LEMBUR PER PEGAWAI', meta);
+  const mp = new Map();
+  P.forEach(x => { const id = x.p.pegawai_id || x.p.nama_cetak; if (!mp.has(id)) mp.set(id, { label: x.p.nama_cetak, nip: x.p.nip_cetak && x.p.nip_cetak !== '-' ? x.p.nip_cetak : '', kel: KEL_TEKS[x.p.kelompok] || x.p.kelompok || '', hari: 0, kotor: 0, pph: 0, bersih: 0, tgl: [] }); const o = mp.get(id); o.hari++; o.kotor += x.kotor; o.pph += x.pph; o.bersih += x.kotor - x.pph; o.tgl.push(+String(x.k.tanggal).slice(8, 10) + '/' + +String(x.k.tanggal).slice(5, 7)); });
+  tulisTabel(ws, 4, [{ j: 'Nama', k: 'label', w: 34 }, { j: 'NIP', k: 'nip', w: 24 }, { j: 'Kelompok', k: 'kel', w: 10, mid: 1 }, { j: 'Jumlah hari', k: 'hari', w: 10, n: 1 }, { j: 'Uang makan (kotor)', k: 'kotor', w: 17, n: 1, rp: 1 },
+    { j: 'PPh 21', k: 'pph', w: 14, n: 1, rp: 1 }, { j: 'Diterima (bersih)', k: 'bersih', w: 17, n: 1, rp: 1 }, { j: 'Tanggal lembur (hari/bulan)', k: 'tgl', w: 60, wrap: 1 }],
+    [...mp.values()].map(o => ({ ...o, tgl: o.tgl.join(', ') })).sort((a, b) => b.hari - a.hari || a.label.localeCompare(b.label)), { total: true, beku: true, filter: true });
+  // Data
+  ws = wb.addWorksheet('Lembur Data'); judulSheet(ws, 'DATA LEMBUR PER PESERTA', meta);
+  tulisTabel(ws, 4, [{ j: 'Tanggal', k: 'tanggal', w: 13, tgl: 1 }, { j: kata('sub'), k: 'sub', w: 12, mid: 1 }, { j: 'Uraian kegiatan', k: 'acara', w: 46, wrap: 1 }, { j: 'Tempat', k: 'tempat', w: 22 }, { j: 'Jam', k: 'jam', w: 14, mid: 1 }, { j: 'Jam lembur', k: 'jl', w: 9, mid: 1 },
+    { j: 'No. urut SP', k: 'nosp', w: 9, mid: 1 }, { j: 'Kode surat', k: 'kode', w: 12, mid: 1 }, { j: 'Nama', k: 'nama', w: 32 }, { j: 'NIP', k: 'nip', w: 24 }, { j: 'Kelompok', k: 'kel', w: 10, mid: 1 }, { j: 'Uang makan', k: 'kotor', w: 14, n: 1, rp: 1 },
+    { j: 'PPh (%)', k: 'pp', w: 8, mid: 1 }, { j: 'PPh 21', k: 'pph', w: 12, n: 1, rp: 1 }, { j: 'Diterima', k: 'net', w: 14, n: 1, rp: 1 }, { j: 'SPJ terkunci', k: 'kunci', w: 11, mid: 1 }],
+    P.map(x => ({ tanggal: dtDate(x.k.tanggal), sub: ekKodeSub(x.k.sub_bagian_id), acara: x.k.acara, tempat: x.k.tempat || '', jam: `${String(x.k.jam_mulai || '').slice(0, 5)}${x.k.jam_selesai ? ' – ' + String(x.k.jam_selesai).slice(0, 5) : ''}`, jl: x.k.jam_lembur, nosp: x.k.no_sp_urut || '', kode: x.k.kode_surat || '',
+      nama: x.p.nama_cetak, nip: x.p.nip_cetak && x.p.nip_cetak !== '-' ? x.p.nip_cetak : '', kel: KEL_TEKS[x.p.kelompok] || x.p.kelompok || '', kotor: x.kotor, pp: x.p.pph_persen ? x.p.pph_persen + '%' : '', pph: x.pph || null, net: x.kotor - x.pph, kunci: x.k.dikunci_pada ? 'Ya' : '' })), { total: true, beku: true, filter: true });
+  return { kpi: [['Kegiatan lembur', rows.length, 'n'], ['Peserta-hari', P.length, 'n'], ['Uang makan (kotor)', T.kotor, 'rp'], ['PPh 21', T.pph, 'rp'], ['Diterima (bersih)', T.kotor - T.pph, 'rp']] };
+}
+
+// ---------------- 3. A2 ----------------
+async function ekA2(wb, F) {
+  let rows = await amanF(() => semuaBaris(() => { let x = db.from('a2').select('*').gte('tanggal', F.dari).lte('tanggal', F.sampai); if (F.sub) x = x.eq('sub_bagian_id', F.sub); if (F.spj && S.sql23) x = x.eq('status_spj', F.spj); return x.order('tanggal').order('id'); }));
+  if (!rows) return { lewat: 'A2: data belum dapat dimuat (fitur A2 belum dipasang di database).' };
+  rows = saringSub(rows);
+  if (!rows.length) return { lewat: 'A2: tidak ada A2 pada periode dan saringan yang dipilih.' };
+  const meta = ekMeta(F, F.spj ? 'Status SPJ: ' + EK_SPJ[F.spj] : '');
+  const tot = { n: rows.length, bruto: jmlK(rows, a => a.bruto), pot: jmlK(rows, potA2) };
+  let ws = wb.addWorksheet('A2 Data'); judulSheet(ws, 'DATA A2 (TANDA BUKTI PENGELUARAN)', meta);
+  tulisTabel(ws, 4, [{ j: 'No. A2', k: 'no', w: 11, mid: 1 }, { j: 'Tanggal', k: 'tanggal', w: 13, tgl: 1 }, { j: kata('sub'), k: 'sub', w: 12, mid: 1 }, { j: 'Kode rekening', k: 'rek', w: 28 }, { j: 'Uraian', k: 'uraian', w: 50, wrap: 1 }, { j: 'Penerima', k: 'penerima', w: 28 },
+    { j: 'Bruto', k: 'bruto', w: 14, n: 1, rp: 1 }, ...POT_A2.map(([c, t]) => ({ j: t, k: c, w: 12, n: 1, rp: 1 })), { j: 'Total potongan', k: 'pot', w: 14, n: 1, rp: 1 }, { j: 'Dibayarkan', k: 'net', w: 14, n: 1, rp: 1 },
+    { j: 'Dibayar dari', k: 'sumber', w: 16 }, { j: 'Bon pegawai', k: 'bon', w: 26 }, { j: 'Status SPJ', k: 'spj', w: 15, mid: 1 }, { j: 'Tanggal lunas', k: 'lunas', w: 13, tgl: 1 }, { j: 'PPTK', k: 'pptk', w: 28 }, { j: 'Catatan', k: 'cat', w: 30, wrap: 1 }],
+    rows.map(a => ({ no: a.no_a2, tanggal: dtDate(a.tanggal), sub: ekKodeSub(a.sub_bagian_id), rek: a.kode_rekening, uraian: a.uraian, penerima: a.penerima || '', bruto: ekNum(a.bruto), ...Object.fromEntries(POT_A2.map(([c]) => [c, ekNum(a[c]) || null])), pot: potA2(a) || null, net: ekNum(a.bruto) - potA2(a),
+      sumber: EK_SUMBER_A2[a.sumber_bayar] || a.sumber_bayar || '', bon: a.bon_pegawai_id ? ekPeg(a.bon_pegawai_id) : '', spj: EK_SPJ[a.status_spj] ? (a.status_spj === 'LUNAS' ? 'Lunas' : 'Berkas') : '', lunas: dtDate(a.tgl_lunas), pptk: pptkNamaA2(a), cat: a.catatan || '' })), { total: true, beku: true, filter: true });
+  // Per rekening
+  const agg = (kunci) => { const m = new Map(); rows.forEach(a => { const l = kunci(a); if (!m.has(l)) m.set(l, { label: l, n: 0, bruto: 0, pot: 0, net: 0 }); const o = m.get(l); o.n++; o.bruto += ekNum(a.bruto); o.pot += potA2(a); o.net += ekNum(a.bruto) - potA2(a); }); return [...m.values()]; };
+  const kol = j => [{ j, k: 'label', w: 44 }, { j: 'Jumlah A2', k: 'n', w: 11, n: 1 }, { j: 'Bruto', k: 'bruto', w: 16, n: 1, rp: 1 }, { j: 'Potongan pajak', k: 'pot', w: 16, n: 1, rp: 1 }, { j: 'Dibayarkan', k: 'net', w: 16, n: 1, rp: 1 }];
+  ws = wb.addWorksheet('A2 Per Rekening'); judulSheet(ws, 'A2 PER KODE REKENING', meta);
+  let r = 4; r = blokJudul(ws, r, 'Per kelompok belanja'); r = tulisTabel(ws, r, kol('Kelompok belanja'), agg(a => namaKel(kelRek(normRek(a.kode_rekening)))).sort((a, b) => a.label.localeCompare(b.label)), { total: true });
+  r = blokJudul(ws, r, 'Per kode rekening'); r = tulisTabel(ws, r, kol('Kode rekening'), agg(a => normRek(a.kode_rekening) || '(tanpa kode)').sort((a, b) => a.label.localeCompare(b.label)), { total: true });
+  ws.getColumn(1).width = 52;
+  // Per bulan
+  ws = wb.addWorksheet('A2 Per Bulan'); judulSheet(ws, 'A2 PER BULAN DAN ' + kata('sub').toUpperCase(), meta);
+  const mb = new Map(agg(a => String(a.tanggal).slice(0, 7)).map(x => [x.label, x]));
+  r = 4; r = blokJudul(ws, r, 'Per bulan'); r = tulisTabel(ws, r, kol('Bulan'), ekBulan(F.dari, F.sampai).map(b => mb.get(b) ? { ...mb.get(b), label: ekNamaBulan(b) } : { label: ekNamaBulan(b), n: 0, bruto: 0, pot: 0, net: 0 }), { total: true });
+  r = blokJudul(ws, r, 'Per ' + kataK('sub')); r = tulisTabel(ws, r, kol(kata('sub')), agg(a => ekNamaSub(a.sub_bagian_id) || '-').sort((a, b) => b.bruto - a.bruto), { total: true });
+  if (S.sql23) { r = blokJudul(ws, r, 'Per status SPJ'); r = tulisTabel(ws, r, kol('Status SPJ'), agg(a => a.status_spj === 'LUNAS' ? 'Lunas (sudah diganti lewat GU)' : 'Berkas (siap GU)'), { total: true }); }
+  ws.getColumn(1).width = 40;
+  const sudah = rows.filter(a => a.status_spj === 'LUNAS');
+  return { kpi: [['Jumlah A2', tot.n, 'n'], ['Bruto (realisasi)', tot.bruto, 'rp'], ['Potongan pajak', tot.pot, 'rp'], ...(S.sql23 ? [['SPJ lunas (bruto)', jmlK(sudah, a => a.bruto), 'rp'], ['SPJ berkas / siap GU (bruto)', tot.bruto - jmlK(sudah, a => a.bruto), 'rp']] : [])] };
+}
+
+// ---------------- 4. Anggaran ----------------
+async function ekAnggaran(wb, F) {
+  const th = F.tahun;
+  const [rs, rsl, pr] = await Promise.all([ambilPagu(th), ambilPaguLembur(th), ambilRekening(th)]);
+  if (!rs && !rsl && !pr) return { lewat: 'Anggaran: data pagu belum dapat dimuat (fitur Anggaran belum dipasang di database).' };
+  const meta = `Tahun anggaran ${th} · ${F.sub ? ekNamaSub(F.sub) : 'Semua ' + kataK('sub')} · Pagu dan realisasi mengikuti tahun anggaran, bukan saringan tanggal · Dibuat ${new Date().toLocaleString('id-ID')} oleh ${S.profil.nama}`;
+  const adaSub = x => !F.sub || String(x.sub_bagian_id) === String(F.sub);
+  let pos = posAnggaran(rs, rsl, pr); if (F.sub) pos = pos.filter(x => String(x.sub) === String(F.sub));
+  const gab = gabungRekening((rs || []).filter(adaSub), (rsl || []).filter(adaSub), (pr || []).filter(adaSub));
+  // Pagu dan realisasi per rekening
+  let ws = wb.addWorksheet('Pagu dan Realisasi'); judulSheet(ws, `PAGU DAN REALISASI BELANJA ${th}`, meta);
+  const SUMBER_PAGU = { rekening: 'Menu Pagu rekening', menu: 'Menu Anggaran (SPPD/lembur)' };
+  const baris = gab.map(o => ({ sub: o.subNama, kode: o.norm || o.kode || '', nama: o.nama || '', grup: namaKel(o.grup), pagu: o.pagu, dari: SUMBER_PAGU[o.paguDari] || 'Belum diinput', a2: o.a2 || null, sppd: o.sppd || null, lembur: o.lembur || null, ter: o.ter, sel: o.sel, sisa: o.sisa, pct: o.pagu > 0 ? ekPct(o.ter, o.pagu) : null }));
+  tulisTabel(ws, 4, [{ j: kata('sub'), k: 'sub', w: 26 }, { j: 'Kode rekening', k: 'kode', w: 24 }, { j: 'Uraian belanja', k: 'nama', w: 42, wrap: 1 }, { j: 'Kelompok belanja', k: 'grup', w: 32 }, { j: 'Pagu', k: 'pagu', w: 16, n: 1, rp: 1 }, { j: 'Sumber pagu', k: 'dari', w: 24 },
+    { j: 'Realisasi A2', k: 'a2', w: 15, n: 1, rp: 1 }, { j: 'Realisasi SPPD', k: 'sppd', w: 15, n: 1, rp: 1 }, { j: 'Realisasi lembur', k: 'lembur', w: 15, n: 1, rp: 1 }, { j: 'Total realisasi', k: 'ter', w: 16, n: 1, rp: 1 },
+    { j: 'Sudah cair / SPJ', k: 'sel', w: 16, n: 1, rp: 1 }, { j: 'Sisa pagu', k: 'sisa', w: 16, n: 1, rp: 1 }, { j: '% terpakai', k: 'pct', w: 10, mid: 1 }], baris, { total: true, tanpaTotal: ['sisa'], beku: true, filter: true });
+  const rg = ringkasPos(pos);
+  // Pagu SPPD dan lembur menurut subbagian
+  ws = wb.addWorksheet('Pagu SPPD dan Lembur'); judulSheet(ws, `PAGU DIPA PERJALANAN DINAS DAN LEMBUR ${th}`, meta);
+  const barisP = [
+    ...(rs || []).filter(adaSub).map(x => ({ sub: x.sub_nama || ekNamaSub(x.sub_bagian_id), jenis: 'Perjalanan dinas ' + String(JENIS_DN[x.jenis] || x.jenis).toLowerCase(), kode: normRek(x.kode_rekening), pagu: x.pagu === null || x.pagu === undefined ? null : ekNum(x.pagu), ter: ekNum(x.komitmen), sel: ekNum(x.dicairkan) })),
+    ...(rsl || []).filter(adaSub).map(x => ({ sub: x.sub_nama || ekNamaSub(x.sub_bagian_id), jenis: 'Lembur (uang makan)', kode: normRek(x.kode_rekening), pagu: x.pagu === null || x.pagu === undefined ? null : ekNum(x.pagu), ter: ekNum(x.terpakai), sel: ekNum(x.sudah_spj) }))]
+    .map(x => ({ ...x, sisa: x.pagu === null ? null : x.pagu - x.ter, pct: x.pagu > 0 ? ekPct(x.ter, x.pagu) : null }));
+  tulisTabel(ws, 4, [{ j: kata('sub'), k: 'sub', w: 28 }, { j: 'Jenis belanja', k: 'jenis', w: 30 }, { j: 'Kode rekening', k: 'kode', w: 26 }, { j: 'Pagu', k: 'pagu', w: 16, n: 1, rp: 1 }, { j: 'Terpakai (diajukan s.d. cair / lembur)', k: 'ter', w: 20, n: 1, rp: 1 },
+    { j: 'Sudah cair / SPJ', k: 'sel', w: 16, n: 1, rp: 1 }, { j: 'Sisa pagu', k: 'sisa', w: 16, n: 1, rp: 1 }, { j: '% terpakai', k: 'pct', w: 10, mid: 1 }], barisP, { total: true, tanpaTotal: ['sisa'], beku: true });
+  // Tabel Kendali
+  const D = await ambilBulananKendali(th, rs, rsl);
+  const kendali = (nama, judul, mode) => {
+    const peta = new Map();
+    pos.forEach(x => {
+      const id = mode === 'gab' ? (x.norm || ('~' + x.nama)) : x.key, bln = D.bln.get(x.key) || nol12();
+      let c = peta.get(id); if (!c) { c = { kode: x.norm || '', nama: x.nama, sub: mode === 'sub' ? x.subNama : '', grup: x.grup, pagu: null, ter: 0, bln: nol12() }; peta.set(id, c); }
+      if (adaPagu(x)) c.pagu = (c.pagu || 0) + x.pagu; c.ter += x.ter; c.bln = jml12(c.bln, bln); if (!c.nama) c.nama = x.nama;
+    });
+    const brs = [...peta.values()].map(c => ({ ...c, tot: c.bln.reduce((a, b) => a + b, 0) })).map(c => ({ ...c, lain: c.ter - c.tot, sisa: c.pagu === null ? null : c.pagu - c.ter, pct: c.pagu > 0 ? ekPct(c.ter, c.pagu) : null }));
+    if (!brs.length) return;
+    const kel = new Map(); brs.forEach(b => { if (!kel.has(b.grup)) kel.set(b.grup, []); kel.get(b.grup).push(b); });
+    const grup = [...kel.keys()].sort((a, b) => (a || '~').localeCompare(b || '~')).map(k => ({ nama: namaKel(k), rows: kel.get(k).sort((a, b) => a.kode.localeCompare(b.kode) || a.sub.localeCompare(b.sub) || a.nama.localeCompare(b.nama)) }));
+    const adaLain = brs.some(b => Math.abs(b.lain) > 0.5), T = jumlahKendali(brs);
+    const bar = (c, isGrup) => ({ kode: c.kode || '', nama: c.nama + (c.sub ? ' (' + c.sub + ')' : ''), pagu: c.pagu, ...ekPasangKolomBulan({}, c.bln), tot: c.ter, lain: isGrup ? null : (Math.abs(c.lain || 0) > 0.5 ? c.lain : null), sisa: c.pagu === null ? null : c.pagu - c.ter, pct: c.pagu > 0 ? ekPct(c.ter, c.pagu) : null });
+    const isi = [], tebal = [];
+    grup.forEach(g => { const gt = jumlahKendali(g.rows); tebal.push(isi.length); isi.push(bar({ kode: '', nama: g.nama, pagu: gt.pagu, ter: gt.ter, bln: gt.bln }, true)); g.rows.forEach(r => isi.push(bar(r))); });
+    tebal.push(isi.length); isi.push(bar({ kode: '', nama: 'JUMLAH', pagu: T.pagu, ter: T.ter, bln: T.bln }, true));
+    const w = wb.addWorksheet(nama); judulSheet(w, `${judul} ${th}`, meta + ' · Realisasi = A2 (bruto) + SPPD (diajukan sampai dicairkan, menurut bulan berangkat) + uang makan lembur (menurut tanggal lembur)');
+    const kolom = [{ j: 'Kode rekening', k: 'kode', w: 24 }, { j: 'Uraian belanja', k: 'nama', w: 44 }, { j: 'Pagu', k: 'pagu', w: 16, n: 1, rp: 1 }, ...ekKolBulan(), { j: 'Realisasi', k: 'tot', w: 16, n: 1, rp: 1 }, ...(adaLain ? [{ j: 'Di luar bulan', k: 'lain', w: 14, n: 1, rp: 1 }] : []), { j: 'Sisa pagu', k: 'sisa', w: 16, n: 1, rp: 1 }, { j: '%', k: 'pct', w: 8, mid: 1 }];
+    tulisTabel(w, 4, kolom, isi, { beku: true });
+    tebal.forEach(i => ekBold(w, 5 + i, kolom.length));
+    w.views = [{ state: 'frozen', xSplit: 2, ySplit: 4, showGridLines: false }];
+  };
+  kendali('Tabel Kendali', 'TABEL KENDALI', 'gab');
+  if (S.master.sub.length > 1 && !F.sub) kendali('Kendali per ' + kata('sub'), 'TABEL KENDALI PER ' + kata('sub').toUpperCase(), 'sub');
+  return { kpi: [['Pagu belanja (yang sudah diinput)', rg.pagu, 'rp'], ['Total realisasi', rg.semua, 'rp'], ['Sisa pagu', rg.pagu === null ? null : rg.pagu - rg.terpakai, 'rp'], ['Pos belanja belum berpagu', rg.tanpa, 'n']].filter(x => x[1] !== null), catatan: !D.a2Ada ? ['Tabel Kendali: realisasi A2 per bulan belum dapat dimuat (SQL 25 belum dipasang), A2 muncul di kolom "Di luar bulan".'] : [] };
+}
+
+// ---------------- 5. Buku Bon dan Cashflow ----------------
+async function ekBon(wb, F) {
+  const th = F.tahun;
+  const [rb, kas, rk, bon] = await Promise.all([amanF(() => q(db.rpc('ringkasan_bon', { p_tahun: th }))), amanF(() => semuaBaris(() => db.from('kas_buku').select('*').eq('tahun', th).order('tanggal').order('id'))), ambilRingkasanKas(th),
+    amanF(() => semuaBaris(() => db.from('bon_buku').select('*').eq('tahun', th).order('tanggal').order('id')))]);
+  if (!rb && !kas && !bon) return { lewat: 'Buku Bon dan Cashflow: data belum dapat dimuat (fitur belum dipasang di database).' };
+  const meta = `Tahun ${th} · Saldo bon dan ringkasan kas mengikuti tahun; catatan dan mutasi disaring ${tgl(F.dari)} s.d. ${tgl(F.sampai)} · Dibuat ${new Date().toLocaleString('id-ID')} oleh ${S.profil.nama}`;
+  const kpi = [], dalam = x => String(x.tanggal) >= F.dari && String(x.tanggal) <= F.sampai;
+  if (rb) {
+    const R = rb.map(r => ({ nama: ekPeg(r.pegawai_id), awal: ekNum(r.saldo_awal), bon: ekNum(r.bon), setor: ekNum(r.setor), spj: ekNum(r.spj), lunas: ekNum(r.spj_lunas), berkas: ekNum(r.spj_berkas), sisa: ekNum(r.sisa) })).sort((a, b) => Math.abs(b.sisa) - Math.abs(a.sisa) || a.nama.localeCompare(b.nama));
+    const ws = wb.addWorksheet('Bon per Pegawai'); judulSheet(ws, `BON PER PEGAWAI ${th}`, meta + ' · Sisa bon = saldo awal + bon − setoran − SPJ (A2 yang dibayar dari bon). Minus berarti pegawai menalangi.');
+    tulisTabel(ws, 4, [{ j: 'Pegawai', k: 'nama', w: 34 }, { j: 'Saldo awal', k: 'awal', w: 15, n: 1, rp: 1 }, { j: 'Bon', k: 'bon', w: 15, n: 1, rp: 1 }, { j: 'Setoran kembali', k: 'setor', w: 15, n: 1, rp: 1 }, { j: 'SPJ (A2)', k: 'spj', w: 15, n: 1, rp: 1 }, { j: 'SPJ lunas', k: 'lunas', w: 15, n: 1, rp: 1 }, { j: 'SPJ berkas', k: 'berkas', w: 15, n: 1, rp: 1 }, { j: 'Sisa bon', k: 'sisa', w: 15, n: 1, rp: 1 }], R, { total: true, beku: true, filter: true });
+    kpi.push(['Bon beredar (pegawai belum SPJ)', R.reduce((s, x) => s + Math.max(x.sisa, 0), 0), 'rp'], ['Bon diberikan ' + th, R.reduce((s, x) => s + x.bon, 0), 'rp']);
+  }
+  if (bon) {
+    const data = bon.filter(dalam);
+    const ws = wb.addWorksheet('Bon Data'); judulSheet(ws, 'CATATAN BON DAN SETORAN', meta);
+    tulisTabel(ws, 4, [{ j: 'Tanggal', k: 'tanggal', w: 13, tgl: 1 }, { j: 'Pegawai', k: 'peg', w: 34 }, { j: 'Jenis', k: 'jenis', w: 18 }, { j: 'Kategori', k: 'kat', w: 14 }, { j: 'Jumlah', k: 'jml', w: 15, n: 1, rp: 1 }, { j: 'Keterangan', k: 'ket', w: 50, wrap: 1 }],
+      data.map(x => ({ tanggal: dtDate(x.tanggal), peg: ekPeg(x.pegawai_id), jenis: x.jenis === 'BON' ? 'Bon diberikan' : 'Setoran kembali', kat: x.kategori === 'UANG_MUKA' ? 'Uang muka' : x.kategori === 'LAINNYA' ? 'Lainnya' : '', jml: ekNum(x.jumlah), ket: x.keterangan || '' })), { total: true, beku: true, filter: true });
+  }
+  if (kas && rk) {
+    const T = Object.fromEntries(Object.entries(rk).map(([k, v]) => [k, ekNum(v)]));
+    let skas = T.saldo_kas_awal, sbank = T.saldo_bank_awal;
+    const bulanKe = Array.from({ length: 12 }, () => ({ up: 0, gu: 0, tu: 0, lain_m: 0, belanja: 0, bon: 0, lain_k: 0 })), saldo = [];
+    for (let i = 0; i < 12; i++) {
+      kas.filter(e => +String(e.tanggal).slice(5, 7) === i + 1).forEach(e => {
+        const j = ekNum(e.jumlah), d = e.arah === 'MASUK' ? j : -j; if (e.akun === 'KAS') skas += d; else sbank += d;
+        const b = bulanKe[i];
+        if (e.jenis === 'PINDAH') return;
+        if (e.jenis === 'UP') b.up += j; else if (e.jenis === 'GU') b.gu += j; else if (e.jenis === 'TU') b.tu += j;
+        else if (e.arah === 'MASUK') b.lain_m += j; else if (e.jenis === 'BELANJA' || e.jenis === 'PAJAK') b.belanja += j; else if (e.jenis === 'BON') b.bon += j; else b.lain_k += j;
+      });
+      saldo.push([skas, sbank]);
+    }
+    let ws = wb.addWorksheet('Cashflow Bulanan'); judulSheet(ws, `CASHFLOW ${th} PER BULAN`, meta + ' · Tarik/setor tunai hanya memindahkan saldo antara kas dan bank sehingga tidak dihitung sebagai kas masuk atau keluar. Belanja tercatat dari A2 yang SPJ-nya lunas.');
+    const rows = [{ bulan: 'Saldo awal tahun', sk: T.saldo_kas_awal, sb: T.saldo_bank_awal, awal: 1 }, ...bulanKe.map((b, i) => ({ bulan: BLN[i], ...b, masuk: b.up + b.gu + b.tu + b.lain_m, keluar: b.belanja + b.bon + b.lain_k, sk: saldo[i][0], sb: saldo[i][1] }))];
+    const kolB = [{ j: 'Bulan', k: 'bulan', w: 20 }, { j: 'UP', k: 'up', w: 14, n: 1, rp: 1 }, { j: 'GU', k: 'gu', w: 14, n: 1, rp: 1 }, { j: 'TU', k: 'tu', w: 14, n: 1, rp: 1 }, { j: 'Masuk lain-lain (saldo awal, setoran bon)', k: 'lain_m', w: 20, n: 1, rp: 1 }, { j: 'Total kas masuk', k: 'masuk', w: 16, n: 1, rp: 1 },
+      { j: 'Belanja dan pajak', k: 'belanja', w: 16, n: 1, rp: 1 }, { j: 'Bon pegawai', k: 'bon', w: 14, n: 1, rp: 1 }, { j: 'Keluar lain-lain', k: 'lain_k', w: 14, n: 1, rp: 1 }, { j: 'Total kas keluar', k: 'keluar', w: 16, n: 1, rp: 1 }, { j: 'Saldo kas (akhir bulan)', k: 'sk', w: 17, n: 1, rp: 1, nototal: 1 }, { j: 'Saldo bank (akhir bulan)', k: 'sb', w: 17, n: 1, rp: 1, nototal: 1 }];
+    tulisTabel(ws, 4, kolB, rows, { total: true, beku: true });
+    ekBold(ws, 5, kolB.length);
+    // mutasi
+    let sk2 = T.saldo_kas_awal, sb2 = T.saldo_bank_awal;
+    const L = kas.map(e => { const j = ekNum(e.jumlah), d = e.arah === 'MASUK' ? j : -j; if (e.akun === 'KAS') sk2 += d; else sb2 += d; return { ...e, j, sk: sk2, sb: sb2 }; });
+    ws = wb.addWorksheet('Cashflow Mutasi'); judulSheet(ws, `MUTASI KAS DAN BANK ${th}`, meta);
+    tulisTabel(ws, 4, [{ j: 'Tanggal', k: 'tanggal', w: 13, tgl: 1 }, { j: 'Keterangan', k: 'ket', w: 50, wrap: 1 }, { j: 'Jenis', k: 'jenis', w: 18 }, { j: 'Akun', k: 'akun', w: 8, mid: 1 }, { j: 'Masuk', k: 'masuk', w: 15, n: 1, rp: 1 }, { j: 'Keluar', k: 'keluar', w: 15, n: 1, rp: 1 },
+      { j: 'Saldo kas', k: 'sk', w: 16, n: 1, rp: 1, nototal: 1 }, { j: 'Saldo bank', k: 'sb', w: 16, n: 1, rp: 1, nototal: 1 }, { j: 'Sumber', k: 'src', w: 22 }],
+      L.filter(dalam).map(e => ({ tanggal: dtDate(e.tanggal), ket: e.keterangan || LABEL_JENIS_KAS[e.jenis] || '', jenis: LABEL_JENIS_KAS[e.jenis] || e.jenis, akun: e.akun === 'KAS' ? 'Kas' : 'Bank', masuk: e.arah === 'MASUK' ? e.j : null, keluar: e.arah === 'KELUAR' ? e.j : null, sk: e.sk, sb: e.sb, src: e.a2_id ? 'Otomatis dari A2' : e.bon_id ? 'Otomatis dari Buku Bon' : 'Manual' })), { total: true, beku: true, filter: true });
+    kpi.push(['Saldo kas akhir ' + th, T.saldo_kas, 'rp'], ['Saldo bank akhir ' + th, T.saldo_bank, 'rp'], ['Kas masuk (UP + GU + TU + lain)', T.masuk_up + T.masuk_gu + T.masuk_tu + T.masuk_lain, 'rp'], ['Kas keluar (belanja + bon + lain)', T.keluar_belanja + T.keluar_bon + T.keluar_lain, 'rp']);
+  }
+  return { kpi };
+}
+
+// ---------------- 6. Apel, kinerja, dokumen, pemeriksaan ----------------
+async function ekLain(wb, F) {
+  const th = F.tahun, catatan = [], kpi = [];
+  const meta = ekMeta(F);
+  const subPeg = id => S.master.peg_by[id]?.sub_bagian_id;
+  const [apel, ind, cap, dok, cat] = await Promise.all([
+    amanF(() => semuaBaris(() => db.from('apel').select('*').gte('tanggal', F.dari).lte('tanggal', F.sampai).order('tanggal').order('pegawai_id'))),
+    amanF(() => semuaBaris(() => db.from('kinerja_indikator').select('*').eq('tahun', th).order('urutan').order('id'))),
+    amanF(() => semuaBaris(() => db.from('kinerja_capaian').select('*').order('indikator_id').order('bulan'))),
+    amanF(() => semuaBaris(() => db.from('dokumen').select('*').gte('tanggal', F.dari).lte('tanggal', F.sampai).order('tanggal').order('id'))),
+    amanF(() => semuaBaris(() => db.from('catatan_periksa').select('*').eq('tahun', th).order('id')))]);
+  if (apel) {
+    const A = F.sub ? apel.filter(x => String(subPeg(x.pegawai_id)) === String(F.sub)) : apel;
+    let ws = wb.addWorksheet('Apel Data'); judulSheet(ws, 'KEHADIRAN APEL', meta);
+    tulisTabel(ws, 4, [{ j: 'Tanggal', k: 'tanggal', w: 13, tgl: 1 }, { j: 'Hari', k: 'hari', w: 10, mid: 1 }, { j: 'Pegawai', k: 'peg', w: 34 }, { j: kata('sub'), k: 'sub', w: 12, mid: 1 }, { j: 'Status', k: 'st', w: 13, mid: 1 }, { j: 'Keterangan', k: 'ket', w: 40, wrap: 1 }],
+      A.map(x => ({ tanggal: dtDate(x.tanggal), hari: HARI_ID[hariKe(String(x.tanggal).slice(0, 10))], peg: ekPeg(x.pegawai_id), sub: ekKodeSub(subPeg(x.pegawai_id)), st: APEL_NAMA[x.status] || x.status, ket: x.keterangan || '' })), { beku: true, filter: true });
+    const m = new Map(); A.forEach(x => { if (!m.has(x.pegawai_id)) m.set(x.pegawai_id, { peg: ekPeg(x.pegawai_id), sub: ekKodeSub(subPeg(x.pegawai_id)), HADIR: 0, IJIN: 0, DL: 0, ALPHA: 0 }); m.get(x.pegawai_id)[x.status]++; });
+    ws = wb.addWorksheet('Apel per Pegawai'); judulSheet(ws, 'REKAP KEHADIRAN APEL PER PEGAWAI', meta + ' · Kehadiran = (hadir + dinas luar) dibagi seluruh hari yang tercatat');
+    const AP = [...m.values()].map(o => { const dicatat = o.HADIR + o.IJIN + o.DL + o.ALPHA; return { ...o, dicatat, pct: dicatat ? ekPct(o.HADIR + o.DL, dicatat) : null }; }).sort((a, b) => a.peg.localeCompare(b.peg));
+    tulisTabel(ws, 4, [{ j: 'Pegawai', k: 'peg', w: 34 }, { j: kata('sub'), k: 'sub', w: 12, mid: 1 }, { j: 'Hadir', k: 'HADIR', w: 9, n: 1 }, { j: 'Izin', k: 'IJIN', w: 9, n: 1 }, { j: 'Dinas luar', k: 'DL', w: 10, n: 1 }, { j: 'Alpha', k: 'ALPHA', w: 9, n: 1 }, { j: 'Hari tercatat', k: 'dicatat', w: 11, n: 1 }, { j: 'Kehadiran (%)', k: 'pct', w: 12, mid: 1 }], AP, { total: true, beku: true, filter: true });
+    const jml = k => AP.reduce((s, x) => s + x[k], 0), semua = jml('dicatat');
+    if (semua) kpi.push(['Kehadiran apel (hadir + dinas luar)', ekPct(jml('HADIR') + jml('DL'), semua), 'pct']);
+  } else catatan.push('Apel: data belum dapat dimuat (SQL 24 belum dipasang).');
+  if (ind) {
+    const ws = wb.addWorksheet('Indikator Kinerja'); judulSheet(ws, `INDIKATOR KINERJA ${th}`, `Tahun ${th} · Capaian dihitung menurut cara hitung tiap indikator · Dibuat ${new Date().toLocaleString('id-ID')} oleh ${S.profil.nama}`);
+    const per = new Map(); (cap || []).forEach(c => { if (!per.has(c.indikator_id)) per.set(c.indikator_id, []); per.get(c.indikator_id).push(c); });
+    const IND = ind.filter(x => !F.sub || String(x.sub_bagian_id) === String(F.sub) || !x.sub_bagian_id).map(x => {
+      const caps = per.get(x.id) || [], h = hitungKinerja(x, caps), bln = Array(12).fill(null); caps.forEach(c => { if (c.nilai !== null && c.nilai !== undefined) bln[c.bulan - 1] = Number(c.nilai); });
+      return ekPasangKolomBulan({ nama: x.nama, sat: x.satuan || '', target: ekNum(x.target), cara: AGREGAT[x.agregat] || x.agregat, sub: x.sub_bagian_id ? ekKodeSub(x.sub_bagian_id) : 'Semua', aktif: x.aktif ? 'Ya' : 'Tidak', capai: h.nilai, pct: h.pct === null ? null : Math.round(h.pct * 10) / 10, st: labelKinerja(h.pct), ket: x.keterangan || '' }, bln);
+    });
+    tulisTabel(ws, 4, [{ j: 'Indikator', k: 'nama', w: 46, wrap: 1 }, { j: 'Satuan', k: 'sat', w: 12 }, { j: 'Target', k: 'target', w: 12, n: 1, nototal: 1 }, { j: 'Cara hitung', k: 'cara', w: 30 }, { j: kata('sub'), k: 'sub', w: 12, mid: 1 }, { j: 'Aktif', k: 'aktif', w: 7, mid: 1 },
+      ...BLN.map((b, i) => ({ j: b.slice(0, 3), k: 'm' + i, w: 9, n: 1, nototal: 1 })), { j: 'Capaian', k: 'capai', w: 12, n: 1, nototal: 1 }, { j: '% dari target', k: 'pct', w: 12, mid: 1 }, { j: 'Penilaian', k: 'st', w: 20 }, { j: 'Keterangan', k: 'ket', w: 36, wrap: 1 }], IND, { beku: true, filter: true });
+    const nilai = IND.filter(x => x.pct !== null); if (nilai.length) kpi.push(['Indikator kinerja tercapai', `${nilai.filter(x => x.pct >= 100).length} dari ${IND.length}`, 't']);
+  } else catatan.push('Indikator kinerja: data belum dapat dimuat (SQL 24 belum dipasang).');
+  if (dok) {
+    const DK = F.sub ? dok.filter(x => String(x.sub_bagian_id) === String(F.sub) || !x.sub_bagian_id) : dok;
+    const ws = wb.addWorksheet('Dokumen'); judulSheet(ws, 'DAFTAR DOKUMEN', meta);
+    tulisTabel(ws, 4, [{ j: 'Tanggal', k: 'tanggal', w: 13, tgl: 1 }, { j: 'Nomor', k: 'nomor', w: 22 }, { j: 'Perihal', k: 'perihal', w: 54, wrap: 1 }, { j: 'Kategori', k: 'kat', w: 16 }, { j: 'Tautan', k: 'url', w: 46 }, { j: kata('sub'), k: 'sub', w: 12, mid: 1 }, { j: 'Keterangan', k: 'ket', w: 34, wrap: 1 }],
+      DK.map(x => ({ tanggal: dtDate(x.tanggal), nomor: x.nomor || '', perihal: x.perihal, kat: x.kategori || '', url: x.tautan || '', sub: x.sub_bagian_id ? ekKodeSub(x.sub_bagian_id) : '', ket: x.keterangan || '' })), { beku: true, filter: true });
+    kpi.push(['Dokumen terdaftar pada periode', DK.length, 'n']);
+  } else catatan.push('Dokumen: data belum dapat dimuat (SQL 24 belum dipasang).');
+  if (cat) {
+    const ws = wb.addWorksheet('Catatan Pemeriksaan'); judulSheet(ws, `CATATAN PEMERIKSAAN SPJ ${th}`, `Tahun ${th} · Dibuat ${new Date().toLocaleString('id-ID')} oleh ${S.profil.nama}`);
+    tulisTabel(ws, 4, [{ j: 'Jenis SPJ', k: 'jenis', w: 14, mid: 1 }, { j: 'Bulan', k: 'bln', w: 12, mid: 1 }, { j: 'Catatan', k: 'cat', w: 56, wrap: 1 }, { j: 'Status', k: 'st', w: 18, mid: 1 }, { j: 'Balasan / perbaikan', k: 'bal', w: 44, wrap: 1 }, { j: 'Dibuat', k: 'dibuat', w: 13, tgl: 1 }],
+      cat.map(x => ({ jenis: EK_JENIS_PERIKSA[x.jenis] || x.jenis, bln: x.bulan ? BLN[x.bulan - 1] : '', cat: x.catatan, st: EK_ST_PERIKSA[x.status] || x.status, bal: x.balasan || '', dibuat: dtDate(x.dibuat_pada) })), { beku: true, filter: true });
+    const buka = cat.filter(x => x.status === 'TERBUKA').length; kpi.push(['Catatan pemeriksaan terbuka', buka, 'n']);
+  } else catatan.push('Catatan pemeriksaan: data belum dapat dimuat.');
+  return { kpi, catatan };
+}
+
+// ---------------- Ringkasan terpadu dan perakitan berkas ----------------
+async function ekBulananTerpadu(F) {
+  if (F.sub) return null;
+  const [bl, a2] = await Promise.all([amanF(() => ambilBulanan(F.tahun)), amanF(() => ambilA2Bulanan(F.tahun))]);
+  if (!bl && !a2) return null;
+  return BLN.map((b, i) => { const x = (bl && bl[i]) || { D: 0, L: 0, M: 0 }, a = (a2 && a2[i]) || 0; return { bulan: b, D: x.D, L: x.L, M: x.M, A: a, tot: x.D + x.L + x.M + a }; });
+}
+const EK_PENGANTAR = {
+  sppd: 'Perjalanan dinas', lembur: 'Lembur', a2: 'A2', anggaran: 'Anggaran', bon: 'Buku Bon dan Cashflow', lain: 'Apel, kinerja, dokumen, dan pemeriksaan'
+};
+async function ekBangun(F, mods, info) {
+  await muatExcelJS();
+  const wb = new ExcelJS.Workbook(); wb.creator = brand('nama_app') + ' · ' + brand('subjudul'); wb.created = new Date();
+  const banyak = mods.length > 1, daftar = EK_MODUL(), hasil = [];
+  const ring = banyak ? wb.addWorksheet('Ringkasan', { properties: { tabColor: { argb: 'FF1D3F72' } } }) : null;
+  const PROSES = { sppd: ekSppd, lembur: ekLembur, a2: ekA2, anggaran: ekAnggaran, bon: ekBon, lain: ekLain };
+  for (const k of mods) {
+    const m = daftar.find(x => x.k === k); info(`Menyusun ${m.judul}…`);
+    const awal = wb.worksheets.length;
+    let r; try { r = await PROSES[k](wb, F, banyak); } catch (e) { r = { lewat: `${m.judul}: gagal disusun (${e.message || e}).` }; console.error(e); }
+    hasil.push({ k, judul: m.judul, kpi: r.kpi || [], lewat: r.lewat || '', catatan: r.catatan || [], lembar: wb.worksheets.slice(awal).map(w => w.name) });
+  }
+  if (ring) {
+    info('Menyusun ringkasan terpadu…');
+    judulSheet(ring, `RINGKASAN EKSPOR — ${brand('nama_app')} ${brand('subjudul')}`.toUpperCase(), ekMeta(F, 'Tahun anggaran ' + F.tahun));
+    let r = 4; r = blokJudul(ring, r, 'Isi berkas');
+    hasil.forEach(h => { const c1 = ring.getCell(r, 1), c2 = ring.getCell(r, 2); c1.value = h.judul; c2.value = h.lembar.length ? h.lembar.join(', ') : '(tidak ada data: ' + (h.lewat || 'kosong') + ')'; kotak(c1); kotak(c2); c2.alignment = { wrapText: true, vertical: 'top' }; c1.alignment = { vertical: 'top' }; r++; });
+    r += 1;
+    hasil.filter(h => h.kpi.length).forEach(h => {
+      r = blokJudul(ring, r, h.judul);
+      h.kpi.forEach(([a, b, t]) => { const c1 = ring.getCell(r, 1), c2 = ring.getCell(r, 2); c1.value = a; c2.value = b; c2.numFmt = t === 'rp' ? FMT_RP : t === 'pct' ? '0.0"%"' : '#,##0'; c2.alignment = { horizontal: 'right' }; kotak(c1); kotak(c2); r++; });
+      r += 1;
+    });
+    const bt = hasil.some(h => ['sppd', 'lembur', 'a2', 'anggaran'].includes(h.k) && h.lembar.length) ? await ekBulananTerpadu(F) : null;
+    if (bt) {
+      r = blokJudul(ring, r, `Realisasi belanja per bulan ${F.tahun} (seluruh ${kataK('sub')}; mengikuti tahun anggaran, bukan saringan tanggal)`);
+      r = tulisTabel(ring, r, [{ j: 'Bulan', k: 'bulan', w: 20 }, { j: 'SPPD dalam daerah', k: 'D', w: 18, n: 1, rp: 1 }, { j: 'SPPD luar daerah', k: 'L', w: 18, n: 1, rp: 1 }, { j: 'Lembur (uang makan)', k: 'M', w: 18, n: 1, rp: 1 }, { j: 'A2 (belanja lain)', k: 'A', w: 18, n: 1, rp: 1 }, { j: 'Jumlah', k: 'tot', w: 18, n: 1, rp: 1 }], bt, { total: true, tanpaLebar: false });
+    }
+    const cat = hasil.flatMap(h => [...(h.lewat ? [h.lewat] : []), ...h.catatan]);
+    if (cat.length) { r = blokJudul(ring, r, 'Catatan'); cat.forEach(t => { ring.getCell(r, 1).value = t; ring.mergeCells(r, 1, r, 6); ring.getCell(r, 1).alignment = { wrapText: true, vertical: 'top' }; ring.getRow(r).height = 30; r++; }); }
+    ring.getColumn(1).width = 40; ring.getColumn(2).width = 70;
+  }
+  return { wb, hasil };
+}
+const ekSlug = s => String(s || 'SPPD').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'SPPD';
+
+// ---------------- Halaman ----------------
 async function halEkspor() {
   if (!boleh('ADMIN')) { kerangka('ekspor', '<div class="card">Fitur ekspor hanya untuk akun Admin.</div>'); return; }
-  const th = new Date().getFullYear();
-  kerangka('ekspor', `<h1>Ekspor data & laporan (Excel)</h1>
-  <div class="card"><p class="mut" style="margin-top:0">Menghasilkan satu berkas .xlsx berisi: Ringkasan, Per Bulan, Per ${esc(kata('sub'))}, Per Tujuan, Per Pegawai, Per Kategori (status, jenis, dalam/luar daerah, lembur, ASN/Non-ASN, eselon, golongan, kendaraan), serta data lengkap Kegiatan dan Peserta.</p>
-   <div class="grid">
-    <div><label>Tahun (mengisi periode otomatis)</label><select id="e-th">${[th + 1, th, th - 1, th - 2].map(y => `<option ${y === th ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
-    <div><label>Tanggal berangkat dari</label><input type="date" id="e-dari" value="${th}-01-01"></div>
-    <div><label>sampai</label><input type="date" id="e-sampai" value="${th}-12-31"></div>
-    <div><label>${esc(kata('sub'))}</label><select id="e-sub"><option value="">Semua</option>${S.master.sub.map(s => `<option value="${s.id}">${esc(s.kode)}</option>`).join('')}</select></div>
-    <div><label>Jenis kegiatan</label><select id="e-jenis"><option value="">Semua</option><option value="SPPD">SPPD</option><option value="SURAT_TUGAS_SAJA">Surat Tugas saja</option></select></div></div>
-   <label style="margin-top:12px">Status yang disertakan</label>
-   <div class="row">${Object.entries(STATUS).map(([k, t]) => `<label style="color:var(--ink);font-size:14px"><input type="checkbox" class="e-st" value="${k}" ${['TERVERIFIKASI', 'DICETAK', 'DICAIRKAN'].includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div>
-   <div class="row" style="margin-top:16px"><button class="pri" id="e-unduh">Unduh Excel (.xlsx)</button><span class="mut" id="e-info"></span></div></div>
-  <p class="mut">Bawaan hanya menyertakan kegiatan yang sudah terverifikasi ke atas (Terverifikasi, Dicetak, Dicairkan). Centang status lain bila ingin ikut menghitung draf/diajukan.</p>`);
+  const th = S.tahun || new Date().getFullYear(), moduls = EK_MODUL();
+  const E = S.ek = S.ek || { mod: { sppd: true }, status: ['TERVERIFIKASI', 'DICETAK', 'DICAIRKAN'], jenis: '', spj: '' };
+  const tahunList = [...new Set([th + 1, th, th - 1, th - 2])].sort((a, b) => b - a);
+  const kartu = m => `<div class="ek-m${E.mod[m.k] ? ' on' : ''}" data-k="${m.k}">
+    <label class="ek-h"><input type="checkbox" class="ek-c" value="${m.k}" ${E.mod[m.k] ? 'checked' : ''}><b>${esc(m.judul)}</b></label>
+    <p class="mut">${esc(m.ket)}</p>
+    <div class="ek-l">${m.lembar.map(l => `<span>${esc(l)}</span>`).join('')}</div>
+    <div class="mut ek-w">Saringan waktu: ${esc(m.waktu)}</div>
+    ${m.k === 'sppd' ? `<div class="ek-o"><label>Status yang disertakan</label><div class="row">${Object.entries(STATUS).map(([k, t]) => `<label style="color:var(--ink);font-size:13.5px"><input type="checkbox" class="e-st" value="${k}" ${E.status.includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+      <div style="margin-top:6px"><label for="e-jenis">Jenis kegiatan</label><select id="e-jenis"><option value="">Semua</option><option value="SPPD" ${E.jenis === 'SPPD' ? 'selected' : ''}>SPPD</option><option value="SURAT_TUGAS_SAJA" ${E.jenis === 'SURAT_TUGAS_SAJA' ? 'selected' : ''}>Surat Tugas saja</option></select></div></div>` : ''}
+    ${m.k === 'a2' && S.sql23 ? `<div class="ek-o"><label for="e-spj">Status SPJ</label><select id="e-spj"><option value="">Semua</option><option value="BERKAS" ${E.spj === 'BERKAS' ? 'selected' : ''}>Berkas (siap GU)</option><option value="LUNAS" ${E.spj === 'LUNAS' ? 'selected' : ''}>Lunas</option></select></div>` : ''}
+    <div class="row" style="margin-top:8px"><button class="ek-solo" data-k="${m.k}">${ikon('unduh')}Unduh bagian ini saja</button></div></div>`;
+  kerangka('ekspor', `<div class="row dash-h"><div><h1>Ekspor data & laporan (Excel)</h1><p class="mut" style="margin:0">Pilih isi berkas: satu modul atau gabungan beberapa modul dalam satu berkas Excel.</p></div></div>
+  <div class="card"><div class="grid">
+    <div><label for="e-th">Tahun anggaran</label><select id="e-th">${tahunList.map(y => `<option ${y === th ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
+    <div><label for="e-dari">Tanggal dari</label><input type="date" id="e-dari" value="${th}-01-01"></div>
+    <div><label for="e-sampai">sampai</label><input type="date" id="e-sampai" value="${th}-12-31"></div>
+    <div><label for="e-sub">${esc(kata('sub'))}</label><select id="e-sub"><option value="">Semua</option>${S.master.sub.map(s => `<option value="${s.id}">${esc(s.kode)}</option>`).join('')}</select></div></div>
+   <p class="mut" style="margin:10px 0 0;font-size:13px">Tahun mengisi periode secara otomatis. <b>Periode</b> menyaring data bertanggal (SPPD, lembur, A2, catatan bon, mutasi kas, apel, dokumen). <b>Tahun anggaran</b> dipakai untuk pagu, Tabel Kendali, saldo bon, ringkasan kas, indikator kinerja, dan catatan pemeriksaan.</p></div>
+  <div class="row" style="margin:6px 0 10px"><span class="mut">Pilih cepat:</span><button class="ek-pil" data-p="semua">Semua modul</button><button class="ek-pil" data-p="uang">Keuangan saja (A2, anggaran, bon)</button><button class="ek-pil" data-p="kosong">Kosongkan</button></div>
+  <div class="ek-g">${moduls.map(kartu).join('')}</div>
+  <div class="row" style="margin-top:16px;align-items:center"><button class="pri" id="e-unduh">Unduh berkas terpilih (.xlsx)</button><span class="mut" id="e-info"></span></div>
+  <div id="e-hasil"></div>
+  <p class="mut" style="font-size:12.5px">Bila lebih dari satu modul dipilih, lembar pertama adalah <b>Ringkasan</b> terpadu (angka utama tiap modul dan realisasi belanja per bulan). Nama lembar SPPD diawali "SPPD ". Cadangan seluruh data untuk dipulihkan ada di menu Reset &amp; Impor.</p>`);
+  const pilihan = () => moduls.filter(m => $(`.ek-c[value="${m.k}"]`)?.checked).map(m => m.k);
+  const segarkan = () => { document.querySelectorAll('.ek-m').forEach(el => el.classList.toggle('on', el.querySelector('.ek-c').checked)); $('#e-unduh').textContent = pilihan().length > 1 ? `Unduh ${pilihan().length} modul dalam satu berkas (.xlsx)` : 'Unduh berkas terpilih (.xlsx)'; };
+  document.querySelectorAll('.ek-c').forEach(c => { c.onchange = () => { E.mod[c.value] = c.checked; segarkan(); }; });
+  document.querySelectorAll('.ek-pil').forEach(b => { b.onclick = () => { const p = b.dataset.p; moduls.forEach(m => { E.mod[m.k] = p === 'semua' || (p === 'uang' && ['a2', 'anggaran', 'bon'].includes(m.k)); $(`.ek-c[value="${m.k}"]`).checked = E.mod[m.k]; }); segarkan(); }; });
   $('#e-th').onchange = e => { $('#e-dari').value = e.target.value + '-01-01'; $('#e-sampai').value = e.target.value + '-12-31'; };
-  $('#e-unduh').onclick = async () => {
-    const f = { dari: $('#e-dari').value, sampai: $('#e-sampai').value, sub: $('#e-sub').value ? +$('#e-sub').value : null, jenis: $('#e-jenis').value, status: [...document.querySelectorAll('.e-st:checked')].map(x => x.value) };
-    if (!f.dari || !f.sampai || f.dari > f.sampai) return toast('Periode tidak valid.', true);
-    if (!f.status.length) return toast('Pilih minimal satu status.', true);
-    const b = $('#e-unduh'); b.disabled = true; $('#e-info').textContent = 'Mengambil data…';
+  const baca = () => ({ tahun: +$('#e-th').value, dari: $('#e-dari').value, sampai: $('#e-sampai').value, sub: $('#e-sub').value ? +$('#e-sub').value : null, jenis: $('#e-jenis')?.value || '', spj: $('#e-spj')?.value || '',
+    status: [...document.querySelectorAll('.e-st:checked')].map(x => x.value) });
+  const jalankan = async (mods, tombol) => {
+    const F = baca(); E.status = F.status; E.jenis = F.jenis; E.spj = F.spj;
+    if (!mods.length) return toast('Pilih minimal satu modul.', true);
+    if (!F.dari || !F.sampai || F.dari > F.sampai) return toast('Periode tidak valid.', true);
+    if (mods.includes('sppd') && !F.status.length) return toast('Pilih minimal satu status SPPD.', true);
+    document.querySelectorAll('#e-unduh,.ek-solo,.ek-pil').forEach(b => { b.disabled = true; }); $('#e-hasil').innerHTML = '';
+    const info = t => { $('#e-info').textContent = t; };
     try {
-      const D = await ambilDataEkspor(f);
-      if (!D.keg.length) { $('#e-info').textContent = ''; toast('Tidak ada kegiatan pada kriteria tersebut.', true); return; }
-      $('#e-info').textContent = `Menyusun Excel (${D.keg.length} kegiatan, ${D.ps.length} peserta)…`;
-      const wb = await bangunExcel(f, D);
-      const buf = await wb.xlsx.writeBuffer();
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      a.download = `SPPD_Prokompim_${f.dari.slice(0, 4)}${f.dari.slice(0, 4) !== f.sampai.slice(0, 4) ? '-' + f.sampai.slice(0, 4) : ''}_${new Date().toISOString().slice(0, 10)}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      $('#e-info').textContent = `Selesai: ${D.keg.length} kegiatan, ${D.ps.length} peserta.`; toast('Berkas Excel diunduh');
-    } catch (e) { galat(e); $('#e-info').textContent = ''; } finally { b.disabled = false; }
+      const { wb, hasil } = await ekBangun(F, mods, info);
+      const ada = hasil.filter(h => h.lembar.length);
+      if (!ada.length) { info(''); $('#e-hasil').innerHTML = `<div class="warn" style="margin-top:12px">Tidak ada data yang dapat diekspor.<br>${hasil.map(h => esc(h.lewat || h.catatan.join(' '))).filter(Boolean).join('<br>')}</div>`; return; }
+      const nama = `${ekSlug(brand('nama_app'))}_${mods.length === 1 ? mods[0] : 'laporan'}_${F.tahun}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      await unduhBerkas(wb, nama);
+      const total = ada.reduce((s, h) => s + h.lembar.length, 0), cat = hasil.flatMap(h => [...(h.lewat ? [h.lewat] : []), ...h.catatan]);
+      info(`Selesai: ${total} lembar dari ${ada.length} modul.`); toast('Berkas Excel diunduh');
+      $('#e-hasil').innerHTML = `<div class="card" style="margin-top:12px"><b>${esc(nama)}</b><div class="mut" style="margin-top:6px">${ada.map(h => `<div><b>${esc(h.judul)}</b>: ${h.lembar.map(esc).join(', ')}</div>`).join('')}</div></div>${cat.length ? `<div class="warn" style="margin-top:10px"><b>Catatan:</b><br>${cat.map(esc).join('<br>')}</div>` : ''}`;
+    } catch (e) { galat(e); info(''); } finally { document.querySelectorAll('#e-unduh,.ek-solo,.ek-pil').forEach(b => { b.disabled = false; }); }
   };
+  $('#e-unduh').onclick = () => jalankan(pilihan());
+  document.querySelectorAll('.ek-solo').forEach(b => { b.onclick = () => jalankan([b.dataset.k]); });
+  segarkan();
 }
 
 const RESET_SQL = '19_reset_dan_impor.sql';
