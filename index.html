@@ -465,6 +465,23 @@ table.pkt tr.pk-d>td{background:var(--chip);padding:0}
 .ek-pil{padding:4px 12px}
 .ek-solo{display:inline-flex;gap:6px;align-items:center}.ek-solo .ik{width:16px;height:16px}
 .ek-o .row{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}.ek-o .row label{display:inline-flex;gap:5px;align-items:center;margin:0}
+/* Latar bergerak halaman masuk */
+.login-wrap{position:relative;isolation:isolate;overflow:hidden;background:#efe6d6}
+@media (prefers-color-scheme:dark){.login-wrap{background:#0f1a33}}
+.lb-kanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .7s ease}.lb-kanvas.lb-pudar{opacity:0}
+.lb-w{position:absolute;inset:0;pointer-events:none}
+.lb-lap{position:absolute;pointer-events:none;background-repeat:repeat;background-position:24px 24px;will-change:transform}
+.lb-l1{left:-24px;top:-24px;width:calc(100% + 768px);height:calc(100% + 768px);background-size:720px 720px}
+.lb-l2{left:-384px;top:-384px;width:calc(100% + 432px);height:calc(100% + 432px);background-size:360px 360px}
+@keyframes lb-hanyut1{to{transform:translate3d(-720px,-720px,0)}}
+@keyframes lb-hanyut2{to{transform:translate3d(360px,360px,0)}}
+@keyframes lb-goyang{0%,100%{transform:translate3d(0,0,0)}33%{transform:translate3d(14px,-10px,0)}66%{transform:translate3d(-12px,9px,0)}}
+.lb-ani .lb-l1{animation:lb-hanyut1 85s linear infinite}.lb-ani .lb-l2{animation:lb-hanyut2 30s linear infinite}
+.lb-ani .lb-w1{animation:lb-goyang 19s ease-in-out infinite}.lb-ani .lb-w2{animation:lb-goyang 23s ease-in-out infinite reverse}
+.lb-diam .lb-l1,.lb-diam .lb-l2,.lb-diam .lb-w{animation-play-state:paused}
+.login-wrap .login{position:relative;z-index:1;box-shadow:0 14px 44px rgba(18,28,58,.28)}
+.lb-jeda{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;padding:5px 12px;font-size:12px;border-radius:99px;background:var(--card);color:var(--mut);border:1px solid var(--line);opacity:.82}
+.lb-jeda:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -595,17 +612,212 @@ async function mulai2() {
   window.addEventListener('hashchange', rute);
   rute();
 }
+// ======================= Latar bergerak halaman masuk (gaya batik) =======================
+// Pola digambar sendiri di kanvas (tanpa gambar atau berkas luar): daun, bunga, sulur, isen-isen titik, dan petak "tambal" tipis.
+// Berjalan: pola tumbuh sekitar 4,6 detik di kanvas; setelah itu ubin akhir diserahkan ke dua lapisan CSS yang hanyut pelan (lapisan depan dan
+// lapisan halus di belakang yang bergerak berlawanan). Gerak lanjutan murni animasi CSS di kompositor, jadi tanpa kode JavaScript per bingkai.
+// Diam sejak awal bila pengaturan perangkat "kurangi gerak" atau "hemat data" aktif, atau bila pengguna menekan "Jeda animasi" (pilihan diingat).
+const LATAR_UBIN = 720, LATAR_UBIN2 = 360, LATAR_TUMBUH = 4.6;
+function latarAcak(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const latarJepit = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const latarBalik = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };   // tumbuh dengan sedikit melenting
+function latarWarna(gelap) {
+  return gelap
+    ? { dasar: '#0f1a33', tinta: 'rgba(76,120,192,.86)', tinta2: 'rgba(128,170,222,.62)', sogan: 'rgba(190,128,84,.74)', urat: 'rgba(15,26,51,.80)', tambal: 'rgba(236,224,200,.085)', titik: 'rgba(236,224,200,.62)', halus: 'rgba(170,198,234,.30)' }
+    : { dasar: '#efe6d6', tinta: 'rgba(33,58,112,.82)', tinta2: 'rgba(98,139,189,.68)', sogan: 'rgba(125,80,52,.74)', urat: 'rgba(244,236,222,.88)', tambal: 'rgba(33,58,112,.10)', titik: 'rgba(33,58,112,.58)', halus: 'rgba(33,58,112,.20)' };
+}
+// ---- penataan letak (tetap sama tiap kali, karena memakai bilangan acak berbenih) ----
+function latarJarak(a, b, T) { let dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y); dx = Math.min(dx, T - dx); dy = Math.min(dy, T - dy); return Math.hypot(dx, dy); }
+function latarBentuk(T, seed) {
+  const r = latarAcak(seed), U = (a, b) => a + (b - a) * r(), N = (a, b) => Math.floor(U(a, b + 1));
+  const o = { tambal: [], dahan: [], bunga: [], sulur: [], titik: [] }, g = Math.round(T / 180), c = T / g, pusat = [];
+  for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) {
+    const flip = r() < .5;
+    for (let h = 0; h < 2; h++) o.tambal.push({ x: i * c, y: j * c, c, flip, h, jenis: N(0, 4), mulai: U(0, 1.5) });
+  }
+  const pilih = () => { const q = r(); return q < .56 ? 0 : q < .84 ? 1 : 2; };   // 0 tinta, 1 tinta2, 2 sogan
+  for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) {
+    const px = (i + .5) * c + U(-.14, .14) * c, py = (j + .5) * c + U(-.14, .14) * c, L = U(.86, 1.08) * c * 1.05, n = N(5, 6), daun = [];
+    for (let k = 0; k < n; k++) daun.push({ u: .12 + .7 * k / (n - 1) + U(-.03, .03), sisi: k % 2 ? 1 : -1, sudut: U(.85, 1.15), ukuran: U(.92, 1.15), warna: pilih(), garis: r() < .3 });
+    const a = U(0, Math.PI * 2);
+    o.dahan.push({ x: px - Math.cos(a) * L / 2, y: py - Math.sin(a) * L / 2, a, L, k: U(.26, .5) * (r() < .5 ? 1 : -1), k2: U(-1, 1), daun, ls: U(23, 32), akhir: r() < .6 ? 'bunga' : 'sulur', n2: N(5, 7), mulai: U(0, 1.8), warna2: pilih() });
+    pusat.push({ x: px, y: py });
+  }
+  for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) if (r() < .7) { const p = { x: i * c + U(-14, 14), y: j * c + U(-14, 14) }; o.bunga.push({ ...p, R: U(21, 29), n: N(5, 7), mulai: U(.8, 3), warna: pilih() }); pusat.push(p); }
+  for (let k = 0, coba = 0; k < 8 && coba < 120; coba++) { const p = { x: U(0, T), y: U(0, T) }; if (pusat.every(q => latarJarak(p, q, T) > 92)) { o.sulur.push({ ...p, a: U(0, Math.PI * 2), R: U(12, 17), dir: r() < .5 ? 1 : -1, mulai: U(.4, 2.6) }); pusat.push(p); k++; } }
+  for (let k = 0, coba = 0; k < 26 && coba < 300; coba++) { const p = { x: U(0, T), y: U(0, T) }; if (pusat.every(q => latarJarak(p, q, T) > 54)) { o.titik.push({ ...p, n: N(3, 4), a: U(0, 6.28), mulai: U(2.2, 3.6) }); pusat.push(p); k++; } }
+  return o;
+}
+// ---- bentuk dasar (koordinat lokal, ujung daun mengarah ke atas) ----
+function latarDaun(x, L, W, isi, urat, garis, latar) {
+  x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(W * 1.05, -L * .22, W * .85, -L * .72, 0, -L); x.bezierCurveTo(-W * .6, -L * .74, -W * .95, -L * .28, 0, 0); x.closePath();
+  if (garis) {   // daun berisen-isen: hanya garis tepi dan deretan titik
+    x.fillStyle = latar; x.fill(); x.strokeStyle = isi; x.lineWidth = 1.5; x.lineJoin = 'round'; x.stroke(); x.fillStyle = isi;
+    for (let k = 1; k <= 6; k++) { const y = -L * (.1 + k * .125), s = W * (.52 - Math.abs(k - 3.4) * .09); x.beginPath(); x.arc(s * .55, y, 1.15, 0, Math.PI * 2); x.arc(-s * .5, y - 3, 1.15, 0, Math.PI * 2); x.arc(0, y - 1, 1.15, 0, Math.PI * 2); x.fill(); }
+    x.strokeStyle = isi; x.lineWidth = 1; x.beginPath(); x.moveTo(0, -L * .04); x.lineTo(0, -L * .92); x.stroke(); return;
+  }
+  x.fillStyle = isi; x.fill();
+  x.strokeStyle = urat; x.lineWidth = 1.15; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, -L * .05); x.quadraticCurveTo(W * .1, -L * .55, 0, -L * .9);
+  for (let k = 1; k <= 4; k++) { const y = -L * (.12 + k * .16), s = W * (.66 - k * .1); x.moveTo(0, y); x.lineTo(s, y - L * .1); x.moveTo(0, y); x.lineTo(-s * .85, y - L * .1); }
+  x.stroke();
+}
+function latarBunga(x, R, n, isi, isi2, tengah, titik) {
+  for (let k = 0; k < n; k++) {
+    x.save(); x.rotate(k * 2 * Math.PI / n); x.beginPath(); x.moveTo(0, -R * .22);
+    x.bezierCurveTo(R * .52, -R * .52, R * .42, -R * .98, 0, -R); x.bezierCurveTo(-R * .42, -R * .98, -R * .52, -R * .52, 0, -R * .22); x.closePath(); x.fillStyle = k % 2 ? isi2 : isi; x.fill(); x.restore();
+  }
+  x.beginPath(); x.arc(0, 0, R * .36, 0, Math.PI * 2); x.fillStyle = tengah; x.fill();
+  x.fillStyle = titik; x.beginPath(); x.arc(0, 0, R * .13, 0, Math.PI * 2); x.fill();
+  for (let k = 0; k < n * 2; k++) { const s = k * Math.PI / n; x.beginPath(); x.arc(Math.cos(s) * R * .26, Math.sin(s) * R * .26, Math.max(.8, R * .035), 0, Math.PI * 2); x.fill(); }
+}
+function latarTitikSulur(R) {   // ekor lurus melengkung lalu gulungan ke dalam; mengarah ke +x, menggulung ke atas
+  const p = [], N1 = 10, N2 = 64;
+  for (let i = 0; i <= N1; i++) { const t = i / N1; p.push([2 * R * t, 2 * (1 - t) * t * R * .5]); }
+  for (let i = 1; i <= N2; i++) { const s = i / N2 * Math.PI * 3.1, r = R * (1 - s / (Math.PI * 3.5)); p.push([2 * R + r * Math.cos(Math.PI / 2 - s) * 1, -R + r * Math.sin(Math.PI / 2 - s)]); }
+  return p;
+}
+function latarSulur(x, R, dir, p, warna, titik) {
+  const pts = latarTitikSulur(R), m = Math.max(2, Math.round(pts.length * p));
+  x.save(); x.scale(1, dir); x.strokeStyle = warna; x.lineWidth = 2; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < m; i++) x.lineTo(pts[i][0], pts[i][1]); x.stroke();
+  if (p > .8) { x.fillStyle = titik; for (let k = 0; k < 4; k++) { const s = .5 + k * .62; x.beginPath(); x.arc(2 * R + R * 1.28 * Math.cos(Math.PI / 2 - s * 1.5 - .3), -R + R * 1.28 * Math.sin(Math.PI / 2 - s * 1.5 - .3), 1.5, 0, Math.PI * 2); x.fill(); } }
+  x.restore();
+}
+function latarDahan(x, d, W, g) {
+  const L = d.L, pt = u => ({ x: u * L, y: d.k * L * .5 * Math.sin(u * Math.PI * 1.1) + d.k2 * L * .07 * Math.sin(u * Math.PI * 2.6) }), sdt = u => Math.atan2(d.k * L * .5 * Math.PI * 1.1 * Math.cos(u * Math.PI * 1.1) + d.k2 * L * .07 * Math.PI * 2.6 * Math.cos(u * Math.PI * 2.6), L);
+  const warna = i => [W.tinta, W.tinta2, W.sogan][i];
+  x.save(); x.translate(d.x, d.y); x.rotate(d.a);
+  const m = Math.min(1, g), ns = Math.max(2, Math.round(30 * m));
+  if (g > 0) { x.strokeStyle = W.tinta; x.lineWidth = 2.3; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 0); for (let i = 1; i <= ns; i++) { const q = pt(m * i / ns); x.lineTo(q.x, q.y); } x.stroke(); }
+  d.daun.forEach(f => {
+    const p = latarJepit((g - f.u) / .13); if (p <= 0) return; const q = pt(f.u), s = (1 - .3 * f.u) * f.ukuran * d.ls;
+    x.save(); x.translate(q.x, q.y); x.rotate(sdt(f.u) + f.sisi * f.sudut * 1.05 + Math.PI / 2); const k = Math.max(.02, latarBalik(p)); x.scale(k, k); x.globalAlpha = p; latarDaun(x, s * 1.9, s * .62, warna(f.warna), W.urat, f.garis, W.tambal); x.restore();
+  });
+  const pe = latarJepit((g - 1) / .12);
+  if (pe > 0) {
+    const q = pt(1); x.save(); x.translate(q.x, q.y); x.rotate(sdt(1)); x.globalAlpha = pe;
+    if (d.akhir === 'bunga') { const k = Math.max(.02, latarBalik(pe)); x.scale(k, k); x.rotate(-sdt(1)); latarBunga(x, d.ls * .66, d.n2, warna(d.warna2), W.tinta2, W.urat, W.titik); }
+    else latarSulur(x, d.ls * .5, d.k > 0 ? -1 : 1, pe, W.tinta, W.titik);
+    x.restore();
+  }
+  x.restore();
+}
+function latarTambal(x, f, W, p) {
+  const { x: a, y: b, c } = f; let v;
+  if (!f.flip) v = f.h ? [[a, b], [a, b + c], [a + c, b + c]] : [[a, b], [a + c, b], [a + c, b + c]];
+  else v = f.h ? [[a + c, b], [a + c, b + c], [a, b + c]] : [[a, b], [a + c, b], [a, b + c]];
+  if (f.jenis === 0 || p <= 0) return;
+  x.save(); x.beginPath(); x.moveTo(v[0][0], v[0][1]); x.lineTo(v[1][0], v[1][1]); x.lineTo(v[2][0], v[2][1]); x.closePath(); x.clip(); x.globalAlpha = p; x.fillStyle = x.strokeStyle = W.tambal; x.lineWidth = 1;
+  if (f.jenis === 1) { for (let i = 6; i < c; i += 12) for (let j = 6; j < c; j += 12) { x.beginPath(); x.arc(a + i, b + j, 1.25, 0, Math.PI * 2); x.fill(); } }
+  else if (f.jenis === 2) { x.beginPath(); for (let k = -c; k < 2 * c; k += 9) { x.moveTo(a + k, b); x.lineTo(a + k + c, b + c); } x.stroke(); }
+  else if (f.jenis === 3) { x.beginPath(); for (let k = -c; k < 2 * c; k += 13) { x.moveTo(a + k, b); x.lineTo(a + k + c, b + c); x.moveTo(a + k + c, b); x.lineTo(a + k, b + c); } x.stroke(); }
+  else { x.globalAlpha = p * .55; x.fillRect(a, b, c, c); }
+  x.restore();
+}
+// satu ubin penuh; waktu null = keadaan akhir. Elemen yang dekat tepi digambar juga di sisi seberang agar ubin menyambung mulus.
+function latarGambarUbin(x, T, o, W, waktu) {
+  const akhir = waktu === null, t = akhir ? 99 : waktu;
+  x.clearRect(0, 0, T, T); x.fillStyle = W.dasar; x.fillRect(0, 0, T, T);
+  o.tambal.forEach(f => latarTambal(x, f, W, latarJepit((t - f.mulai) / 1.2)));
+  const salin = (px, py, r, fn) => { for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const X = px + dx * T, Y = py + dy * T; if (X + r < 0 || X - r > T || Y + r < 0 || Y - r > T) continue; x.save(); x.translate(dx * T, dy * T); fn(); x.restore(); } };
+  o.dahan.forEach(d => { const g = akhir ? 1.2 : latarJepit((t - d.mulai) / 2.3, 0, 1.2); if (g > 0) salin(d.x + Math.cos(d.a) * d.L / 2, d.y + Math.sin(d.a) * d.L / 2, d.L * .75, () => latarDahan(x, d, W, g)); });
+  o.bunga.forEach(b => { const p = akhir ? 1 : latarJepit((t - b.mulai) / .9); if (p > 0) salin(b.x, b.y, b.R + 4, () => { x.translate(b.x, b.y); const k = Math.max(.02, latarBalik(p)); x.scale(k, k); x.globalAlpha = p; latarBunga(x, b.R, b.n, [W.tinta, W.tinta2, W.sogan][b.warna], W.tinta2, W.urat, W.titik); }); });
+  o.sulur.forEach(s => { const p = akhir ? 1 : latarJepit((t - s.mulai) / 1.7); if (p > 0) salin(s.x, s.y, s.R * 4, () => { x.translate(s.x, s.y); x.rotate(s.a); latarSulur(x, s.R, s.dir, p, W.sogan, W.titik); }); });
+  o.titik.forEach(q => { const p = akhir ? 1 : latarJepit((t - q.mulai) / .8); if (p > 0) salin(q.x, q.y, 14, () => { x.globalAlpha = p; x.fillStyle = W.titik; for (let k = 0; k < q.n; k++) { x.beginPath(); x.arc(q.x + Math.cos(q.a + k * 2.1) * 6, q.y + Math.sin(q.a + k * 2.1) * 6, 1.5, 0, Math.PI * 2); x.fill(); } }); });
+}
+// lapisan belakang: bunga kecil dan titik halus, transparan
+function latarGambarUbin2(x, T, W) {
+  const r = latarAcak(2027), pts = [];
+  x.clearRect(0, 0, T, T);
+  for (let k = 0, coba = 0; k < 8 && coba < 100; coba++) { const p = { x: r() * T, y: r() * T }; if (pts.every(q => latarJarak(p, q, T) > 70)) { pts.push(p); const R = 9 + r() * 5; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const X = p.x + dx * T, Y = p.y + dy * T; if (X + R < 0 || X - R > T || Y + R < 0 || Y - R > T) continue; x.save(); x.translate(X, Y); x.rotate(r() * 6); latarBunga(x, R, 5, W.halus, W.halus, 'rgba(0,0,0,0)', W.halus); x.restore(); } k++; } }
+  for (let k = 0; k < 26; k++) { const p = { x: r() * T, y: r() * T }; if (pts.some(q => latarJarak(p, q, T) < 26)) continue; x.fillStyle = W.halus; x.beginPath(); x.arc(p.x, p.y, 1.6, 0, Math.PI * 2); x.fill(); }
+}
+
+function latarBatik() {
+  const wrap = document.querySelector('.login-wrap'); if (!wrap || wrap.querySelector('.lb-kanvas')) return;
+  const mq = k => (window.matchMedia ? window.matchMedia(k) : { matches: false, addEventListener() { }, removeEventListener() { } });
+  const mqGelap = mq('(prefers-color-scheme: dark)'), mqGerak = mq('(prefers-reduced-motion: reduce)');
+  const buatLap = k => { const w = document.createElement('div'); w.className = 'lb-w lb-w' + k; w.setAttribute('aria-hidden', 'true'); const l = document.createElement('div'); l.className = 'lb-lap lb-l' + k; w.appendChild(l); return [w, l]; };
+  const [w1, l1] = buatLap(1), [w2, l2] = buatLap(2);
+  const cv = document.createElement('canvas'); cv.className = 'lb-kanvas'; cv.setAttribute('aria-hidden', 'true');
+  const x = cv.getContext('2d'); if (!x) return;
+  wrap.prepend(cv); wrap.prepend(w2); wrap.prepend(w1);
+  let pil = null; try { pil = localStorage.getItem('latar_jeda'); } catch (_) { }
+  const hemat = !!(navigator.connection && navigator.connection.saveData);
+  let jeda = pil === '1' ? true : pil === '0' ? false : (mqGerak.matches || hemat);
+  let dpr = 1, lebar = 0, tinggi = 0, warna = latarWarna(mqGelap.matches), t = 0, raf = 0, terakhir = 0, aktif = true, fase = 'tumbuh', url1 = '', url2 = '';
+  const bentuk = latarBentuk(LATAR_UBIN, 20271219);
+  const ubin = document.createElement('canvas'), ubinT = document.createElement('canvas'), ubin2 = document.createElement('canvas'); let pola = null, polaT = null, pola2 = null;
+  const siapUbin = () => {   // ubin akhir memakai kerapatan layar (maks 1,5x); ubin fase tumbuh memakai 1x agar ringan
+    const px = Math.round(LATAR_UBIN * dpr), px2 = Math.round(LATAR_UBIN2 * dpr);
+    ubin.width = ubin.height = px; ubin2.width = ubin2.height = px2; ubinT.width = ubinT.height = LATAR_UBIN;
+    const x2 = ubin2.getContext('2d'); x2.setTransform(px2 / LATAR_UBIN2, 0, 0, px2 / LATAR_UBIN2, 0, 0); latarGambarUbin2(x2, LATAR_UBIN2, warna); pola2 = x.createPattern(ubin2, 'repeat'); pola = polaT = null;
+  };
+  const ubinKe = waktu => { const tumbuh = waktu !== null, cvU = tumbuh ? ubinT : ubin, xu = cvU.getContext('2d'); xu.setTransform(cvU.width / LATAR_UBIN, 0, 0, cvU.height / LATAR_UBIN, 0, 0); latarGambarUbin(xu, LATAR_UBIN, bentuk, warna, waktu); const q = x.createPattern(cvU, 'repeat'); if (tumbuh) polaT = q; else pola = q; };
+  const taruh = (p, sk) => { p.setTransform(new DOMMatrix([sk, 0, 0, sk, 0, 0])); x.fillStyle = p; x.fillRect(0, 0, lebar, tinggi); };
+  function gambar(waktu) {
+    if (!lebar || !tinggi || cv.hidden) return;
+    const tumbuh = waktu < LATAR_TUMBUH; if (tumbuh) ubinKe(waktu); else if (!pola) ubinKe(null);
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, lebar, tinggi);
+    taruh(tumbuh ? polaT : pola, tumbuh ? 1 : 1 / dpr);
+    x.globalAlpha = latarJepit((waktu - 1.6) / 2.4); taruh(pola2, 1 / dpr); x.globalAlpha = 1;
+  }
+  const ukur = () => {
+    const d = Math.min(window.devicePixelRatio || 1, 1.5), W0 = wrap.clientWidth, H0 = wrap.clientHeight; if (!W0 || !H0) return;
+    if (d !== dpr || !pola2) { dpr = d; siapUbin(); }
+    if (!cv.hidden && (W0 !== lebar || H0 !== tinggi || cv.width !== Math.round(W0 * dpr))) { lebar = W0; tinggi = H0; cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); }
+    if (!cv.hidden) gambar(t);
+  };
+  const lepas = () => { [url1, url2].forEach(u => { if (u) URL.revokeObjectURL(u); }); url1 = url2 = ''; };
+  const dekode = u => new Promise(ok => { const im = new Image(); im.onload = () => ok(true); im.onerror = () => ok(false); im.src = u; });
+  async function serahkan(tanpaPudar) {   // ubin akhir -> gambar latar CSS; sesudah ini gerak hanya animasi CSS
+    try {
+      if (!pola) ubinKe(null);
+      const [b1, b2] = await Promise.all([ubin, ubin2].map(c => new Promise(ok => c.toBlob(ok))));
+      if (!aktif || !b1 || !b2) return;
+      lepas(); url1 = URL.createObjectURL(b1); url2 = URL.createObjectURL(b2);
+      const [o1, o2] = await Promise.all([dekode(url1), dekode(url2)]); if (!aktif || !o1 || !o2) return;
+      l1.style.backgroundImage = `url(${url1})`; l2.style.backgroundImage = `url(${url2})`; wrap.classList.add('lb-siap');
+      if (!cv.hidden) { cv.classList.add('lb-pudar'); setTimeout(() => { if (!aktif) return; cv.hidden = true; cv.width = cv.height = 1; }, tanpaPudar ? 0 : 700); }
+    } catch (_) { /* gagal: kanvas statis tetap tampil */ }
+  }
+  function selesaiTumbuh() { if (fase !== 'tumbuh') return; fase = 'akhir'; if (raf) cancelAnimationFrame(raf); raf = 0; t = LATAR_TUMBUH + .1; gambar(t); if (!jeda) wrap.classList.add('lb-ani'); serahkan(); }
+  function bingkai(now) {
+    raf = 0; if (!aktif || fase !== 'tumbuh') return;
+    if (!cv.isConnected) return bersih();
+    raf = requestAnimationFrame(bingkai);
+    if (now - terakhir < 40) return;
+    const dt = terakhir ? Math.min(.1, (now - terakhir) / 1000) : .016; terakhir = now; t += dt;
+    if (t >= LATAR_TUMBUH) return selesaiTumbuh(); gambar(t);
+  }
+  const tombol = document.createElement('button'); tombol.type = 'button'; tombol.className = 'lb-jeda';
+  const segarkanTombol = () => { tombol.textContent = jeda ? 'Putar animasi' : 'Jeda animasi'; tombol.setAttribute('aria-pressed', String(jeda)); wrap.classList.toggle('lb-diam', jeda); };
+  tombol.onclick = () => {
+    jeda = !jeda; try { localStorage.setItem('latar_jeda', jeda ? '1' : '0'); } catch (_) { } segarkanTombol();
+    if (jeda) { if (fase === 'tumbuh') selesaiTumbuh(); }   // dijeda saat masih tumbuh: langsung ke pola penuh
+    else wrap.classList.add('lb-ani');
+  };
+  segarkanTombol(); wrap.appendChild(tombol);
+  const gantiTema = () => { warna = latarWarna(mqGelap.matches); siapUbin(); if (!cv.hidden) gambar(t); ubinKe(null); if (fase === 'akhir') serahkan(true); };
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => ukur()) : null; if (ro) ro.observe(wrap); else window.addEventListener('resize', ukur);
+  const induk = wrap.parentElement, mo = induk && typeof MutationObserver === 'function' ? new MutationObserver(() => { if (!wrap.isConnected) bersih(); }) : null; if (mo) mo.observe(induk, { childList: true });
+  mqGelap.addEventListener && mqGelap.addEventListener('change', gantiTema);
+  function bersih() { aktif = false; if (raf) cancelAnimationFrame(raf); raf = 0; if (ro) ro.disconnect(); window.removeEventListener('resize', ukur); if (mo) mo.disconnect(); mqGelap.removeEventListener && mqGelap.removeEventListener('change', gantiTema); lepas(); }
+  wrap.__latar = { gambar: waktu => { t = waktu; gambar(t); }, bersih, status: () => ({ fase, jeda, t, dpr, lebar, tinggi, kanvasTersembunyi: cv.hidden }) };
+  ukur();
+  if (jeda) { t = LATAR_TUMBUH + .1; fase = 'tumbuh'; selesaiTumbuh(); } else raf = requestAnimationFrame(bingkai);
+}
+
 function tampilLogin() {
   $('#app').innerHTML = `<div class="login-wrap"><div class="login card"><img class="login-logo" src="${esc(logoMasuk())}" alt=""><h1>${esc(brand('judul_login'))}</h1><p class="mut">${esc(brand('subjudul_login'))}</p><p class="login-app">${esc(brand('label_login'))}</p>
   <form id="f"><label>Email</label><input id="em" type="email" required style="width:100%"><br><br>
   <label>Kata sandi</label><input id="pw" type="password" required style="width:100%"><br><br>
   <button class="pri" style="width:100%">Masuk</button></form><p style="text-align:center;margin:14px 0 0"><a href="#" id="pasang" hidden>Pasang aplikasi di HP</a></p></div></div>`;
-  pasangUI();
+  pasangUI(); latarBatik();
   $('#f').onsubmit = async ev => { ev.preventDefault(); const { error } = await db.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value }); if (error) { const m = error.message || ''; galat({ message: /invalid login/i.test(m) ? 'Email atau kata sandi salah, atau akun ini belum dibuat di Supabase (Authentication > Users).' : /not confirmed/i.test(m) ? 'Email belum dikonfirmasi: di Supabase buka Authentication > Users, menu titik tiga pada akun, lalu pilih konfirmasi, atau buat ulang dengan Auto Confirm User dicentang.' : 'Gagal masuk: ' + m }); } };
 }
 function tampilTanpaAkses() {
   $('#app').innerHTML = `<div class="login-wrap"><div class="login card"><h1>Akun belum terdaftar</h1><p style="text-align:center">Akun Anda belum dihubungkan dengan peran di aplikasi atau sudah dinonaktifkan. Hubungi admin.</p><button id="out" style="width:100%">Keluar</button></div></div>`;
-  $('#out').onclick = () => db.auth.signOut();
+  $('#out').onclick = () => db.auth.signOut(); latarBatik();
 }
 // ======================= Kerangka: bilah atas + menu kiri =======================
 const IKON = {
