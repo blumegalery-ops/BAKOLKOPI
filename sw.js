@@ -2,7 +2,7 @@
    Data (Supabase) TIDAK pernah disimpan di sini; permintaan ke server data selalu langsung ke jaringan.
    Halaman utama selalu diambil dari jaringan lebih dulu, sehingga pembaruan index.html langsung terpakai.
    Bila Anda mengubah daftar ASET di bawah, naikkan nomor VERSI agar cadangan lama diganti. */
-const VERSI = 'sppd-20261219e';
+const VERSI = 'sppd-20261219f';
 const ASET = ['./', 'index.html', 'manifest.webmanifest',
   'ikon/favicon-32.png', 'ikon/icon-192.png', 'ikon/icon-512.png', 'ikon/apple-touch-icon.png'];
 
