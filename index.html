@@ -522,10 +522,26 @@ table.pkt tr.pk-d>td{background:var(--chip);padding:0}
 .rk-klas{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0 8px;font-size:12.5px;color:var(--mut)}
 .rk-klas i{font-style:normal;margin-right:6px;opacity:.8}.rk-klas i::after{content:":"}
 .rk-sk{margin-bottom:14px}
-table.a2t tr.pk td{font-weight:600}
+table.a2t tr.pk td{font-weight:650}
 table.a2t tr.pk-1 td,table.a2t tr.pk-2 td{background:var(--chip)}
 table.a2t tr.pk-3 td{background:color-mix(in srgb,var(--chip) 70%,transparent)}
 table.a2t tr.pk-4 td,table.a2t tr.pk-5 td{background:transparent;font-weight:600}
+/* Pagu rekening: warna teks dan indentasi mengikuti jenjang klasifikasi */
+table.a2t tr.pk-1 td:first-child{color:var(--pri)}
+table.a2t tr.pk-2 td:first-child{color:var(--ok)}
+table.a2t tr.pk-3 td:first-child{color:var(--warn)}
+table.a2t tr.pk-4 td:first-child{color:#a78bfa}
+table.a2t tr.pk-5 td:first-child{color:#38bdf8}
+table.a2t tr.rk-item td.k{font-weight:650;white-space:nowrap}
+table.a2t tr.rk-item td.w{font-weight:550}
+table.a2t tr.rk-lv-1 td.k,table.a2t tr.rk-lv-1 td.w{color:var(--pri)}
+table.a2t tr.rk-lv-2 td.k,table.a2t tr.rk-lv-2 td.w{color:var(--ok)}
+table.a2t tr.rk-lv-3 td.k,table.a2t tr.rk-lv-3 td.w{color:var(--warn)}
+table.a2t tr.rk-lv-4 td.k,table.a2t tr.rk-lv-4 td.w{color:#a78bfa}
+table.a2t tr.rk-lv-5 td.k,table.a2t tr.rk-lv-5 td.w{color:#38bdf8}
+table.a2t tr.rk-lv-6 td.k,table.a2t tr.rk-lv-6 td.w{color:#f472b6}
+table.a2t tr.rk-lv-7 td.k,table.a2t tr.rk-lv-7 td.w{color:#2dd4bf}
+table.a2t tr.rk-lv-8 td.k,table.a2t tr.rk-lv-8 td.w{color:#fb923c}
 .pk-k{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:500;margin-right:4px}
 .kl-pohon{display:grid;gap:3px;margin:0 0 10px;font-size:13px}
 .kl-ph{display:grid;grid-template-columns:150px 1fr;gap:8px}.kl-ph span{color:var(--mut)}
@@ -2473,8 +2489,10 @@ async function halRekening() {
       return `<tr class="tg pk pk-${Math.min(o.tingkat, 5)}"><td colspan="2" style="padding-left:${6 + (o.tingkat - 1) * 12}px"><span class="pk-k">${esc(o.kode)}</span> ${esc(o.nama)}</td><td class="n" data-l="Pagu">${sel$(r.pagu)}</td><td class="n kosong" colspan="3"></td><td class="n" data-l="Realisasi">${angka(r.terpakai)}</td><td class="n" data-l="Sisa">${sel$(r.pagu === null ? null : r.pagu - r.terpakai)}</td><td class="n" data-l="Serapan">${r.pagu > 0 ? Math.round(r.terpakai * 100 / r.pagu) + '%' : '–'}</td></tr>`;
     }
     const x = o.item, lebih = x.pagu !== null && x.ter > x.pagu;
-    return `<tr${tulis ? ` class="klik" data-s="${x.sub}" data-k="${esc(x.norm || x.kode)}"` : ''}>
-      <td class="k" data-l="Kode rekening">${esc(x.norm || x.kode || '')}</td><td class="w u" data-l="">${esc(x.nama || '')}${x.pagu === null && x.ter > 0 ? '<br><small style="color:var(--warn)">belum ada pagu</small>' : ''}</td>
+    const tingkatItem = Math.max(1, Math.min(8, jenjangRek(x.norm || x.kode).length));
+    const indentItem = 6 + (tingkatItem - 1) * 12;
+    return `<tr class="rk-item rk-lv-${tingkatItem}${tulis ? ' klik' : ''}"${tulis ? ` data-s="${x.sub}" data-k="${esc(x.norm || x.kode)}"` : ''}>
+      <td class="k" style="padding-left:${indentItem}px" data-l="Kode rekening">${esc(x.norm || x.kode || '')}</td><td class="w u" style="padding-left:${Math.max(4, indentItem - 2)}px" data-l="">${esc(x.nama || '')}${x.pagu === null && x.ter > 0 ? '<br><small style="color:var(--warn)">belum ada pagu</small>' : ''}</td>
       <td class="n" data-l="Pagu">${sel$(x.pagu)}</td><td class="n" data-l="A2">${x.a2 ? angka(x.a2) : '–'}</td><td class="n" data-l="SPPD">${x.sppd ? angka(x.sppd) : '–'}</td><td class="n" data-l="Lembur">${x.lembur ? angka(x.lembur) : '–'}</td>
       <td class="n b" data-l="Realisasi">${angka(x.ter)}</td><td class="n" data-l="Sisa">${sel$(x.sisa)}</td><td class="n" data-l="Serapan">${lebih ? `<span class="neg">${pctTeks(x)}</span>` : pctTeks(x)}</td></tr>`;
   }).join('');
