@@ -1,6 +1,6 @@
 {
-  "name": "SPPD Prokompim Setda Batang",
-  "short_name": "SPPD",
+  "name": "Keu. Prokompim Setda Batang",
+  "short_name": "Prokompim",
   "description": "Aplikasi pengelolaan Surat Perjalanan Dinas (SPPD), lembur, dan SPJ Bagian Prokompim Setda Batang",
   "lang": "id",
   "start_url": "./index.html",
