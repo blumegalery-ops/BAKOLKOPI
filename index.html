@@ -622,43 +622,54 @@ const kelolaPengguna = () => boleh('ADMIN', 'BENDAHARA');                // menu
 // ======================= Master data =======================
 async function muatMaster() {
   // Kolom baru (sub_kegiatan, kegiatan, sub_bagian_id) ada setelah SQL lembur dijalankan; sebelum itu dipakai daftar kolom lama.
-  let [sub, peg] = await Promise.all([db.from('sub_bagian').select('id,kode,nama,kode_rek_dalam,kode_rek_luar,sub_kegiatan,kegiatan').order('id'), db.from('pegawai').select('id,jenis,nip,tgl_lahir,ket_spd,aktif,sub_bagian_id').order('id')]);
-  S.lemburAda = !sub.error && !peg.error;
-  if (!S.lemburAda) [sub, peg] = await Promise.all([db.from('sub_bagian').select('id,kode,nama,kode_rek_dalam,kode_rek_luar').order('id'), db.from('pegawai').select('id,jenis,nip,tgl_lahir,ket_spd,aktif').order('id')]);
-  if (sub.error) throw sub.error; if (peg.error) throw peg.error;
-  sub = sub.data; peg = peg.data;
-  const [kend, tuj, riw, pej] = await Promise.all([
+  // Seluruh permintaan dikirim sekaligus, bukan satu tahap demi satu tahap, supaya aplikasi cepat terbuka walau jaringan ke server data lambat.
+  const pLain = Promise.all([
     q(db.from('kendaraan').select('id,jenis,nopol').order('id')),
     q(db.from('tujuan').select('id,nama,tingkat,kode_dn,provinsi,aktif').order('nama')),
     q(db.from('pegawai_riwayat').select('id,pegawai_id,nama_lengkap,golongan,pangkat,jabatan,sebutan_laporan,eselon,is_kabag,berlaku_dari,berlaku_sampai').order('berlaku_dari')),
     q(db.from('pejabat').select('id,peran,pegawai_id,sub_bagian_id,jabatan_label,berlaku_dari,berlaku_sampai').order('id'))
   ]);
+  const pIstilah = Promise.resolve(db.from('istilah').select('kunci,nilai')), pInstansi = muatInstansi(), pKlas = muatKlasifikasi();
+  [pLain, pIstilah, pInstansi, pKlas].forEach(p => p.catch(() => { }));   // galatnya tetap muncul saat ditunggu di bawah
+  let [sub, peg] = await Promise.all([db.from('sub_bagian').select('id,kode,nama,kode_rek_dalam,kode_rek_luar,sub_kegiatan,kegiatan').order('id'), db.from('pegawai').select('id,jenis,nip,tgl_lahir,ket_spd,aktif,sub_bagian_id').order('id')]);
+  S.lemburAda = !sub.error && !peg.error;
+  if (!S.lemburAda) [sub, peg] = await Promise.all([db.from('sub_bagian').select('id,kode,nama,kode_rek_dalam,kode_rek_luar').order('id'), db.from('pegawai').select('id,jenis,nip,tgl_lahir,ket_spd,aktif').order('id')]);
+  if (sub.error) throw sub.error; if (peg.error) throw peg.error;
+  sub = sub.data; peg = peg.data;
+  const [kend, tuj, riw, pej] = await pLain;
   const terakhir = {}; riw.forEach(r => { terakhir[r.pegawai_id] = r; });
   peg.forEach(p => { p.riwayat = terakhir[p.id]; p.nama = terakhir[p.id]?.nama_lengkap || '(tanpa data)'; });
-  await muatInstansi();
+  await pInstansi;
   S.istilah = {};
-  if (S.lemburAda) { const r = await db.from('istilah').select('kunci,nilai'); if (!r.error) (r.data || []).forEach(x => { if (x.nilai) S.istilah[x.kunci] = x.nilai; }); }
+  if (S.lemburAda) { const r = await pIstilah; if (!r.error) (r.data || []).forEach(x => { if (x.nilai) S.istilah[x.kunci] = x.nilai; }); }
   S.master = { sub, kend, tuj, peg, riw, pej, sub_by: Object.fromEntries(sub.map(s => [s.id, s])), peg_by: Object.fromEntries(peg.map(p => [p.id, p])) };
-  await muatKlasifikasi();
+  await pKlas;
 }
 
 // ======================= Auth & kerangka =======================
 async function mulai() {
-  await muatBrand();
+  tandaiWaktu('skrip');
+  const pBrand = muatBrand();   // nama dan logo dimuat bersamaan dengan data lain; ditunggu sebelum layar pertama digambar
   const { data } = await db.auth.getSession();
+  tandaiWaktu('sesi');
   S.user = data.session?.user || null;
   db.auth.onAuthStateChange((_e, ses) => { const baru = ses?.user || null; if ((baru?.id) !== (S.user?.id)) { S.user = baru; mulai2(); } });
-  await mulai2();
+  await mulai2(pBrand);
 }
-async function mulai2() {
-  if (!S.user) return tampilLogin();
+async function mulai2(pBrand) {
+  const merek = async () => { await pBrand; tandaiWaktu('merek'); };
+  if (!S.user) { await merek(); return tampilLogin(); }
   try {
+    // master data dan hak akses dimuat bersamaan dengan pemeriksaan profil (hasilnya baru ditunggu setelah profil dinyatakan aktif)
+    const pMaster = muatMaster(), pFitur = muatFitur(); pMaster.catch(() => { }); pFitur.catch(() => { });
     const rows = await q(db.from('pengguna').select('id,nama,peran,pegawai_id,aktif').eq('id', S.user.id));
     S.profil = rows[0] && rows[0].aktif ? rows[0] : null;
-    if (!S.profil) return tampilTanpaAkses();
-    await muatMaster();
-    await muatFitur();
-  } catch (e) { galat(e); return tampilTanpaAkses(); }
+    tandaiWaktu('profil');
+    if (!S.profil) { await merek(); return tampilTanpaAkses(); }
+    await pMaster; await pFitur;
+    tandaiWaktu('data');
+  } catch (e) { galat(e); await merek(); return tampilTanpaAkses(); }
+  await merek();
   window.addEventListener('hashchange', rute);
   rute();
 }
@@ -1053,7 +1064,7 @@ function kerangka(aktif, isi) {
     <form class="cari-g" id="cg" role="search">${ikon('cari')}<input id="cg-i" type="search" placeholder="Cari kegiatan (acara, tujuan, nama)…" aria-label="Cari kegiatan" autocomplete="off"></form>
     <button class="ib" id="sink" aria-label="Muat ulang data" title="Muat ulang data">${ikon('sinkron')}</button>
     <div class="avw"><button class="av" id="avb" aria-haspopup="true" aria-expanded="false" title="${esc(nama)}">${esc(inisialNama(nama))}</button>
-      <div class="avm" id="avm" hidden><div class="avm-n"><b>${esc(nama)}</b><br><span class="mut">${esc(S.profil.peran)}</span></div><a href="#" id="pasang" hidden>Pasang di HP</a><a href="#/tentang">Tentang aplikasi</a><a href="#" id="out">Keluar</a></div></div>
+      <div class="avm" id="avm" hidden><div class="avm-n"><b>${esc(nama)}</b><br><span class="mut">${esc(S.profil.peran)}</span></div><a href="#" id="pasang" hidden>Pasang di HP</a><a href="#/tentang">Tentang aplikasi</a><a href="#/kecepatan">Cek kecepatan</a><a href="#" id="out">Keluar</a></div></div>
     </div></header>
     <div class="shell${sideMin() ? ' min' : ''}" id="shell"><aside class="side" id="side" aria-label="Menu utama">${daftarMenu().map(x => x ? `<a class="mi${aktif === x[0] ? ' on' : ''}" href="#/${x[0]}" title="${esc(x[1])}"${aktif === x[0] ? ' aria-current="page"' : ''}>${ikon(x[0])}<span>${esc(x[1])}</span></a>` : '<hr class="sd">').join('')}</aside>
     <div class="scrim" id="scrim"></div><main>${bannerLingkup(aktif)}${isi}</main></div>`;
@@ -1086,6 +1097,7 @@ function rute() {
   const [a, b] = h;
   if (!a || a === 'dashboard') return halDashboard();
   if (a === 'tentang') return halTentang();
+  if (a === 'kecepatan') return halKecepatan();
   if (a === 'kegiatan' && !b) return halDaftar();
   if (a === 'kegiatan') return halDetail(+b);
   if (a === 'baru') return halForm(null);
@@ -1119,6 +1131,89 @@ function rute() {
   if (a === 'admin') return halAdmin();
   halDaftar();
 }
+
+// ======================= Cek kecepatan (halaman #/kecepatan) =======================
+// Mengukur dari perangkat pengguna sendiri: berapa lama aplikasi terbuka, tahap mana yang menunggu, dan berapa lama satu
+// permintaan ke server data (Supabase). Tidak membaca isi tabel; ping memakai satu baris id dari tabel sub_bagian.
+S.waktu = {};
+function tandaiWaktu(k) { S.waktu[k] = Math.round(performance.now()); }   // milidetik sejak halaman mulai dibuka
+const KEC = { lcp: null };
+try { new PerformanceObserver(l => { const e = l.getEntries(); if (e.length) KEC.lcp = Math.round(e[e.length - 1].startTime); }).observe({ type: 'largest-contentful-paint', buffered: true }); } catch (_) { }
+const msKec = v => (v === null || v === undefined || Number.isNaN(v)) ? '–' : v >= 1000 ? (v / 1000).toFixed(2).replace('.', ',') + ' detik' : Math.round(v) + ' ms';
+const kbKec = b => (b || b === 0) ? (b / 1024).toFixed(b >= 10240 ? 0 : 1).replace('.', ',') + ' KB' : '–';
+function ukuranMuat() {
+  const nav = performance.getEntriesByType('navigation')[0] || {};
+  const sb = performance.getEntriesByType('resource').find(r => /supabase(\.min)?\.js/.test(r.name));
+  const fcp = (performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime;
+  const W = S.waktu, selisih = (a, b) => (W[a] !== undefined && W[b] !== undefined) ? W[b] - W[a] : null;
+  return { nav, sb, fcp, W, selisih };
+}
+function barisKecepatan() {
+  const { nav, sb, fcp, W, selisih } = ukuranMuat();
+  const baris = [
+    ['Halaman aplikasi selesai diunduh', nav.responseEnd, `ukuran ${kbKec(nav.decodedBodySize)} (terkirim ${kbKec(nav.encodedBodySize)})`],
+    ['Pustaka supabase-js (CDN) selesai', sb ? sb.responseEnd : null, sb ? (sb.transferSize > 0 ? `diunduh ${kbKec(sb.transferSize)}` : sb.decodedBodySize > 0 ? 'dari cache perangkat' : 'ukuran tidak dilaporkan peramban') : 'tidak tercatat'],
+    ['Aplikasi mulai berjalan', W.skrip, 'halaman dan pustaka sudah siap, kode aplikasi mulai dijalankan'],
+    ['Sesi login dan nama aplikasi terbaca', W.sesi, selisih('skrip', 'sesi') !== null ? `menunggu ${msKec(selisih('skrip', 'sesi'))}` : ''],
+    ['Profil pengguna terbaca', W.profil, selisih('sesi', 'profil') !== null ? `menunggu ${msKec(selisih('sesi', 'profil'))}` : ''],
+    ['Master data dan hak akses siap', W.data, selisih('profil', 'data') !== null ? `menunggu tambahan ${msKec(selisih('profil', 'data'))}` : ''],
+    ['Nama dan logo aplikasi terbaca', W.merek, 'dimuat bersamaan dengan data lain; layar pertama menunggu bagian ini dan master data'],
+    ['Tampilan pertama muncul', fcp, fcp ? 'First Contentful Paint' : 'tidak dilaporkan peramban ini'],
+    ['Dashboard terlihat', KEC.lcp, KEC.lcp ? 'Largest Contentful Paint, termasuk waktu menunggu data' : 'tidak dilaporkan peramban ini (mis. Safari)']];
+  return baris;
+}
+async function ukurServer(n = 5) {
+  const t = [];
+  for (let i = 0; i < n; i++) {
+    const a = performance.now();
+    const r = await db.from('sub_bagian').select('id').limit(1);
+    if (r.error) throw r.error;
+    t.push(Math.round(performance.now() - a));
+  }
+  return t;
+}
+function nilaiTengah(a) { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; }
+function nilaiPerangkat() {
+  const c = navigator.connection || {};
+  return [['Jaringan', c.effectiveType ? `${c.effectiveType}${c.rtt !== undefined ? `, perkiraan RTT ${c.rtt} ms` : ''}${c.downlink ? `, ${c.downlink} Mbps` : ''}${c.saveData ? ', hemat data aktif' : ''}` : 'tidak dilaporkan peramban'],
+    ['Perangkat', `${navigator.hardwareConcurrency || '?'} inti CPU${navigator.deviceMemory ? `, memori sekitar ${navigator.deviceMemory} GB` : ''}`],
+    ['Layar', `${innerWidth} × ${innerHeight} px`]];
+}
+async function halKecepatan() {
+  kerangka('kecepatan', '<h1>Cek kecepatan</h1><div id="isi" class="mut">Memuat…</div>');
+  let sw = 'tidak didukung peramban', cache = '';
+  try {
+    if ('serviceWorker' in navigator) {
+      sw = navigator.serviceWorker.controller ? 'aktif (halaman dilayani lewat service worker)' : 'belum mengendalikan halaman ini';
+      const ks = (await caches.keys()).filter(k => /^sppd-/.test(k)); cache = ks.join(', ');
+    }
+  } catch (_) { }
+  const tabel = () => `<table><thead><tr><th>Tahap</th><th style="text-align:right;white-space:nowrap">Sejak halaman dibuka</th></tr></thead><tbody>${barisKecepatan().map(([a, v, k]) => `<tr><td>${esc(a)}${k ? `<div class="mut" style="font-size:12.5px">${esc(k)}</div>` : ''}</td><td style="text-align:right;white-space:nowrap;vertical-align:top"><b>${msKec(v)}</b></td></tr>`).join('')}</tbody></table>`;
+  $('#isi').className = '';
+  $('#isi').innerHTML = `<div class="card tbl"><h2 style="margin-top:0">Waktu buka aplikasi ini</h2>
+    <p class="mut" style="margin-top:0">Angka dihitung dari saat halaman mulai dibuka pada perangkat ini. Selisih antar tahap menunjukkan bagian mana yang paling lama menunggu.</p>
+    <div style="overflow-x:auto">${tabel()}</div></div>
+    <div class="card"><h2 style="margin-top:0">Kecepatan ke server data</h2>
+    <p class="mut" style="margin-top:0">Mengirim 5 permintaan kecil ke Supabase lalu mencatat waktu tiap permintaan. Saat aplikasi dibuka ada tiga tahap permintaan berurutan (sesi, data awal, Dashboard), jadi angka ini langsung menentukan terasa tidaknya jeda.</p>
+    <div class="row" style="align-items:center"><button class="pri" id="kc-ukur">Ukur sekarang</button><button id="kc-salin" hidden>Salin hasil</button></div>
+    <div id="kc-hasil" style="margin-top:10px"></div></div>
+    <div class="card"><h2 style="margin-top:0">Perangkat dan cache</h2><dl class="kv">${nilaiPerangkat().map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}<dt>Service worker</dt><dd>${esc(sw)}</dd>${cache ? `<dt>Cache aplikasi</dt><dd>${esc(cache)}</dd>` : ''}<dt>Versi aplikasi</dt><dd>${esc(String(typeof VERSI_APP !== 'undefined' ? VERSI_APP : '–'))}</dd></dl></div>`;
+  let laporan = '';
+  $('#kc-ukur').onclick = async () => {
+    const b = $('#kc-ukur'); b.disabled = true; b.textContent = 'Mengukur…'; $('#kc-hasil').textContent = '';
+    try {
+      const t = await ukurServer(5), pertama = t[0], lanjut = t.slice(1), tengah = nilaiTengah(lanjut), maks = Math.max(...lanjut), mins = Math.min(...lanjut);
+      const nilai = tengah < 150 ? ['ok', 'Cepat. Server data dekat dengan Anda.'] : tengah < 350 ? ['warn', 'Sedang. Tiap tahap terasa; aplikasi sudah memanggil data secara bersamaan agar tahapnya sedikit.'] : ['warn', 'Lambat. Kemungkinan wilayah server Supabase jauh dari lokasi Anda, atau jaringan sedang buruk. Cek Region di Supabase: Project Settings > General.'];
+      const perkiraan = Math.round(tengah * 3);
+      laporan = `Cek kecepatan ${new Date().toLocaleString('id-ID')}\nPermintaan ke server data: pertama ${pertama} ms (termasuk sambungan awal); berikutnya ${lanjut.join(', ')} ms; tengah ${tengah} ms\nPerkiraan menunggu data saat buka: sekitar ${perkiraan} ms (3 tahap)\n` + barisKecepatan().map(([a, v]) => `${a}: ${msKec(v)}`).join('\n') + '\n' + nilaiPerangkat().map(([a, v]) => `${a}: ${v}`).join('\n');
+      $('#kc-hasil').innerHTML = `<dl class="kv"><dt>Permintaan pertama</dt><dd><b>${msKec(pertama)}</b> <span class="mut">(termasuk membuka sambungan)</span></dd><dt>Permintaan berikutnya</dt><dd><b>${msKec(tengah)}</b> <span class="mut">tengah dari ${lanjut.length} kali; terendah ${mins} ms, tertinggi ${maks} ms</span></dd><dt>Perkiraan menunggu data saat buka</dt><dd><b>${msKec(perkiraan)}</b> <span class="mut">(sekitar 3 tahap berurutan: sesi, data awal, Dashboard)</span></dd></dl><div class="${nilai[0] === 'ok' ? 'lingkup-info' : 'warn'}" style="margin-top:8px">${esc(nilai[1])}</div>`;
+      $('#kc-salin').hidden = false;
+    } catch (e) { $('#kc-hasil').innerHTML = `<div class="warn">Pengukuran gagal: ${esc(e.message || String(e))}</div>`; }
+    b.disabled = false; b.textContent = 'Ukur lagi';
+  };
+  $('#kc-salin').onclick = async () => { try { await navigator.clipboard.writeText(laporan); toast('Hasil disalin.'); } catch (_) { toast('Tidak dapat menyalin otomatis; tekan dan tahan tulisan hasil untuk menyalin.', true); } };
+}
+
 
 // ======================= Nama aplikasi, logo, dan akses fitur per pengguna =======================
 const APP_BAWAAN = { nama_app: 'SPPD Prokompim', subjudul: 'Setda Kabupaten Batang', judul_tab: 'SPPD Prokompim Setda Batang', judul_login: 'Bagian Prokompim', subjudul_login: 'Setda Kabupaten Batang', label_login: 'Aplikasi SPPD', logo: null };
@@ -1186,9 +1281,10 @@ const a2Disetujui = a => !ada29() || statusA2(a) === 'DISETUJUI';
 const bolehUbahA2 = a => bolehA2Penuh() || (bolehA2PPTK() && S.subSaya.includes(Number(a.sub_bagian_id)) && statusA2(a) !== 'DISETUJUI');
 async function muatFitur() {   // sebelum SQL 23 dipasang, dipakai bawaan peran
   S.fitur = null; S.sql23 = false;
+  const pLingkup = muatLingkup();   // dikirim bersamaan dengan fitur_saya (tidak saling bergantung)
   try { const r = await db.rpc('fitur_saya'); if (!r.error && Array.isArray(r.data) && r.data.length) { S.fitur = Object.fromEntries(r.data.map(x => [x.fitur, !!x.izin])); S.sql23 = true; } } catch (_) { }
   S.sql24 = !!(S.fitur && 'APEL' in S.fitur);
-  await muatLingkup();
+  await pLingkup;
 }
 
 // ---------- Lingkup anggaran PPTK (SQL 27): Admin menentukan PPTK melihat anggaran subbagiannya sendiri atau semua ----------
