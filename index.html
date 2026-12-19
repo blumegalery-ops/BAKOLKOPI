@@ -1205,6 +1205,10 @@ async function muatLingkup() {
     if (d) { S.lingkup = d.lingkup === 'SENDIRI' ? 'SENDIRI' : 'SEMUA'; S.subSaya = (d.sub_ids || []).map(Number); S.sql27 = true; }
   } catch (_) { }
 }
+// ---------- Pemeriksaan oleh PPTK (SQL 32): PPTK hanya memeriksa SPJ subbagiannya sendiri ----------
+const periksaSendiri = () => !!(S.profil && S.profil.peran === 'PPTK' && S.sql27);
+const subPeriksaBoleh = sub => !periksaSendiri() || (sub !== null && sub !== undefined && S.subSaya.includes(Number(sub)));
+const subPeriksa = () => (periksaSendiri() ? S.master.sub.filter(x => S.subSaya.includes(Number(x.id))) : S.master.sub);   // pilihan subbagian pada menu Pemeriksaan
 const namaSub = id => (S.master && S.master.sub_by && S.master.sub_by[id] ? S.master.sub_by[id].nama : '#' + id);
 const HAL_LINGKUP = ['dashboard', 'anggaran', 'rekening', 'kendali', 'a2'];
 function bannerLingkup(aktif) {   // catatan di atas halaman anggaran bagi PPTK yang dibatasi Admin
@@ -2938,10 +2942,25 @@ const subNm = id => S.master.sub_by[id]?.nama || ('#' + id);
 const pegNm = id => S.master.peg_by[id]?.nama || ('Pegawai #' + id);
 const tambahTm = (m, id, kode, teks) => { if (!m.has(id)) m.set(id, []); const a = m.get(id); if (!a.some(x => x.k === kode && x.t === teks)) a.push({ k: kode, t: teks }); };
 
+// ---------- pembatasan subbagian (PPTK) ----------
+// Catatan revisi milik subbagian lain disaring menurut SPJ yang dicatat: SPPD = kegiatan, A2 = A2, LEMBUR = id subbagian, BON = subbagian pegawai.
+function batasiCatatan(B, cat) {
+  if (!periksaSendiri() || !Array.isArray(cat)) return cat;
+  const idK = new Set((B.keg || []).map(k => k.id)), idA = new Set((B.a2 || []).map(a => a.id));
+  return cat.filter(c => c.jenis === 'SPPD' ? idK.has(c.ref_id) : c.jenis === 'A2' ? idA.has(c.ref_id) : c.jenis === 'LEMBUR' ? subPeriksaBoleh(c.ref_id) : subPeriksaBoleh(S.master.peg_by[c.ref_id]?.sub_bagian_id));
+}
+function batasiPeriksa(B) {
+  if (!periksaSendiri()) return B;
+  const saring = (a, fn) => (Array.isArray(a) ? a.filter(fn) : a), bySub = x => subPeriksaBoleh(x.sub_bagian_id), byPeg = x => subPeriksaBoleh(S.master.peg_by[x.pegawai_id]?.sub_bagian_id);
+  const o = { ...B, keg: saring(B.keg, bySub), lem: saring(B.lem, bySub), a2: saring(B.a2, bySub), rb: saring(B.rb, byPeg), bonBuku: saring(B.bonBuku, byPeg), rs: saring(B.rs, bySub), rsl: saring(B.rsl, bySub), pr: saring(B.pr, bySub) };
+  o.cat = batasiCatatan(o, B.cat);
+  return o;
+}
+
 // ---------- pengambilan data ----------
 async function ambilDataPeriksa(tahun) {
   const A2ok = punyaFitur('A2') || punyaFitur('ANGGARAN'), BONok = S.sql23 && punyaFitur('BON'), ANGok = punyaFitur('ANGGARAN');
-  const [keg, bt, gd, um, lem, a2, rb, bonBuku, rs, rsl, pr, cat] = await Promise.all([
+  const [keg0, bt, gd, um, lem0, a20, rb0, bonBuku0, rs0, rsl0, pr0, cat0] = await Promise.all([
     amanF(() => semuaBaris(() => db.from('kegiatan').select('id,jenis,acara,tgl_berangkat,tgl_kembali,status,dalam_revisi,sub_bagian_id,tgl_spj,dibuat_oleh,dibuat_pada,diajukan_pada,diverifikasi_pada,diubah_pada,peserta(nama_cetak,jumlah)').eq('tahun', tahun).order('id', { ascending: false }))),
     amanF(() => q(db.from('v_bentrok_peserta').select('*').order('mulai_bentrok').limit(1000))),
     amanF(() => q(db.from('v_spd_ganda').select('*').order('no_spd'))),
@@ -2953,6 +2972,7 @@ async function ambilDataPeriksa(tahun) {
     ANGok ? ambilPagu(tahun) : null, ANGok ? ambilPaguLembur(tahun) : null, ANGok ? ambilRekening(tahun) : null,
     amanF(() => semuaBaris(() => db.from('catatan_periksa').select('*').eq('tahun', tahun).order('id', { ascending: false })))
   ]);
+  const { keg, lem, a2, rb, bonBuku, rs, rsl, pr, cat } = batasiPeriksa({ keg: keg0, lem: lem0, a2: a20, rb: rb0, bonBuku: bonBuku0, rs: rs0, rsl: rsl0, pr: pr0, cat: cat0 });
   const idKembali = (keg || []).filter(k => k.status === 'DIKEMBALIKAN').map(k => k.id);
   const [ps, lbt] = await Promise.all([
     idKembali.length ? amanF(() => q(db.from('persetujuan').select('kegiatan_id,keputusan,catatan,peran,waktu').in('kegiatan_id', idKembali).order('waktu'))) : [],
@@ -3072,7 +3092,7 @@ function bangunItemPeriksa(D) {
 // ---------- halaman ----------
 const PK_BAWAAN = { mode: 'jalan', jenis: '', tm: '', st: '', sub: '', cari: '', batas: 100 };
 async function halPeriksa() {
-  kerangka('periksa', `<div class="row dash-h"><div><h1>Pemeriksaan SPJ</h1><p class="mut" style="margin:0">Semua SPJ yang sedang berjalan (SPPD, lembur, A2, dan bon), tahap, lama menunggu, temuan kesalahan, dan catatan revisi.</p></div><div id="pk-aksi" class="row" style="align-items:flex-end"></div></div><div id="isi" class="mut">Memuat…</div>`);
+  kerangka('periksa', `<div class="row dash-h"><div><h1>Pemeriksaan SPJ</h1><p class="mut" style="margin:0">${periksaSendiri() ? `SPJ yang sedang berjalan pada ${esc(kata('sub'))} Anda (SPPD, lembur, A2, dan bon), tahap, lama menunggu, temuan kesalahan, dan catatan revisi.` : 'Semua SPJ yang sedang berjalan (SPPD, lembur, A2, dan bon), tahap, lama menunggu, temuan kesalahan, dan catatan revisi.'}</p></div><div id="pk-aksi" class="row" style="align-items:flex-end"></div></div><div id="isi" class="mut">Memuat…</div>`);
   const tahun = S.tahun;
   $('#pk-aksi').innerHTML = `<div><label for="pk-th">Tahun</label><select id="pk-th">${[tahun - 1, tahun, tahun + 1].map(t => `<option ${t === tahun ? 'selected' : ''}>${t}</option>`).join('')}</select></div><button id="pk-xls" disabled>Unduh Excel</button>`;
   $('#pk-th').onchange = e => { S.tahun = +e.target.value; halPeriksa(); };
@@ -3085,7 +3105,7 @@ async function halPeriksa() {
   $('#isi').className = '';
   $('#isi').innerHTML = `<div id="pk-info"></div><div class="dg-kpi" id="pk-kpi"></div>
     <div class="card"><div class="row pk-f"><div><label for="pk-mode">Tampilkan</label><select id="pk-mode"><option value="jalan">SPJ yang sedang berjalan</option><option value="perhatian">Hanya yang ada temuan atau revisi</option><option value="semua">Semua SPJ (termasuk draft dan selesai)</option></select></div>
-      ${S.master.sub.length > 1 ? `<div><label for="pk-sub">${esc(kata('sub'))}</label><select id="pk-sub"><option value="">Semua</option>${S.master.sub.map(s => `<option value="${s.id}">${esc(s.nama)}</option>`).join('')}</select></div>` : ''}
+      ${subPeriksa().length > 1 ? `<div><label for="pk-sub">${esc(kata('sub'))}</label><select id="pk-sub"><option value="">Semua</option>${subPeriksa().map(s => `<option value="${s.id}">${esc(s.nama)}</option>`).join('')}</select></div>` : ''}
       <div style="flex:1;min-width:180px"><label for="pk-cari">Cari</label><input id="pk-cari" type="search" placeholder="Uraian, nomor, nama…" style="width:100%"></div></div>
       <div class="op-chip" id="pk-jenis" style="margin-top:10px"></div><div class="op-chip pk-tc" id="pk-tm" style="margin-top:8px"></div></div>
     <div class="card tbl"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Antrean SPJ ${tahun}</h2><span class="mut" id="pk-jml"></span></div><div id="pk-tab"></div></div><div id="pk-pagu"></div>`;
@@ -3093,7 +3113,10 @@ async function halPeriksa() {
   if (!S.sql26) info.push(SQL26_BELUM);
   const hilang = Object.entries(D.ada).filter(([, v]) => !v).map(([k]) => JENIS_SPJ[k]);
   if (hilang.length) info.push(`Tidak ditampilkan karena belum terpasang atau tidak ada akses: ${hilang.join(', ')}.`);
-  $('#pk-info').innerHTML = info.map(t => `<div class="warn" style="margin-bottom:10px">${esc(t)}</div>`).join('');
+  const bannerP = !periksaSendiri() ? '' : S.subSaya.length
+    ? `<div class="lingkup-info" role="note" style="margin-bottom:10px">Pemeriksaan dibatasi pada ${esc(kata('sub'))} Anda: <b>${esc(S.subSaya.map(namaSub).join(', '))}</b>. PPTK hanya dapat melihat dan memeriksa SPJ pada ${esc(kata('sub'))} tempatnya bertugas.</div>`
+    : `<div class="warn" role="note" style="margin-bottom:10px">Akun Anda belum tercatat sebagai PPTK pada ${esc(kata('sub'))} mana pun (Master data &gt; Pejabat), sehingga belum ada SPJ yang dapat diperiksa. Hubungi Admin.</div>`;
+  $('#pk-info').innerHTML = bannerP + info.map(t => `<div class="warn" style="margin-bottom:10px">${esc(t)}</div>`).join('');
   $('#pk-mode').value = f.mode; if ($('#pk-sub')) $('#pk-sub').value = f.sub; $('#pk-cari').value = f.cari;
 
   const cocokDasar = it => (!f.sub || String(it.sub) === String(f.sub)) && (!f.cari.trim() || [it.judul, it.ket, it.ref, JENIS_SPJ[it.jenis], ...it.tm.map(x => TMN[x.k][1])].join(' ').toLowerCase().includes(f.cari.trim().toLowerCase()));
@@ -3152,16 +3175,17 @@ async function halPeriksa() {
   }
   function isiDetail(it) {
     const el = $('#pk-d-' + idDom(it.key)); if (!el) return;
+    const bc = bolehCatat() && subPeriksaBoleh(it.sub);   // PPTK: hanya pada SPJ subbagiannya
     const tmH = it.tm.length ? `<ul class="pk-tl">${it.tm.map(x => `<li class="pk-${TMN[x.k][0]}"><b>${esc(TMN[x.k][1])}</b> ${esc(x.t)}</li>`).join('')}</ul>` : '<p class="mut" style="margin:0">Tidak ada temuan otomatis pada SPJ ini.</p>';
     const catH = it.cat.map(c => `<div class="pk-n"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge ${KELAS_CAT[c.status]}">${esc(NAMA_CAT[c.status])}</span><small class="mut">${waktuP(c.dibuat_pada)}${c.dibuat_oleh === S.user.id ? ' · oleh Anda' : ''}</small></div>
       <div class="pk-nt">${esc(c.catatan)}</div>${c.balasan ? `<div class="pk-nb"><b>Balasan:</b> ${esc(c.balasan)}</div>` : ''}
-      ${bolehCatat() ? `<div class="row" style="margin-top:6px">${c.status !== 'SELESAI' ? `<button data-s="${c.id}:SELESAI">${c.status === 'DIPERBAIKI' ? 'Terima, tandai selesai' : 'Tandai selesai'}</button>` : ''}${c.status !== 'TERBUKA' ? `<button data-s="${c.id}:TERBUKA">Buka lagi…</button>` : ''}${admin || (c.dibuat_oleh === S.user.id && c.status === 'TERBUKA') ? `<button class="bad" data-h="${c.id}">Hapus</button>` : ''}</div>` : ''}</div>`).join('');
+      ${bc ? `<div class="row" style="margin-top:6px">${c.status !== 'SELESAI' ? `<button data-s="${c.id}:SELESAI">${c.status === 'DIPERBAIKI' ? 'Terima, tandai selesai' : 'Tandai selesai'}</button>` : ''}${c.status !== 'TERBUKA' ? `<button data-s="${c.id}:TERBUKA">Buka lagi…</button>` : ''}${admin || (c.dibuat_oleh === S.user.id && c.status === 'TERBUKA') ? `<button class="bad" data-h="${c.id}">Hapus</button>` : ''}</div>` : ''}</div>`).join('');
     el.innerHTML = `<div class="pk-det"><div class="pk-cols"><div><h4>Temuan otomatis</h4>${tmH}</div>
-      <div><h4>Catatan revisi</h4>${catH || '<p class="mut" style="margin:0 0 6px">Belum ada catatan revisi.</p>'}${bolehCatat() ? `<textarea id="pk-ct-${idDom(it.key)}" maxlength="1000" rows="2" placeholder="Tulis bagian yang perlu direvisi oleh pembuat SPJ…"></textarea><div class="row" style="margin-top:6px"><button class="pri" data-c="1">Catat revisi</button></div>` : S.sql26 ? '' : `<p class="mut" style="margin:0">${esc(SQL26_BELUM)}</p>`}</div></div>
+      <div><h4>Catatan revisi</h4>${catH || '<p class="mut" style="margin:0 0 6px">Belum ada catatan revisi.</p>'}${bc ? `<textarea id="pk-ct-${idDom(it.key)}" maxlength="1000" rows="2" placeholder="Tulis bagian yang perlu direvisi oleh pembuat SPJ…"></textarea><div class="row" style="margin-top:6px"><button class="pri" data-c="1">Catat revisi</button></div>` : S.sql26 ? '' : `<p class="mut" style="margin:0">${esc(SQL26_BELUM)}</p>`}</div></div>
       ${it.k ? '<div id="pk-j-' + it.ref + '" class="pk-jj"><span class="mut">Memuat jejak…</span></div>' : ''}
       ${it.k ? '' : `<div class="row" style="margin-top:8px"><a class="btn" href="${esc(it.href)}" data-go="${esc(it.key)}">${esc(it.buka)}</a></div>`}</div>`;
     el.querySelectorAll('[data-go]').forEach(a => a.onclick = e => aksiBuka(e, it));
-    const ulang = async () => { const c = await amanF(() => semuaBaris(() => db.from('catatan_periksa').select('*').eq('tahun', tahun).order('id', { ascending: false }))); if (c) D.cat = c; items = bangunItemPeriksa(D); gambar(); };
+    const ulang = async () => { const c = await amanF(() => semuaBaris(() => db.from('catatan_periksa').select('*').eq('tahun', tahun).order('id', { ascending: false }))); if (c) D.cat = batasiCatatan(D, c); items = bangunItemPeriksa(D); gambar(); };
     const jalan = async (fn, ok) => { const r = await aksi(async () => { await fn(); return true; }, ok); if (r) await ulang(); };
     const tb = el.querySelector('[data-c]');
     if (tb) tb.onclick = () => { const t = $('#pk-ct-' + idDom(it.key)).value.trim(); if (!t) return galat({ message: 'Tulis catatan revisinya terlebih dahulu.' }); jalan(() => q(db.rpc('buat_catatan_periksa', { p_tahun: tahun, p_jenis: it.jenis, p_ref: it.ref, p_bulan: it.bulan || 0, p_catatan: t })), 'Catatan revisi dikirim'); };
