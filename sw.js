@@ -1,6 +1,6 @@
 /* Service worker: aplikasi tetap terbuka cepat dan halaman utama tersedia saat sinyal buruk.
    Data (Supabase) TIDAK pernah disimpan di sini; permintaan ke server data selalu langsung ke jaringan.
-   Halaman utama diambil dari jaringan lebih dulu, sehingga pembaruan index.html langsung terpakai; bila jaringan lambat dipakai salinan tersimpan.
+   Halaman utama selalu diambil dari jaringan lebih dulu, sehingga pembaruan index.html langsung terpakai.
    Bila Anda mengubah daftar ASET di bawah, naikkan nomor VERSI agar cadangan lama diganti. */
 const VERSI = 'sppd-20261219i';
 const ASET = ['./', 'index.html', 'manifest.webmanifest',
@@ -16,19 +16,8 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;           // server data dan CDN: langsung ke jaringan
   if (r.mode === 'navigate' || u.pathname.endsWith('/index.html') || u.pathname.endsWith('/')) {   // halaman utama: jaringan dulu
-    // Bila jaringan lambat (lebih dari 2,5 detik), tampilkan salinan tersimpan lebih dulu agar aplikasi tidak menggantung;
-    // unduhan tetap berjalan di belakang dan dipakai pada pembukaan berikutnya.
-    e.respondWith((async () => {
-      const cadangan = () => caches.match('index.html').then(m => m || caches.match('./'));
-      const jaringan = fetch(r).then(res => { if (res.ok) { const salin = res.clone(); caches.open(VERSI).then(c => c.put('index.html', salin)); } return res; });
-      jaringan.catch(() => { });
-      e.waitUntil(jaringan.catch(() => { }));
-      try {
-        const lebih = await Promise.race([jaringan, new Promise(ok => setTimeout(() => ok(null), 2500))]);
-        if (lebih) return lebih;
-        return (await cadangan()) || await jaringan;
-      } catch (_) { return (await cadangan()) || Response.error(); }
-    })());
+    e.respondWith(fetch(r).then(res => { const salin = res.clone(); caches.open(VERSI).then(c => c.put('index.html', salin)); return res; })
+      .catch(() => caches.match('index.html').then(m => m || caches.match('./'))));
     return;
   }
   if (u.pathname.endsWith('/manifest.webmanifest')) {   // nama/ikon aplikasi: jaringan dulu agar perubahan langsung terpakai
