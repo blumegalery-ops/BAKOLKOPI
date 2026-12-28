@@ -524,8 +524,8 @@ const ISTILAH_BAWAAN = {
   pptk:         ['PPTK', 'Sebutan PPTK pada kuitansi lembur. Contoh: PPTK, Pejabat Pelaksana Teknis Kegiatan.'],
   bendahara:    ['Bendahara Pengeluaran Pembantu', 'Sebutan bendahara pada kuitansi dan rekap lembur.'],
   terima_dari:  ['Kuasa Pengguna Anggaran Bagian Prokompim Setda', 'Isian "Sudah terima dari" pada kuitansi lembur.'],
-  unit_kop:     ['BAGIAN PROTOKOL DAN KOMUNIKASI PIMPINAN', 'Baris nama unit pada kop Surat Perintah Lembur (huruf besar).'],
-  unit_lengkap: ['BAGIAN PROTOKOL DAN KOMUNIKASI PIMPINAN SETDA KAB. BATANG', 'Nama unit lengkap pada judul rekap lembur ("PADA ...", huruf besar).'],
+  unit_kop:     ['BAGIAN UMUM', 'Baris nama unit pada kop Surat Perintah Lembur (huruf besar).'],
+  unit_lengkap: ['BAGIAN UMUM SETDA KAB. BATANG', 'Nama unit lengkap pada judul rekap lembur ("PADA ...", huruf besar).'],
   ttd_kpa:      ['Kepala Bagian Protokol dan Komunikasi|Pimpinan Setda Kab. Batang', 'Jabatan Kuasa Pengguna Anggaran pada tanda tangan dokumen lembur. Tanda | = ganti baris.']
 };
 // ISTILAH_BAWAAN>>
@@ -3982,13 +3982,13 @@ function rekapRPD(D, pjSPJ) {
   const tj = tujuan.map(t => t.nama).join(', ');
   const tglRow = rentangPad(k.tgl_berangkat, k.tgl_kembali);   // judul & baris: tanggal berangkat–kembali (satu tanggal bila sama); tanggal SPJ hanya di tanda tangan
   const nb = lain ? 5 : 4, wBiaya = lain ? 9.5 : 10.5, wNama = 100 - (4 + 16 + 6 + 12) - nb * wBiaya;
-  return `<section class="kertas arial rek"><div class="rk-judul">REKAP RINCIAN PERJALANAN DINAS (SPD) ${luar ? 'LUAR DAERAH' : 'DALAM DAERAH'}<br>${esc(tglRow)}<br>BAGIAN PROTOKOL DAN KOMUNIKASI PIMPINAN SETDA KAB. BATANG</div>
+  return `<section class="kertas arial rek"><div class="rk-judul">REKAP RINCIAN PERJALANAN DINAS (SPD) ${luar ? 'LUAR DAERAH' : 'DALAM DAERAH'}<br>${esc(tglRow)}<br>BAGIAN UMUM SETDA KAB. BATANG</div>
   <table class="g rk"><colgroup><col style="width:4%"><col style="width:16%"><col style="width:${wNama}%"><col style="width:6%"><col style="width:12%">${('<col style="width:' + wBiaya + '%">').repeat(nb)}</colgroup>
    <thead><tr><th rowspan="2">NO.</th><th rowspan="2">TANGGAL</th><th rowspan="2">N A M A</th><th rowspan="2">GOL</th><th rowspan="2">TUJUAN DAERAH</th><th colspan="${nb}">PERINCIAN BIAYA</th></tr>
    <tr><th>UANG HARIAN</th><th>TRANSPORT</th><th>PENGINAPAN</th>${lain ? '<th>LAINNYA</th>' : ''}<th>JUMLAH</th></tr></thead><tbody>
    ${ps.map((p, i) => `<tr><td class="c">${i + 1}</td><td class="c">${esc(tglRow)}</td><td>${esc(p.nama_cetak)}</td><td class="c">${esc(p.golongan_cetak || '-')}</td><td class="c">${esc(tj)}</td><td class="n">${rp0(+p.harian)}</td><td class="n">${rp0(+p.transport)}</td><td class="n">${rp0(+p.inap)}</td>${lain ? `<td class="n">${rp0(lainnya(p))}</td>` : ''}<td class="n">${rp0(jumlahPeserta(p))}</td></tr>`).join('')}
    <tr class="rk-tot"><td colspan="5" class="n">JUMLAH</td><td class="n">${rp0(tot.h)}</td><td class="n">${rp0(tot.t)}</td><td class="n">${rp0(tot.i)}</td>${lain ? `<td class="n">${rp0(tot.l)}</td>` : ''}<td class="n">${rp0(tot.j)}</td></tr></tbody></table>
-  <table class="rk-ttd"><tr><td><div class="rk-jb">Mengetahui :<br>KABAG. PROTOKOL DAN KOMUNIKASI PIMPINAN<br>SETDA KAB. BATANG</div><div class="rk-ruang"></div><b><u>${esc(pjSPJ.KPA?.nama || '…')}</u></b><br>NIP.${esc(pjSPJ.KPA?.nip || '')}</td>
+  <table class="rk-ttd"><tr><td><div class="rk-jb">Mengetahui :<br>KABAG. UMUM<br>SETDA KAB. BATANG</div><div class="rk-ruang"></div><b><u>${esc(pjSPJ.KPA?.nama || '…')}</u></b><br>NIP.${esc(pjSPJ.KPA?.nip || '')}</td>
    <td><div class="rk-jb">Batang, ${tglPad(tglSPJ(k))}<br>BENDAHARA PENGELUARAN PEMBANTU<br>&nbsp;</div><div class="rk-ruang"></div><b><u>${esc(pjSPJ.BENDAHARA?.nama || '…')}</u></b><br>NIP.${esc(pjSPJ.BENDAHARA?.nip || '')}</td></tr></table></section>`;
 }
 
