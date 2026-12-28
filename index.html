@@ -4441,7 +4441,7 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG4AAACJCAYAAADNGg3B
 const TEKS = {
   lapor_kabag: 'Kepala Bagian Prokompim Setda Kab.Batang',
   lapor_sekda: 'PJ. Sekretaris Daerah',          // ubah di sini bila jabatan berganti (mis. "Sekretaris Daerah")
-  kpa_label: 'Kepala Bagian Prokompim Setda Kab. Batang',
+  kpa_label: 'Kepala Bagian Umum Setda Kab. Batang',
   skpd: 'Bagian Prokompim Setda Kabupaten Batang'
 };
 const ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
@@ -4512,7 +4512,7 @@ function suratTugas(D) {
   const pj = sekda ? pjST.ASISTEN_ADM_UMUM : pjST.KPA;
   const ttd = sekda
     ? `An. SEKRETARIS DAERAH<br>ASISTEN ADMINISTRASI UMUM<br>KABUPATEN BATANG`
-    : `KEPALA BAGIAN PROKOMPIM<br>SEKRETARIAT DAERAH KABUPATEN BATANG`;
+    : `KEPALA BAGIAN UMUM<br>SEKRETARIAT DAERAH KABUPATEN BATANG`;
   return `<section class="kertas st">
   <h2 class="jdl" style="margin-bottom:2px">SURAT TUGAS</h2><p style="text-align:center;margin-top:0">Nomor : ${esc(nomorST(k))}</p>
   <table class="f"><tr><td class="l">Dasar</td><td class="t">:</td><td>${esc(dasar)}</td></tr></table>
@@ -4554,7 +4554,7 @@ function spdDepan(D, p, pengikut, offset) {
   <table class="no-spd"><tr><td>Lembar ke</td><td>:</td><td></td></tr><tr><td>Kode</td><td>:</td><td>000.1.2.3</td></tr><tr><td>Nomor</td><td>:</td><td>${nom}</td></tr></table>
   <h3 class="jdl">SURAT PERJALANAN DINAS (SPD)</h3>
   <table class="g">
-   <tr><td class="n">1</td><td class="a">Kuasa Pengguna Anggaran</td><td colspan="2">${esc(TEKS.kpa_label)},</td></tr>
+   <tr><td class="n">1</td><td class="a">Kuasa Pengguna Anggaran</td><td colspan="2">${ab('Kepala Bagian Umum Setda Batang', ))},</td></tr>
    <tr><td class="n">2</td><td class="a">Nama Kepala Daerah/ Wakil Kepala Daerah/ Pimpinan DPRD/ Anggota DPRD/ Nama Pegawai ASN dan NIP/ Pihak Lain yang melaksanakan perjalan dinas</td><td colspan="2">${esc(p.nama_cetak)}<br>NIP. ${esc(nonasn ? '-' : nipTeks(p.nip_cetak))}</td></tr>
    <tr><td class="n" rowspan="3">3</td><td class="a">a. Pangkat dan Golongan</td><td colspan="2">${ab('a', esc(teksPangkat))}</td></tr>
    <tr><td class="a">b. Jabatan/ Instansi</td><td colspan="2">${ab('b', esc(p.jabatan_cetak || ''))}</td></tr>
@@ -4595,7 +4595,7 @@ function spdBelakang(D) {
   };
   return `<section class="kertas spd belakang"><table class="g bl">
    <tr><td>&nbsp;</td><td>I. Berangkat Dari &nbsp;&nbsp;&nbsp;&nbsp;: Batang<br>&nbsp;&nbsp;&nbsp;(Tempat Kedudukan)<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${esc(tj)}<br>Pada Tanggal &nbsp;&nbsp;&nbsp;&nbsp;: ${tglP(k.tgl_berangkat)}
-     <p class="c">Kepala Bagian Prokompim Setda Kab. Batang,</p><div class="ruang"></div><p class="c"><b><u>${esc(kpa?.nama || '…')}</u></b><br>NIP.${esc(kpa?.nip || '')}</p></td></tr>
+     <p class="c">Kepala Bagian Umum Setda Kab. Batang,</p><div class="ruang"></div><p class="c"><b><u>${esc(kpa?.nama || '…')}</u></b><br>NIP.${esc(kpa?.nip || '')}</p></td></tr>
    ${blok(`II.Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${luar && !banyak ? '' : esc(tj)}<br>Pada Tanggal &nbsp;: ${luar ? '' : tglP(k.tgl_berangkat)}<br>Kepala &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:${ttdCamat}`,
      `Berangkat Dari &nbsp;: ${luar && !banyak ? '' : esc(tj)}<br>Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${banyak ? esc(tujuan[1].nama) : (luar ? '' : 'Batang')}<br>Pada Tanggal &nbsp;&nbsp;: ${banyak || luar ? '' : tglP(k.tgl_kembali)}<br>Kepala:${ttdCamat}`)}
    ${kosong('III', 1)}${kosong('IV', 2)}${kosong('V', 3)}
@@ -4832,13 +4832,13 @@ function rekapRPD(D, pjSPJ) {
   const tj = tujuan.map(t => t.nama).join(', ');
   const tglRow = rentangPad(k.tgl_berangkat, k.tgl_kembali);   // judul & baris: tanggal berangkat–kembali (satu tanggal bila sama); tanggal SPJ hanya di tanda tangan
   const nb = lain ? 5 : 4, wBiaya = lain ? 9.5 : 10.5, wNama = 100 - (4 + 16 + 6 + 12) - nb * wBiaya;
-  return `<section class="kertas arial rek"><div class="rk-judul">REKAP RINCIAN PERJALANAN DINAS (SPD) ${luar ? 'LUAR DAERAH' : 'DALAM DAERAH'}<br>${esc(tglRow)}<br>BAGIAN PROTOKOL DAN KOMUNIKASI PIMPINAN SETDA KAB. BATANG</div>
+  return `<section class="kertas arial rek"><div class="rk-judul">REKAP RINCIAN PERJALANAN DINAS (SPD) ${luar ? 'LUAR DAERAH' : 'DALAM DAERAH'}<br>${esc(tglRow)}<br>BAGIAN UMUM SETDA KAB. BATANG</div>
   <table class="g rk"><colgroup><col style="width:4%"><col style="width:16%"><col style="width:${wNama}%"><col style="width:6%"><col style="width:12%">${('<col style="width:' + wBiaya + '%">').repeat(nb)}</colgroup>
    <thead><tr><th rowspan="2">NO.</th><th rowspan="2">TANGGAL</th><th rowspan="2">N A M A</th><th rowspan="2">GOL</th><th rowspan="2">TUJUAN DAERAH</th><th colspan="${nb}">PERINCIAN BIAYA</th></tr>
    <tr><th>UANG HARIAN</th><th>TRANSPORT</th><th>PENGINAPAN</th>${lain ? '<th>LAINNYA</th>' : ''}<th>JUMLAH</th></tr></thead><tbody>
    ${ps.map((p, i) => `<tr><td class="c">${i + 1}</td><td class="c">${esc(tglRow)}</td><td>${esc(p.nama_cetak)}</td><td class="c">${esc(p.golongan_cetak || '-')}</td><td class="c">${esc(tj)}</td><td class="n">${rp0(+p.harian)}</td><td class="n">${rp0(+p.transport)}</td><td class="n">${rp0(+p.inap)}</td>${lain ? `<td class="n">${rp0(lainnya(p))}</td>` : ''}<td class="n">${rp0(jumlahPeserta(p))}</td></tr>`).join('')}
    <tr class="rk-tot"><td colspan="5" class="n">JUMLAH</td><td class="n">${rp0(tot.h)}</td><td class="n">${rp0(tot.t)}</td><td class="n">${rp0(tot.i)}</td>${lain ? `<td class="n">${rp0(tot.l)}</td>` : ''}<td class="n">${rp0(tot.j)}</td></tr></tbody></table>
-  <table class="rk-ttd"><tr><td><div class="rk-jb">Mengetahui :<br>KABAG. PROTOKOL DAN KOMUNIKASI PIMPINAN<br>SETDA KAB. BATANG</div><div class="rk-ruang"></div><b><u>${esc(pjSPJ.KPA?.nama || '…')}</u></b><br>NIP.${esc(pjSPJ.KPA?.nip || '')}</td>
+  <table class="rk-ttd"><tr><td><div class="rk-jb">Mengetahui :<br>KEPALA BAGIAN UMUM <br>SETDA KAB. BATANG</div><div class="rk-ruang"></div><b><u>${esc(pjSPJ.KPA?.nama || '…')}</u></b><br>NIP.${esc(pjSPJ.KPA?.nip || '')}</td>
    <td><div class="rk-jb">Batang, ${tglPad(tglSPJ(k))}<br>BENDAHARA PENGELUARAN PEMBANTU<br>&nbsp;</div><div class="rk-ruang"></div><b><u>${esc(pjSPJ.BENDAHARA?.nama || '…')}</u></b><br>NIP.${esc(pjSPJ.BENDAHARA?.nip || '')}</td></tr></table></section>`;
 }
 
@@ -4853,8 +4853,8 @@ function defaultLaporan(D) {
   const kabag = !!p1?.is_kabag_cetak;
   const hari = hariNama(k.tgl_berangkat);
   return {
-    tgl_nota: k.tgl_kembali, kepada: kabag ? 'Asisten III Setda Kabupaten Batang' : 'Kepala Bagian Prokompim Setda Kabupaten Batang',
-    dari_sebutan: p1?.sebutan_laporan_cetak || (kabag ? 'Kepala Bagian Prokompim Setda Kab. Batang' : (p1?.jabatan_cetak || '')),
+    tgl_nota: k.tgl_kembali, kepada: kabag ? 'Asisten III Setda Kabupaten Batang' : 'Kepala Bagian Umum Setda Kabupaten Batang',
+    dari_sebutan: p1?.sebutan_laporan_cetak || (kabag ? 'Kepala Bagian Umum Setda Kab. Batang' : (p1?.jabatan_cetak || '')),
     perihal: 'Laporan Kegiatan ' + k.acara, latar_belakang: '', tugas: [], narasi: '', status: 'DRAFT',
     agenda: [{ label: '', judul: '', waktu_teks: `${hari}, ${rentangTgl(k.tgl_berangkat, k.tgl_kembali)}${k.jam_mulai ? ' pukul ' + jamTeks(k.jam_mulai, k.jam_selesai) : ''}`, tempat: k.tempat_surat || tujuan.map(t => t.nama).join(', '), peserta_teks: '', rangkaian: [] }]
   };
@@ -4911,7 +4911,7 @@ async function halLaporan(id) {
 function notaDinas(D, lap, ag) {
   const { k, ps } = D; const p1 = ps[0];
   const sebut = lap.dari_sebutan || '';
-  const ttd = /^Kepala Bagian Prokompim/i.test(sebut) ? 'Kepala<br>Bagian Prokompim<br>Setda Kab. Batang' : `${esc(sebut)}<br>Bagian Prokompim<br>Setda Kab. Batang`;
+  const ttd = /^Kepala Bagian Umum/i.test(sebut) ? 'Kepala<br>Bagian Umum<br>Setda Kab. Batang' : `${esc(sebut)}<br>Bagian Umum<br>Setda Kab. Batang`;
   let no = 0; const bagian = [];
   if (lap.latar_belakang) bagian.push(`<p><b>${++no}. Latar Belakang</b></p><p class="j">${esc(lap.latar_belakang).replace(/\n/g, '<br>')}</p>`);
   if (ag.length) bagian.push(`<p><b>${++no}. Pelaksanaan Kegiatan</b></p>${ag.map(a => `${a.label ? `<p><b>${esc(a.label)}.${a.judul ? ' ' + esc(a.judul) : ''}</b></p>` : (a.judul ? `<p><b>${esc(a.judul)}</b></p>` : '')}
