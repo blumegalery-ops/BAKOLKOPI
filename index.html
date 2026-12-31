@@ -4101,11 +4101,15 @@ async function rkaProses(sub, file, panel, tahunHalaman, gabHalaman) {
   const hari = hariIni(), tglAwal = tglMaks && tglMaks > hari ? tglMaks : hari;
   const sama = h.rekening.filter(r => banding(r.kode, r.jumlah).label === 'Sama').length, baru = h.rekening.filter(r => banding(r.kode, r.jumlah).label === 'Baru').length;
   const ubah = h.rekening.filter(r => ['Naik', 'Turun'].includes(banding(r.kode, r.jumlah).label)).length, nol = h.rekening.filter(r => banding(r.kode, r.jumlah).label === 'Rp 0, dilewati').length;
-  const adaGalat = !h.ok, kembar = !!(sudahAda && sudahAda.length);
+  // Berkas yang sama persis hanya ditolak bila tidak ada lagi yang perlu diterapkan; setelah pagu direset atau diubah, berkas itu boleh diterapkan lagi.
+  const mu0 = rkaMuatan(h, { tahun, sub_bagian_id: sub, nama_berkas: file.name, sha256: sha, tanggal: hari, keterangan: '-' });
+  const klSama = !!kl0 && Object.keys(mu0.klasifikasi).every(k => String(kl0[k] ?? '').trim() === String(mu0.klasifikasi[k] ?? '').trim());
+  const pernah = !!(sudahAda && sudahAda.length), adaGalat = !h.ok, kembar = pernah && baru === 0 && ubah === 0 && klSama;
   panel.innerHTML = `<div class="card rka-pv"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Pratinjau · ${esc(namaSub)}</h2><button id="rka-batal">Tutup</button></div>
     <p class="mut" style="margin:4px 0 10px">${esc(file.name)} · ${h.ringkas.halaman} halaman · ${h.ringkas.rekening} kode rekening, ${h.ringkas.komponen} komponen, ${h.ringkas.baris} baris rincian · tahun anggaran <b>${tahun}</b>${H.tahap ? ' · ' + esc(H.tahap) : ''}${H.dicetak ? ' · dicetak ' + esc(H.dicetak) : ''}</p>
     ${tahun !== tahunHalaman ? `<div class="warn">Tahun pada berkas (<b>${tahun}</b>) berbeda dengan tahun yang sedang dibuka (${tahunHalaman}). Data disimpan ke tahun <b>${tahun}</b>, sesuai berkas.</div>` : ''}
-    ${kembar ? `<div class="warn">Berkas yang sama persis sudah pernah diunggah untuk ${esc(namaSub)} (${tgl(String(sudahAda[0].diunggah_pada).slice(0, 10))}). Tidak ada yang perlu disimpan lagi.</div>` : ''}
+    ${kembar ? `<div class="warn">Berkas yang sama persis sudah pernah diunggah untuk ${esc(namaSub)} (${tgl(String(sudahAda[0].diunggah_pada).slice(0, 10))}), dan pagu serta jenjang kegiatan yang tercatat sudah sesuai isinya. Tidak ada yang perlu disimpan lagi.</div>` : ''}
+    ${pernah && !kembar ? `<div class="mut" style="margin:0 0 8px">Berkas yang sama persis pernah diunggah untuk ${esc(namaSub)} (${tgl(String(sudahAda[0].diunggah_pada).slice(0, 10))}), tetapi pagu atau jenjang yang tercatat sekarang berbeda dengan isinya (misalnya setelah reset), sehingga dapat diterapkan lagi.</div>` : ''}
     <div class="dg-kpi" style="margin-top:0">${tileD('Total RKA', esc(rp(h.total)), `Alokasi ${tahun} pada berkas: ${H.alokasi && H.alokasi[tahun] !== undefined && H.alokasi[tahun] !== null ? esc(rp(H.alokasi[tahun])) : '–'}`)}${tileD('Pagu baru', baru, 'kode rekening belum berpagu')}${tileD('Pagu berubah', ubah, 'naik atau turun dari pagu berlaku')}${tileD('Pagu sama', sama, nol ? nol + ' rekening Rp 0 dilewati' : 'tidak diubah')}</div>
     <h3 style="margin:10px 0 6px;font-size:14px">Pemeriksaan kecocokan</h3>${rkaCekHtml(h.cek)}
     ${adaGalat ? `<div class="warn"><b>Belum dapat disimpan.</b> ${esc(h.galat)} Bila berkas ini asli dari SIPD-RI, unduh ulang cetakannya; bila tetap tidak cocok, kirim berkas ini kepada pengembang.</div>` : ''}
@@ -7150,8 +7154,8 @@ const RESET_JENIS = {
     hapus: 'Semua catatan Buku Bon (bon dan setoran) beserta mutasi kasnya, serta mutasi Cashflow yang dicatat manual (saldo awal, UP, GU, TU, tarik tunai, dan lain-lain), dan catatan pemeriksaan jenis bon.',
     tetap: 'A2 beserta mutasi kas otomatisnya (A2 yang dibayar dari bon tetap ada), SPPD, lembur, pagu, master data, dan akun pengguna.', angka: j => `${rpAdm(j.bon_buku)} catatan bon, ${rpAdm(j.kas_buku)} mutasi kas` },
   pagu: { fn: 'reset_pagu', kata: 'RESET PAGU', judul: 'Reset pagu anggaran', perlu28: true,
-    hapus: 'Semua pagu DIPA perjalanan dinas, pagu DIPA lembur, dan pagu per kode rekening (termasuk riwayat perubahan anggaran).',
-    tetap: 'Realisasi (SPPD, lembur, A2), master data, dan akun pengguna. Pagu perlu diinput ulang di menu Anggaran dan Pagu rekening.', angka: j => `${rpAdm(j.pagu)} pagu SPPD, ${rpAdm(j.pagu_lembur)} pagu lembur, ${rpAdm(j.pagu_rekening)} pagu rekening` },
+    hapus: 'Semua pagu DIPA perjalanan dinas, pagu DIPA lembur, dan pagu per kode rekening (termasuk riwayat perubahan anggaran), serta riwayat unggahan RKA di menu Upload RKA.',
+    tetap: 'Realisasi (SPPD, lembur, A2), master data (termasuk jenjang kegiatan dan kode rekening), dan akun pengguna. Pagu dapat diisi ulang lewat menu Upload RKA, Anggaran, atau Pagu rekening.', angka: j => `${rpAdm(j.pagu)} pagu SPPD, ${rpAdm(j.pagu_lembur)} pagu lembur, ${rpAdm(j.pagu_rekening)} pagu rekening${j.rka_dokumen !== undefined ? ', ' + rpAdm(j.rka_dokumen) + ' riwayat unggahan RKA' : ''}` },
   pendukung: { fn: 'reset_pendukung', kata: 'RESET PENDUKUNG', judul: 'Reset apel, indikator kinerja, dan dokumen', perlu28: true,
     hapus: 'Semua catatan kehadiran apel, indikator kinerja beserta capaian bulanannya, dan daftar dokumen (tautan).',
     tetap: 'SPPD, lembur, keuangan, master data, dan akun pengguna.', angka: j => `${rpAdm(j.apel)} catatan apel, ${rpAdm(j.kinerja_indikator)} indikator, ${rpAdm(j.dokumen)} dokumen` },
@@ -7161,7 +7165,7 @@ const RESET_JENIS = {
 };
 const STAT_GRUP = () => [
   ['SPPD dan lembur', [['kegiatan', 'SPPD'], ['peserta', 'Peserta SPPD'], ['uang_muka', 'Uang muka SPPD'], ['lembur', 'Kegiatan lembur'], ['lembur_peserta', 'Peserta lembur']]],
-  ['Keuangan', [['a2', 'A2'], ['pagu_rekening', 'Pagu rekening'], ['pagu', 'Pagu DIPA SPPD'], ['pagu_lembur', 'Pagu lembur'], ['bon_buku', 'Catatan Buku Bon'], ['kas_buku', 'Mutasi Cashflow']]],
+  ['Keuangan', [['a2', 'A2'], ['pagu_rekening', 'Pagu rekening'], ['rka_dokumen', 'Riwayat unggah RKA'], ['pagu', 'Pagu DIPA SPPD'], ['pagu_lembur', 'Pagu lembur'], ['bon_buku', 'Catatan Buku Bon'], ['kas_buku', 'Mutasi Cashflow']]],
   ['Pendukung', [['apel', 'Catatan apel'], ['kinerja_indikator', 'Indikator kinerja'], ['kinerja_capaian', 'Capaian bulanan'], ['dokumen', 'Dokumen'], ['catatan_periksa', 'Catatan pemeriksaan']]],
   ['Master data dan akun', [['pegawai', 'Pegawai'], ['pejabat', 'Pejabat'], ['sub_bagian', kata('sub')], ['rekening', 'Kode rekening ' + kataK('sub')], ['kendaraan', 'Kendaraan'], ['tujuan', 'Tujuan'], ['tarif_harian', 'Tarif harian'], ['pengguna', 'Akun pengguna']]]];
 const statHtml = R => STAT_GRUP().map(([g, ks]) => {
