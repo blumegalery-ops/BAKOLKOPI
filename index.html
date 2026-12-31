@@ -553,6 +553,38 @@ tr.kd-sk td{background:var(--chip);border-top:2px solid var(--line)}
 .og-u td{border:0;padding:3px 0}
 .og-u td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);margin-top:6px}
 }
+/* ---- Upload RKA ---- */
+.rka-cek{list-style:none;margin:0;padding:0}
+.rka-cek li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px;padding:3px 0;align-items:start;font-size:13.5px}
+.rka-cek li b{display:block;text-align:center;border-radius:50%;width:19px;height:19px;line-height:19px;font-size:12px;margin-top:1px}
+.rka-cek li.ok b{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.rka-cek li.peringatan b{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.rka-cek li.galat b{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.rka-cek li.galat span{color:var(--bad);font-weight:600}
+.badge.rka-baru{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.badge.rka-naik{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri)}
+.badge.rka-turun{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.rka-sukses{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.rka-cara{margin:8px 0 0;font-size:13px}.rka-cara summary{cursor:pointer;color:var(--tl,var(--pri))}.rka-cara ol{margin:6px 0 0;padding-left:20px}.rka-cara li{margin:3px 0}
+.rka-pv h3{font-weight:600}
+table.rka-id td.k{color:var(--mut);white-space:nowrap}
+table.rka-t td.k{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.rka-rinci[hidden]{display:none!important}
+tr.rka-rinci td{background:var(--chip);padding:10px 12px!important}
+.rka-r{font-size:13px}.rka-b{margin:0 0 10px}.rka-b:last-child{margin-bottom:0}
+.rka-bh{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:4px}
+.rka-kh{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-top:6px}
+.rka-p{display:grid;grid-template-columns:minmax(0,1fr) auto 110px;gap:4px 12px;padding:2px 0 2px 14px;color:var(--ink)}
+.rka-p .u i{font-style:normal;color:var(--mut)}.rka-p .h{color:var(--mut);white-space:nowrap}.rka-p .j{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:720px){
+ .rka-p{grid-template-columns:minmax(0,1fr) auto}.rka-p .h{grid-column:1;white-space:normal;font-size:12px}.rka-p .j{grid-column:2;grid-row:1/3;align-self:center}
+ table.a2t.kartu-m.rka-t tr.rka-rinci td{grid-column:1/-1}
+ table.a2t.kartu-m.rka-id td.k{grid-column:1/-1}
+}
+#rka-panel,#rka-panel p,#rka-panel td,#isi .tbl td{overflow-wrap:anywhere}
+td.akr{white-space:nowrap;text-align:right}
+td.akr button{white-space:nowrap;display:inline-block;margin:2px 0 2px 6px}
+@media (max-width:760px){td.akr{white-space:normal;text-align:left}td.akr button{margin:2px 6px 2px 0}}
 </style>
 </head>
 <body>
@@ -1052,6 +1084,7 @@ const IKON = {
   rekap: '<path d="M4 20V11M10 20V4M16 20v-6M2.5 20h19"/>',
   a2: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   rekening: '<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18" cy="17" r="3"/>',
+  rka: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 17v-6M9.2 13.6L12 10.8l2.8 2.8"/>',
   anggaran: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/>',
   bon: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6"/>',
   cashflow: '<path d="M3 17l5.5-5.5 4 4L21 7M15 7h6v6"/>',
@@ -1075,7 +1108,7 @@ function daftarMenu() {
   const m = [['dashboard', 'Dashboard'], ['kegiatan', 'Kegiatan'], ['lembur', 'Lembur']], t = [];
   if (punyaFitur('A2') || bolehA2()) t.push(['a2', 'A2 (Kuitansi)']);
   if (punyaFitur('REKAP')) t.push(['rekap', 'Rekap']);
-  if (punyaFitur('ANGGARAN')) t.push(['anggaran', 'Anggaran'], ['rekening', 'Pagu rekening'], ['kendali', 'Tabel Kendali']);
+  if (punyaFitur('ANGGARAN')) t.push(['anggaran', 'Anggaran'], ['rekening', 'Pagu rekening'], ['rka', 'Upload RKA'], ['kendali', 'Tabel Kendali']);
   if (punyaFitur('BON')) t.push(['bon', 'Buku Bon'], ['cashflow', 'Cashflow']);
   if (punyaFitur('PERIKSA')) t.push(['periksa', 'Pemeriksaan']);
   t.push(['jaldin', 'Jadwal Jaldin']);
@@ -1149,10 +1182,11 @@ function rute() {
     if (b === 'spj') return punyaFitur('SPJ_LEMBUR') ? halSPJLembur() : halLembur();
     return halLembur();
   }
-  const FITUR_RUTE = { a2: 'A2', rekening: 'ANGGARAN', kendali: 'ANGGARAN', anggaran: 'ANGGARAN', rekap: 'REKAP', bon: 'BON', cashflow: 'BON', periksa: 'PERIKSA' }, LIHAT_RUTE = { apel: 'APEL', kinerja: 'KINERJA', dokumen: 'DOKUMEN' };
+  const FITUR_RUTE = { a2: 'A2', rekening: 'ANGGARAN', rka: 'ANGGARAN', kendali: 'ANGGARAN', anggaran: 'ANGGARAN', rekap: 'REKAP', bon: 'BON', cashflow: 'BON', periksa: 'PERIKSA' }, LIHAT_RUTE = { apel: 'APEL', kinerja: 'KINERJA', dokumen: 'DOKUMEN' };
   if ((FITUR_RUTE[a] && !punyaFitur(FITUR_RUTE[a]) && !(a === 'a2' && bolehA2())) || (LIHAT_RUTE[a] && !lihatFitur(LIHAT_RUTE[a])) || (a === 'master' && !lihatMaster())) { kerangka('kegiatan', '<h1>Menu tidak tersedia</h1><div class="card">Anda belum memiliki akses ke menu ini. Hubungi Admin bila memerlukannya. <a href="#/kegiatan">Kembali ke Kegiatan</a></div>'); return; }
   if (a === 'a2') { if (b === 'baru') return halFormA2(null); if (b === 'ubah') return halFormA2(+h[2]); if (b === 'cetak') return halCetakA2(h[2]); return halA2(); }
   if (a === 'rekening') return halRekening();
+  if (a === 'rka') return halRka();
   if (a === 'rekap') return halRekap();
   if (a === 'anggaran') return halAnggaran();
   if (a === 'bon') return halBukuBon(b);
@@ -3602,6 +3636,507 @@ async function masterOrganisasi(tabs) {
     const b = $('#og-pra'); b.disabled = true;
     try { const r = await aksi(() => rpc(pas, false)); if (r) gambarHasil(r, pas); else if (S.orgAda === false) halMaster('organisasi'); }
     finally { b.disabled = false; }
+  };
+}
+
+// ======================= Upload RKA: pembaca berkas Cetak RKA Rincian Belanja (SIPD-RI) =======================
+// Algoritma ini bekerja pada teks berposisi (x, y) yang diambil dari PDF, bukan pada gambar. Karena itu hasilnya tepat sepanjang PDF
+// berasal dari SIPD-RI (bukan hasil pindai). Langkahnya:
+//  1. Per halaman: cari judul kolom (Kode Rekening, Koefisien, Satuan, Harga, PPN, Jumlah) untuk mengetahui skala halaman,
+//     lalu buang kop halaman dan catatan kaki. Halaman pertama (tanpa judul kolom) dibaca sebagai identitas: Urusan sampai Sub Kegiatan.
+//  2. Teks dikelompokkan menjadi baris menurut koordinat y, lalu baris dipecah menjadi "penanda":
+//       kode rekening (5, 5.1, ..., 5.1.02.01.001.00024)  |  [ # ] blok sumber dana  |  [ - ] komponen belanja  |  "Jumlah :" penutup
+//  3. Isi di antara dua penanda dibaca menurut kolom (posisi x): uraian, koefisien, satuan, harga, PPN, jumlah.
+//  4. Hasil diperiksa silang: tiap baris rincian dikali (koefisien x harga), tiap komponen = jumlah barisnya, tiap blok = jumlah komponennya,
+//     tiap rekening = jumlah bloknya, tiap induk rekening = jumlah anaknya, dan total = "Jumlah :" = Alokasi tahun itu = Masukan dana.
+// Fungsi di sini murni (tanpa DOM) sehingga dapat diuji di Node dengan teks hasil pdf.js.
+const RKA_LEBAR_DASAR = 841.89;                    // lebar halaman cetakan SIPD (A3 potret); kolom ditetapkan pada koordinat dasar ini
+const RKA_KOLOM = { nama: 162, teks: 440, satuan: 493, harga: 538, ppn: 600, jumlah: 690 };   // batas kiri tiap kolom (koordinat dasar)
+const RKA_PARSER_VERSI = 1;
+
+function rkaAngka(s) {   // "123.456,78" -> 123456.78 ; "-" atau kosong -> null
+  let t = String(s == null ? '' : s).replace(/Rp\.?/gi, '').replace(/%/g, '').replace(/\s/g, '');
+  if (t === '' || t === '-') return null;
+  if (!/^-?[\d.,]+$/.test(t)) return NaN;
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  const n = Number(t);
+  return Number.isFinite(n) ? n : NaN;
+}
+const rkaBulat = n => Math.round((Number(n) || 0) * 100) / 100;
+const rkaPisahKode = t => {   // ".01.2.14.0001 Fasilitasi Contoh Kegiatan" -> {kode, nama}; "-" -> kosong
+  t = String(t || '').trim(); if (!t || t === '-') return { kode: '', nama: '' };
+  const m = t.match(/^(\S+)\s+(.*)$/); return m ? { kode: m[1], nama: m[2].trim() } : { kode: t, nama: '' };
+};
+const rkaRpDalam = (items, xMin) => {   // jumlah "Rp. 1.234,00" pada kolom paling kanan; null bila tidak ada
+  const it = items.filter(t => t.xr >= xMin && /^Rp\.?\s*[\d.,]+$/.test(t.s)); return it.length ? rkaAngka(it[0].s) : null;
+};
+const rkaGabung = (arr, sep = ' ') => arr.map(t => t.s).join(sep).replace(/\s+/g, ' ').trim();
+
+// ---- Tahap 1: halaman -> item tabel dan item identitas ----
+function rkaSiapkanHalaman(halaman) {
+  const identitas = [], badan = [], catatKaki = [];
+  halaman.forEach((h, p) => {
+    const its = (h.items || []).map(t => ({ s: String(t.s == null ? '' : t.s).replace(/\s+/g, ' ').trim(), x: Number(t.x), y: Number(t.y), p }))
+      .filter(t => t.s !== '' && Number.isFinite(t.x) && Number.isFinite(t.y));
+    const kop = its.find(t => t.s === 'Koefisien'), kod = its.find(t => t.s === 'Kode Rekening');
+    const skala = kop && kop.x > 100 ? kop.x / 447 : (h.w > 0 ? h.w / RKA_LEBAR_DASAR : 1);
+    its.forEach(t => { t.xr = t.x / skala; t.yn = t.y / skala; });
+    its.filter(t => /^SIPD-RI:/.test(t.s)).forEach(t => catatKaki.push(t.s));
+    if (!kop || !kod) { its.filter(t => !/^SIPD-RI:/.test(t.s)).forEach(t => identitas.push(t)); return; }   // halaman tanpa judul kolom = identitas
+    const yKop = kop.y;
+    its.forEach(t => { if (/^SIPD-RI:/.test(t.s)) return; if (t.y < yKop - 3) badan.push(t); });
+  });
+  return { identitas, badan, catatKaki };
+}
+
+// ---- Tahap 2: kelompokkan menjadi baris (y) ----
+function rkaBaris(items) {
+  const urut = [...items].sort((a, b) => a.p - b.p || b.yn - a.yn || a.x - b.x), baris = [];
+  for (const t of urut) {
+    const akhir = baris[baris.length - 1];
+    if (akhir && akhir.p === t.p && Math.abs(akhir.yn - t.yn) <= 1.3) akhir.items.push(t);
+    else baris.push({ p: t.p, yn: t.yn, items: [t] });
+  }
+  baris.forEach(b => b.items.sort((a, c) => a.x - c.x));
+  return baris;
+}
+
+// ---- Identitas (halaman pertama) ----
+function rkaBacaIdentitas(items, catatKaki) {
+  const H = { alokasi: {}, tahun: null }, kv = {};
+  const baris = rkaBaris(items);
+  let kunciTerakhir = null, yTerakhir = null;
+  for (const b of baris) {
+    const ti = b.items.findIndex(t => /^:/.test(t.s));
+    if (ti > 0) {
+      const label = rkaGabung(b.items.slice(0, ti)), nilai = (b.items[ti].s.replace(/^:\s*/, '') + ' ' + rkaGabung(b.items.slice(ti + 1))).trim();
+      if (label && !(label in kv)) kv[label] = nilai;
+      kunciTerakhir = label; yTerakhir = b.yn; continue;
+    }
+    const aw = b.items[0].s;
+    if (/^Masukan$/.test(aw)) { H.masukan = rkaRpDalam(b.items, 600); continue; }
+    if (/^Keluaran$/.test(aw)) { const r = b.items.filter(t => t.xr > 150 && t.xr < 600); H.keluaran = rkaGabung(r); H.keluaran_target = rkaGabung(b.items.filter(t => t.xr >= 600)); continue; }
+    if (/^Tahun Anggaran/.test(aw) || b.items.some(t => /Tahun Anggaran\s+\d{4}/.test(t.s))) {
+      const m = rkaGabung(b.items).match(/Tahun Anggaran\s+(\d{4})/); if (m && !H.tahun) { H.tahun = +m[1]; H.skpd_judul = rkaGabung(b.items).replace(/\s*Tahun Anggaran\s+\d{4}.*$/, ''); }
+      continue;
+    }
+    // lanjutan nilai yang terlipat: baris tepat di bawah baris isian, tanpa label, mulai di kolom nilai
+    if (kunciTerakhir && yTerakhir - b.yn <= 8 && b.items.every(t => t.xr > 150) && b.items[0].xr < 260 && b.p === 0) { kv[kunciTerakhir] = (kv[kunciTerakhir] + ' ' + rkaGabung(b.items)).trim(); yTerakhir = b.yn; }
+  }
+  const ambil = n => rkaPisahKode(kv[n]);
+  H.urusan = ambil('Urusan Pemerintahan'); H.bidang = ambil('Bidang Urusan'); H.unit = ambil('Unit Organisasi'); H.subunit = ambil('Sub Unit Organisasi');
+  H.program = ambil('Program'); H.kegiatan = ambil('Kegiatan'); H.subkeg = ambil('Sub Kegiatan');
+  H.sumber_dana = (kv['Sumber Pendanaan'] || '').replace(/^-$/, ''); H.lokasi = kv['Lokasi'] || ''; H.waktu = kv['Waktu Pelaksanaan'] || ''; H.sasaran = kv['Kelompok Sasaran'] || '';
+  H.keluaran_subkeg = kv['Keluaran Sub Kegiatan'] || '';
+  for (const [k, v] of Object.entries(kv)) { const m = k.match(/^Alokasi\s+(\d{4})$/); if (m) H.alokasi[m[1]] = rkaAngka(v); }
+  H.kv = kv;
+  const kaki = (catatKaki || []).find(s => /dicetak pada/i.test(s)) || '';
+  const mk = kaki.match(/dicetak pada\s+(.+?)\s*\|\s*(.+?)\s*\|\s*(.+)$/i);
+  if (mk) { H.dicetak = mk[1].trim(); H.tahap = mk[2].trim(); H.status_sipd = mk[3].trim(); } else if (kaki) { H.dicetak = (kaki.match(/dicetak pada\s+([^|]+)/i) || [, ''])[1].trim(); }
+  return H;
+}
+
+// ---- Satu pita (baris rincian) di bawah komponen [ - ] ----
+function rkaBacaPita(items) {
+  const K = RKA_KOLOM, urut = [...items].sort((a, b) => b.yn - a.yn || a.x - b.x);
+  const teks = urut.filter(t => t.xr >= K.nama && t.xr < K.teks);
+  const iSpes = teks.findIndex(t => /^Spesifikasi\s*:/i.test(t.s));
+  const kategori = rkaGabung(iSpes < 0 ? teks : teks.slice(0, iSpes));
+  const spes = iSpes < 0 ? '' : rkaGabung(teks.slice(iSpes)).replace(/^Spesifikasi\s*:\s*/i, '');
+  const kol = (a, b) => urut.filter(t => t.xr >= a && t.xr < b);
+  const koef = rkaGabung(kol(K.teks, K.satuan)), satuan = rkaGabung(kol(K.satuan, K.harga));
+  const harga = rkaAngka(rkaGabung(kol(K.harga, K.ppn))), ppn = rkaAngka(rkaGabung(kol(K.ppn, K.jumlah)));
+  const jumlah = rkaRpDalam(urut, K.jumlah);
+  return { kategori, spesifikasi: spes, koefisien: koef, satuan, harga: Number.isNaN(harga) ? null : harga, ppn: Number.isNaN(ppn) ? null : ppn, jumlah };
+}
+function rkaKoef(t) {   // "2 x 20" -> 40 ; "54474951" -> 54474951 ; "-" -> null
+  t = String(t || '').trim(); if (!t || t === '-') return null;
+  const f = t.split(/\s*[x×]\s*/i).map(rkaAngka); return f.some(v => v === null || Number.isNaN(v)) ? NaN : f.reduce((a, b) => a * b, 1);
+}
+
+// ---- Pembacaan utama ----
+function rkaBaca(halaman) {
+  const hasil = { ok: false, galat: '', peringatan: [], cek: [], header: {}, rekening: [], hierarki: [], pagu: [], master: [], total: null, ringkas: {} };
+  const gagal = t => { hasil.galat = t; return hasil; };
+  if (!Array.isArray(halaman) || !halaman.length) return gagal('Berkas PDF kosong atau tidak dapat dibaca.');
+  const S = rkaSiapkanHalaman(halaman);
+  if (!S.identitas.length && !S.badan.length) return gagal('Tidak ada teks pada berkas ini. PDF hasil pindai (gambar) tidak dapat dibaca; unduh ulang cetakan dari SIPD-RI dalam bentuk PDF.');
+  const semuaTeks = [...S.identitas, ...S.badan].map(t => t.s).join(' ');
+  if (!/RKA-BELANJA|Rincian Anggaran Belanja/i.test(semuaTeks) || !S.badan.length)
+    return gagal('Berkas ini bukan "Cetak RKA Rincian Belanja" dari SIPD-RI. Di SIPD-RI buka RKA Belanja, pilih sub kegiatan, lalu Cetak > Rincian Belanja.');
+  const nSub = S.identitas.filter(t => /^Urusan Pemerintahan$/.test(t.s)).length;
+  if (nSub > 1) return gagal('Berkas memuat lebih dari satu sub kegiatan. Unggah satu berkas untuk satu sub kegiatan (satu berkas per subbagian).');
+
+  const H = hasil.header = rkaBacaIdentitas(S.identitas, S.catatKaki);
+  if (!H.subkeg.kode) hasil.peringatan.push('Sub Kegiatan tidak terbaca dari halaman pertama.');
+  if (!H.tahun) { const m = semuaTeks.match(/Tahun Anggaran\s+(\d{4})/); if (m) H.tahun = +m[1]; }
+  if (!H.tahun) return gagal('Tahun anggaran tidak terbaca dari berkas.');
+
+  // penanda
+  const baris = rkaBaris(S.badan), K = RKA_KOLOM, pen = [];
+  let sudahTotal = false, totalCetak = null, mp = null;
+  for (const b of baris) {
+    if (sudahTotal) break;
+    const it = b.items, a = it[0];
+    const tot = it.find(t => /^Jumlah\s*:?$/.test(t.s) && t.xr > 400);
+    if (tot) { totalCetak = rkaRpDalam(it, K.jumlah); sudahTotal = true; continue; }
+    const kode = it.find(t => t.xr < 100 && /^\d(?:\.\d+)*$/.test(t.s));
+    const tanda = it.find(t => /^\[\s*.\s*\]/.test(t.s) && t.xr >= 140 && t.xr < K.nama);
+    if (kode) { mp = { tipe: 'REK', p: b.p, yn: b.yn, kode: kode.s, items: [], baris: [b] }; pen.push(mp); mp.items.push(...it.filter(t => t !== kode)); continue; }
+    if (tanda) { mp = { tipe: /^\[\s*#\s*\]/.test(tanda.s) ? 'BLOK' : 'ITEM', p: b.p, yn: b.yn, items: [...it], baris: [b], tanda: tanda.s }; if (!/^\[\s*[#-]\s*\]/.test(tanda.s)) hasil.peringatan.push('Penanda tidak dikenal "' + tanda.s.slice(0, 6) + '" dibaca sebagai komponen.'); pen.push(mp); continue; }
+    if (mp) { mp.items.push(...it); mp.baris.push(b); }
+  }
+  if (!pen.some(x => x.tipe === 'REK')) return gagal('Tabel kode rekening tidak ditemukan pada berkas ini.');
+  hasil.total = totalCetak;
+
+  // rakit
+  const rek = [], semua = [];
+  let rekCur = null, blokCur = null;
+  const namaDari = (items, awalan) => {
+    const t = items.filter(x => x.xr >= 140 && x.xr < K.teks && !/^Sumber Dana\s*:/.test(x.s));
+    return rkaGabung(t).replace(awalan || /^$/, '').trim();
+  };
+  for (const m of pen) {
+    if (m.tipe === 'REK') {
+      const nm = rkaGabung(m.items.filter(x => x.xr >= 140 && x.xr < K.teks));
+      rekCur = { kode: m.kode, nama: nm, jumlah: rkaRpDalam(m.items, K.jumlah), blok: [] }; blokCur = null; semua.push(rekCur);
+    } else if (m.tipe === 'BLOK') {
+      if (!rekCur) { hasil.peringatan.push('Blok sumber dana ditemukan sebelum kode rekening.'); continue; }
+      const sd = m.items.find(x => /^Sumber Dana\s*:/.test(x.s));
+      const mm = m.items.filter(x => x !== sd);
+      blokCur = { nama: rkaGabung(mm.filter(x => x.xr >= 140 && x.xr < K.teks)).replace(/^\[\s*#\s*\]\s*/, ''), sumber_dana: sd ? sd.s.replace(/^Sumber Dana\s*:\s*/, '') : '', jumlah: rkaRpDalam(m.items, K.jumlah), komponen: [] };
+      rekCur.blok.push(blokCur);
+    } else {
+      if (!rekCur) { hasil.peringatan.push('Komponen belanja ditemukan sebelum kode rekening.'); continue; }
+      if (!blokCur) { blokCur = { nama: '', sumber_dana: '', jumlah: null, komponen: [], tersirat: true }; rekCur.blok.push(blokCur); hasil.peringatan.push(`Rekening ${rekCur.kode}: komponen tanpa blok sumber dana; dikelompokkan otomatis.`); }
+      const kepala = m.baris[0].items, sisa = m.baris.slice(1).flatMap(b => b.items);
+      let nama = rkaGabung(kepala.filter(x => x.xr >= 140 && x.xr < K.teks)).replace(/^\[\s*.\s*\]\s*/, '');
+      const kom = { nama, jumlah: rkaRpDalam(kepala, K.jumlah), baris: [] };
+      // pita: pisahkan menurut jarak vertikal (> 12) atau pergantian halaman
+      const pita = []; let prev = null;
+      for (const t of rkaBaris(sisa).flatMap(b => b.items.map(x => ({ ...x, _y: b.yn, _p: b.p })))) {
+        if (!prev || prev._p !== t._p || prev._y - t._y > 12 || (t._y > prev._y + 1 && t._p === prev._p)) pita.push([]);
+        pita[pita.length - 1].push(t); prev = t;
+      }
+      for (const g of pita) {
+        const sedikit = g.every(x => x.xr < K.nama);                       // lanjutan nama komponen yang terlipat
+        if (sedikit) { kom.nama = (kom.nama + ' ' + rkaGabung(g)).trim(); continue; }
+        kom.baris.push(rkaBacaPita(g));
+      }
+      blokCur.komponen.push(kom);
+    }
+  }
+
+  // ---- Pemeriksaan silang ----
+  const tol = 1.01, kecil = (a, b) => Math.abs(rkaBulat(a) - rkaBulat(b)) <= tol;
+  const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+  const cek = hasil.cek, galatBlok = [];
+  const taruh = (tingkat, teks) => cek.push({ tingkat, teks });
+  let nKom = 0, nBaris = 0, nBarisJumlahKosong = 0, selisihKoef = [];
+  const anak = {};
+  semua.forEach(r => { const induk = r.kode.split('.').slice(0, -1).join('.'); (anak[induk] = anak[induk] || []).push(r); });
+  const adaAnak = r => !!anak[r.kode];
+  const daun = semua.filter(r => !adaAnak(r));
+  const bandingkan = [];
+  for (const r of daun) {
+    if (r.jumlah === null || Number.isNaN(r.jumlah)) { galatBlok.push(`Jumlah rekening ${r.kode} tidak terbaca.`); continue; }
+    const sb = rkaBulat(r.blok.reduce((s, b) => s + (b.jumlah || 0), 0));
+    if (!r.blok.length) { if (r.jumlah !== 0) galatBlok.push(`Rekening ${r.kode} bernilai ${rp(r.jumlah)} tetapi rinciannya tidak terbaca.`); }
+    else if (!kecil(sb, r.jumlah)) galatBlok.push(`Rekening ${r.kode}: jumlah ${rp(r.jumlah)} tidak sama dengan jumlah blok ${rp(sb)}.`);
+    for (const b of r.blok) {
+      const sk = rkaBulat(b.komponen.reduce((s, k) => s + (k.jumlah || 0), 0));
+      if (b.jumlah !== null && !kecil(sk, b.jumlah)) bandingkan.push(`Rekening ${r.kode}, blok "${b.nama.slice(0, 40)}": ${rp(b.jumlah)} ≠ jumlah komponen ${rp(sk)}.`);
+      for (const k of b.komponen) {
+        nKom++;
+        const sp = rkaBulat(k.baris.reduce((s, p) => s + (p.jumlah || 0), 0));
+        if (k.jumlah !== null && !kecil(sp, k.jumlah)) bandingkan.push(`Rekening ${r.kode}, komponen "${k.nama.slice(0, 40)}": ${rp(k.jumlah)} ≠ jumlah baris ${rp(sp)}.`);
+        for (const p of k.baris) {
+          nBaris++;
+          if (p.jumlah === null) { nBarisJumlahKosong++; continue; }
+          const kf = rkaKoef(p.koefisien);
+          if (kf !== null && !Number.isNaN(kf) && p.harga !== null) {
+            const hit = kf * p.harga * (1 + (p.ppn || 0) / 100);
+            if (!kecil(hit, p.jumlah) && Math.abs(hit - p.jumlah) > Math.max(2, p.jumlah * 0.0001)) selisihKoef.push(`${r.kode} "${(p.spesifikasi || k.nama).slice(0, 40)}": ${p.koefisien} × ${Number(p.harga).toLocaleString('id-ID')} ≠ ${rp(p.jumlah)}`);
+          } else if (kf === null && p.jumlah !== 0) selisihKoef.push(`${r.kode} "${(p.spesifikasi || k.nama).slice(0, 40)}": koefisien kosong tetapi jumlah ${rp(p.jumlah)}`);
+        }
+      }
+    }
+  }
+  const galatInduk = [];
+  for (const r of semua) if (adaAnak(r)) {
+    const s = rkaBulat(anak[r.kode].reduce((a, c) => a + (c.jumlah || 0), 0));
+    if (r.jumlah === null || !kecil(s, r.jumlah)) galatInduk.push(`${r.kode} ${rp(r.jumlah)} ≠ jumlah rekening di bawahnya ${rp(s)}.`);
+  }
+  const akar = semua.filter(r => !semua.some(x => x !== r && r.kode.startsWith(x.kode + '.')));
+  const totalRek = rkaBulat(akar.reduce((s, r) => s + (r.jumlah || 0), 0));
+  const alok = H.alokasi && H.alokasi[H.tahun];
+  const kunciTotal = [['Jumlah penutup tabel', totalCetak], ['Alokasi ' + H.tahun, alok], ['Masukan dana', H.masukan]].filter(([, v]) => v !== null && v !== undefined && !Number.isNaN(v));
+  const tidakCocokTotal = kunciTotal.filter(([, v]) => !kecil(v, totalRek));
+
+  if (!galatBlok.length) taruh('ok', `${daun.length} kode rekening: jumlah tiap rekening sama dengan jumlah rinciannya.`);
+  galatBlok.forEach(t => taruh('galat', t));
+  if (!galatInduk.length) taruh('ok', 'Jumlah tiap induk rekening (5, 5.1, 5.1.02, ...) sama dengan jumlah rekening di bawahnya.'); else galatInduk.slice(0, 6).forEach(t => taruh('galat', t));
+  if (!tidakCocokTotal.length && kunciTotal.length) taruh('ok', `Total ${rp(totalRek)} sama dengan ${kunciTotal.map(x => x[0]).join(', ')}.`);
+  tidakCocokTotal.forEach(([n, v]) => taruh('galat', `Total rekening ${rp(totalRek)} tidak sama dengan ${n} (${rp(v)}).`));
+  if (!kunciTotal.length) taruh('peringatan', 'Total pada berkas (Jumlah, Alokasi, Masukan) tidak terbaca, sehingga total tidak dapat dicocokkan.');
+  if (!bandingkan.length) taruh('ok', `${nKom} komponen dan ${nBaris} baris rincian cocok dengan jumlahnya masing-masing.`); else { bandingkan.slice(0, 6).forEach(t => taruh('peringatan', t)); if (bandingkan.length > 6) taruh('peringatan', `…dan ${bandingkan.length - 6} ketidaksesuaian rincian lain.`); }
+  if (selisihKoef.length) { selisihKoef.slice(0, 5).forEach(t => taruh('peringatan', 'Hitungan: ' + t)); if (selisihKoef.length > 5) taruh('peringatan', `…dan ${selisihKoef.length - 5} selisih hitungan lain.`); }
+  else if (nBaris) taruh('ok', 'Koefisien × harga sama dengan jumlah pada setiap baris rincian.');
+  if (nBarisJumlahKosong) taruh('peringatan', `${nBarisJumlahKosong} baris rincian tanpa jumlah.`);
+  if (H.subkeg.kode && !H.kegiatan.kode) taruh('peringatan', 'Kegiatan tidak terbaca.');
+  hasil.peringatan.forEach(t => taruh('peringatan', t));
+
+  // ---- Keluaran ----
+  hasil.rekening = daun.map(r => ({ kode: r.kode, nama: r.nama, jumlah: r.jumlah, blok: r.blok }));
+  hasil.hierarki = semua.filter(adaAnak).map(r => ({ kode: r.kode, nama: r.nama, jumlah: r.jumlah }));
+  hasil.master = semua.map(r => ({ kode: r.kode, nama: r.nama }));
+  const adaKembar = new Set(), lihat = new Set(); semua.forEach(r => { if (lihat.has(r.kode)) adaKembar.add(r.kode); lihat.add(r.kode); });
+  if (adaKembar.size) taruh('galat', 'Kode rekening muncul lebih dari sekali: ' + [...adaKembar].join(', ') + '.');
+  hasil.pagu = daun.filter(r => r.kode.split('.').length >= 6 && r.jumlah !== null && !Number.isNaN(r.jumlah)).map(r => ({ kode: r.kode, nama: r.nama, jumlah: r.jumlah }));
+  const pendek = daun.filter(r => r.kode.split('.').length < 6);
+  if (pendek.length) taruh('peringatan', 'Rekening berkode pendek tidak dijadikan pagu: ' + pendek.map(r => r.kode).join(', ') + '.');
+  hasil.total = totalRek;
+  hasil.ringkas = { rekening: daun.length, komponen: nKom, baris: nBaris, halaman: halaman.length };
+  const fraksi = hasil.pagu.filter(x => x.jumlah !== Math.round(x.jumlah));
+  if (fraksi.length) taruh('peringatan', 'Jumlah berpecahan rupiah dibulatkan: ' + fraksi.map(x => x.kode).join(', ') + '.');
+  hasil.ok = !cek.some(c => c.tingkat === 'galat');
+  if (!hasil.ok) hasil.galat = 'Hasil bacaan belum cocok dengan jumlah pada berkas (lihat pemeriksaan di bawah). Pagu tidak boleh disimpan sebelum cocok.';
+  return hasil;
+}
+
+// ---- Muatan untuk fungsi impor_rka (SQL 36) ----
+// o: { tahun, sub_bagian_id, nama_berkas, sha256, tanggal, keterangan, nolkan_hilang }
+function rkaMuatan(h, o) {
+  const H = h.header, kl = {
+    urusan_kode: H.urusan.kode, urusan_nama: H.urusan.nama, bidang_kode: H.bidang.kode, bidang_nama: H.bidang.nama, unit_kode: H.unit.kode, unit_nama: H.unit.nama,
+    subunit_kode: H.subunit.kode, subunit_nama: H.subunit.nama, program_kode: H.program.kode, program_nama: H.program.nama,
+    kegiatan_kode: H.kegiatan.kode, kegiatan_nama: H.kegiatan.nama, subkeg_kode: H.subkeg.kode, subkeg_nama: H.subkeg.nama, sumber_dana: H.sumber_dana || ''
+  };
+  const { kv, ...kop } = H;
+  return {
+    tahun: o.tahun, sub_bagian_id: o.sub_bagian_id, nama_berkas: o.nama_berkas, sha256: o.sha256, tanggal: o.tanggal, keterangan: o.keterangan, nolkan_hilang: !!o.nolkan_hilang,
+    total: Math.round(h.total), dicetak_pada: H.dicetak || '', tahap: H.tahap || '', klasifikasi: kl,
+    master: h.master.map(m => ({ kode: m.kode, nama: m.nama })),
+    pagu: h.pagu.map(x => ({ kode: x.kode, nama: x.nama, jumlah: Math.round(x.jumlah) })),
+    data: { versi_parser: RKA_PARSER_VERSI, header: kop, ringkas: h.ringkas, cek: h.cek, hierarki: h.hierarki, rekening: h.rekening }
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { rkaBaca, rkaMuatan, rkaAngka, rkaKoef, RKA_PARSER_VERSI };
+
+// ======================= Upload RKA (SQL 36): halaman, pembaca PDF, pratinjau, simpan =======================
+// Berkas yang dibaca: "Cetak RKA Rincian Belanja" dari SIPD-RI, satu berkas untuk satu sub kegiatan, diunggah pada baris subbagian pemiliknya.
+// Berkas dibaca di peramban Anda (tidak dikirim ke mana pun); yang disimpan ke database hanya hasil bacaannya setelah Anda menyetujui pratinjau.
+const RKA_PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+const RKA_SQL = '36_upload_rka.sql';
+const RKA_BELUM = `Upload RKA belum dipasang di database. Jalankan berkas ${RKA_SQL} sekali di Supabase (SQL Editor), lalu muat ulang halaman.`;
+const RKA_MAKS_BYTE = 25 * 1024 * 1024, RKA_MAKS_HALAMAN = 150;
+let rkaPdfJs = null;
+async function rkaMuatPdfJs() {
+  if (rkaPdfJs) return rkaPdfJs;
+  try {
+    const lib = await import(RKA_PDFJS + 'pdf.min.mjs');
+    let kerja = RKA_PDFJS + 'pdf.worker.min.mjs';
+    try { const r = await fetch(kerja); if (r.ok) kerja = URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' })); } catch (_) { }   // pekerja dari CDN dibungkus agar satu asal
+    lib.GlobalWorkerOptions.workerSrc = kerja;
+    return (rkaPdfJs = lib);
+  } catch (e) { console.error(e); throw { message: 'Pembaca PDF gagal dimuat. Periksa koneksi internet lalu coba lagi.' }; }
+}
+const rkaHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+async function rkaBacaPdf(file, kemajuan) {
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') throw { message: 'Berkas harus berformat PDF (Cetak RKA Rincian Belanja dari SIPD-RI).' };
+  if (file.size > RKA_MAKS_BYTE) throw { message: 'Berkas terlalu besar (maksimum 25 MB).' };
+  const lib = await rkaMuatPdfJs(), buf = await file.arrayBuffer();
+  if (!crypto?.subtle) throw { message: 'Peramban ini tidak mendukung pemeriksaan berkas. Buka aplikasi lewat alamat https.' };
+  const sha = rkaHex(await crypto.subtle.digest('SHA-256', buf));
+  let doc;
+  try { doc = await lib.getDocument({ data: new Uint8Array(buf.slice(0)), isEvalSupported: false, enableXfa: false, verbosity: 0 }).promise; }
+  catch (e) {
+    if (e && e.name === 'PasswordException') throw { message: 'PDF ini dilindungi kata sandi. Unduh ulang cetakan dari SIPD-RI tanpa kata sandi.' };
+    throw { message: 'Berkas tidak dapat dibuka sebagai PDF. Unduh ulang dari SIPD-RI lalu coba lagi.' };
+  }
+  if (doc.numPages > RKA_MAKS_HALAMAN) { await doc.destroy(); throw { message: `Berkas memuat ${doc.numPages} halaman; satu sub kegiatan biasanya hanya beberapa halaman. Pastikan ini cetakan satu sub kegiatan.` }; }
+  const halaman = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const p = await doc.getPage(i), vp = p.getViewport({ scale: 1 }), tc = await p.getTextContent();
+    halaman.push({ w: vp.width, h: vp.height, items: tc.items.filter(t => t.str !== undefined).map(t => ({ s: t.str, x: t.transform[4], y: t.transform[5] })) });
+    if (kemajuan) kemajuan(i, doc.numPages);
+  }
+  await doc.destroy();
+  return { halaman, sha };
+}
+
+// ---------- tampilan hasil bacaan ----------
+const RKA_IKON = { ok: '✓', peringatan: '!', galat: '✕' };
+const rkaCekHtml = cek => `<ul class="rka-cek">${(cek || []).map(c => `<li class="${c.tingkat}"><b>${RKA_IKON[c.tingkat] || '•'}</b><span>${esc(c.teks)}</span></li>`).join('')}</ul>`;
+function rkaRincianHtml(r) {   // komponen dan baris rincian satu kode rekening
+  return `<div class="rka-r">${(r.blok || []).map(b => `<div class="rka-b"><div class="rka-bh"><span>${esc(b.sumber_dana ? 'Sumber dana: ' + b.sumber_dana : (b.nama || ''))}</span><b>${b.jumlah === null || b.jumlah === undefined ? '' : esc(rp(b.jumlah))}</b></div>
+    ${(b.komponen || []).map(k => `<div class="rka-k"><div class="rka-kh"><span>${esc(k.nama)}</span><b>${k.jumlah === null || k.jumlah === undefined ? '' : esc(rp(k.jumlah))}</b></div>
+      ${(k.baris || []).map(p => `<div class="rka-p"><span class="u">${p.kategori ? `<i>${esc(p.kategori)}</i> ` : ''}${esc(p.spesifikasi || '')}</span>
+        <span class="h">${esc([p.koefisien && p.koefisien !== '-' ? p.koefisien : '', p.satuan].filter(Boolean).join(' '))}${p.harga !== null && p.harga !== undefined ? ' × ' + esc(angka(p.harga)) : ''}${p.ppn ? ' + PPN ' + esc(String(p.ppn)) + '%' : ''}</span>
+        <span class="j">${p.jumlah === null || p.jumlah === undefined ? '' : esc(angka(p.jumlah))}</span></div>`).join('')}</div>`).join('')}</div>`).join('')}</div>`;
+}
+function rkaIdentitasHtml(H, lama) {   // lama: klasifikasi yang sudah tercatat (atau null) untuk menandai yang berubah
+  const baris = [['Urusan Pemerintahan', 'urusan'], ['Bidang Urusan', 'bidang'], ['Unit Organisasi', 'unit'], ['Sub Unit Organisasi', 'subunit'], ['Program', 'program'], ['Kegiatan', 'kegiatan'], ['Sub Kegiatan', 'subkeg']];
+  const tanda = (k, v) => { if (!lama) return ''; const l = gabungKN(lama[k + '_kode'], lama[k + '_nama']); return l === v ? '' : ` <span class="badge rka-naik">${l ? 'berubah' : 'baru'}</span>`; };
+  return `<table class="a2t kartu-m rka-id"><tbody>${baris.map(([lab, k]) => { const v = gabungKN(H[k].kode, H[k].nama); return `<tr><td class="k" style="width:170px">${esc(lab)}</td><td class="w">${v ? esc(v) : '<span class="mut">–</span>'}${tanda(k, v)}</td></tr>`; }).join('')}
+    <tr><td class="k">Sumber Dana</td><td class="w">${esc(H.sumber_dana || '–')}${lama && (lama.sumber_dana || '') !== (H.sumber_dana || '') ? ' <span class="badge rka-naik">berubah</span>' : ''}</td></tr></tbody></table>`;
+}
+async function rkaMuatGabung(tahun) {   // pagu berlaku dan realisasi per subbagian + kode rekening (sama seperti menu Pagu rekening)
+  const [rs, rsl, pr] = await Promise.all([ambilPagu(tahun), ambilPaguLembur(tahun), ambilRekening(tahun)]);
+  return gabungRekening(rs, rsl, pr);
+}
+
+// ---------- halaman ----------
+async function halRka() {
+  kerangka('rka', '<div class="row dash-h"><h1>Upload RKA</h1><div id="rka-aksi" class="row"></div></div><div id="isi" class="mut">Memuat…</div>');
+  const tahun = S.tahun, tulis = bolehTulisMaster();
+  const [dok, gab] = await Promise.all([
+    amanF(() => semuaBaris(() => db.from('rka_dokumen').select('id,tahun,sub_bagian_id,nama_berkas,subkeg_kode,subkeg_nama,total,jumlah_rekening,dicetak_pada,tahap,tanggal,keterangan,hasil,diunggah_pada').eq('tahun', tahun).order('diunggah_pada', { ascending: false }).order('id', { ascending: false }))).then(saringSub),
+    amanF(() => rkaMuatGabung(tahun))]);
+  $('#isi').className = '';
+  if (!dok) { $('#isi').innerHTML = `<div class="warn">${esc(RKA_BELUM)}</div>`; return; }
+  const subs = subAnggaran(), nama = id => S.master.sub_by[id]?.nama || ('#' + id);
+  const terakhir = id => dok.find(d => Number(d.sub_bagian_id) === Number(id));
+  const klasTahun = id => (S.klas || []).find(x => Number(x.sub_bagian_id) === Number(id) && x.tahun === tahun);
+  const nSudah = subs.filter(s => terakhir(s.id)).length, totalRka = subs.reduce((a, s) => a + Number(terakhir(s.id)?.total || 0), 0);
+  $('#rka-aksi').innerHTML = `<div><label for="rka-t">Tahun anggaran</label><select id="rka-t">${[tahun - 1, tahun, tahun + 1].map(t => `<option ${t === tahun ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
+  $('#rka-t').onchange = e => { S.tahun = +e.target.value; halRka(); };
+  const hasilTerakhir = S.rkaHasil; S.rkaHasil = null;
+  const ringkasHasil = h => !h ? '' : `<div class="card rka-sukses"><b>✓ RKA tersimpan.</b> Jenjang kegiatan ${esc(h.klasifikasi || '')}; pagu rekening: <b>${h.pagu_baru}</b> baru, <b>${h.pagu_diubah}</b> berubah, ${h.pagu_sama} sama${h.pagu_nol_dilewati ? `, ${h.pagu_nol_dilewati} rekening Rp 0 dilewati` : ''}${h.pagu_dinolkan ? `, ${h.pagu_dinolkan} dinolkan` : ''}.
+    ${h.rekening_master_baru ? `${h.rekening_master_baru} kode rekening baru masuk ke daftar kode rekening belanja. ` : ''}<a href="#/rekening">Lihat Pagu rekening</a></div>`;
+  $('#isi').innerHTML = `${ringkasHasil(hasilTerakhir)}
+    <div class="dg-kpi">${tileD(esc(kata('sub')) + ' sudah diunggah', `${nSudah} / ${subs.length}`, `RKA tahun ${tahun}`)}${tileD('Total RKA terunggah', totalRka ? rpSingkat(totalRka) : '–', 'unggahan terakhir tiap ' + esc(kataK('sub')))}${tileD('Unggahan terakhir', dok[0] ? tgl(String(dok[0].diunggah_pada).slice(0, 10)) : '–', dok[0] ? esc(nama(dok[0].sub_bagian_id)) : '')}</div>
+    <div class="card"><p style="margin:0 0 8px">Unggah berkas <b>Cetak RKA Rincian Belanja</b> (PDF) dari SIPD-RI pada baris ${esc(kataK('sub'))} yang sesuai: <b>satu berkas untuk satu sub kegiatan</b>. Aplikasi membaca <b>jenjang kegiatan</b> (Urusan sampai Sub Kegiatan), <b>kode rekening</b> beserta namanya, dan <b>anggaran</b> tiap rekening sampai rincian belanjanya, memeriksa kecocokan semua jumlahnya, lalu Anda menyetujui pratinjau sebelum disimpan.${tulis ? '' : ' <span class="mut">Hanya Admin dan Bendahara yang dapat mengunggah.</span>'}</p>
+      <details class="rka-cara"><summary>Bagaimana berkas dibaca dan diterapkan</summary><ol>
+        <li>Teks PDF dibaca menurut posisinya di halaman (kolom Kode Rekening, Uraian, Koefisien, Satuan, Harga, PPN, Jumlah), jadi hasilnya tepat selama PDF berasal dari SIPD-RI (bukan hasil pindai atau foto).</li>
+        <li>Halaman pertama dibaca sebagai identitas: Urusan, Bidang, Unit, Program, Kegiatan, Sub Kegiatan, Sumber Dana, tahun, dan tahap SIPD.</li>
+        <li>Tiap kode rekening dibaca bersama blok sumber dana, komponen belanja, dan baris rinciannya. Kode rekening dengan rincian menjadi <b>pagu</b>; kode induk (5, 5.1, 5.1.02, ...) hanya dipakai untuk memeriksa jumlah.</li>
+        <li>Pemeriksaan silang: koefisien × harga = jumlah baris; jumlah baris = komponen; komponen = blok; blok = rekening; rekening = induknya; total = "Jumlah" penutup = Alokasi tahun itu = Masukan dana. <b>Pagu tidak dapat disimpan bila ada yang tidak cocok.</b></li>
+        <li>Penerapan: kode baru menjadi pagu baru; jumlah yang berbeda dicatat sebagai pagu baru bertanggal (riwayat lama tetap ada); jumlah yang sama tidak diubah; rekening Rp 0 dilewati. Pagu tidak dapat di bawah jumlah yang sudah terpakai. Bila satu rekening gagal, seluruh unggahan dibatalkan.</li></ol></details></div>
+    <div id="rka-panel"></div>
+    <div class="card tbl"><h2 style="margin:0 0 8px">RKA per ${esc(kataK('sub'))} · ${tahun}</h2>
+      <table class="a2t kartu-m"><thead><tr><th>${esc(kata('sub'))}</th><th>Sub kegiatan</th><th>Berkas RKA</th><th class="n">Total RKA</th><th class="n">Rekening</th><th></th></tr></thead><tbody>
+      ${subs.map(s => { const d = terakhir(s.id), kl = klasTahun(s.id);
+        return `<tr><td class="w" data-l="${esc(kata('sub'))}"><b>${esc(s.nama)}</b></td>
+        <td data-l="Sub kegiatan">${kl && kl.subkeg_kode ? `<span class="pk-k">${esc(kl.subkeg_kode)}</span> ${esc(kl.subkeg_nama)}` : d ? `<span class="pk-k">${esc(d.subkeg_kode)}</span> ${esc(d.subkeg_nama)}` : '<span class="mut">belum ada</span>'}</td>
+        <td data-l="Berkas">${d ? `<span class="badge rka-baru">Sudah diunggah</span><br><small class="mut">${esc(d.nama_berkas)}<br>${tgl(String(d.diunggah_pada).slice(0, 10))} · pagu berlaku ${tgl(d.tanggal)}</small>` : `<span class="badge">Belum diunggah</span>${kl ? '<br><small class="mut">jenjang sudah dicatat tanpa berkas</small>' : ''}`}</td>
+        <td class="n" data-l="Total RKA">${d ? angka(d.total) : '–'}</td><td class="n" data-l="Rekening">${d ? d.jumlah_rekening : '–'}</td>
+        <td class="akr" data-l="">${tulis ? `<button class="pri" data-u="${s.id}">${d ? 'Unggah ulang' : 'Unggah RKA'}</button>` : ''}${d ? `<button data-l2="${d.id}">Lihat rincian</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="mut">Belum ada ' + esc(kataK('sub')) + '.</td></tr>'}
+      </tbody></table><input type="file" id="rka-file" accept="application/pdf,.pdf" hidden></div>
+    <div class="card tbl"><h2 style="margin:0 0 8px">Riwayat unggahan ${tahun}</h2>
+      <table class="a2t kartu-m"><thead><tr><th>Diunggah</th><th>${esc(kata('sub'))}</th><th>Berkas</th><th class="n">Total</th><th>Tahap SIPD</th><th>Dampak pada pagu</th><th></th></tr></thead><tbody>
+      ${dok.map(d => { const h = d.hasil || {}; return `<tr><td data-l="Diunggah">${tgl(String(d.diunggah_pada).slice(0, 10))}</td><td data-l="${esc(kata('sub'))}">${esc(nama(d.sub_bagian_id))}</td><td class="w" data-l="Berkas">${esc(d.nama_berkas)}<br><small class="mut">${esc(d.keterangan)}</small></td>
+        <td class="n" data-l="Total">${angka(d.total)}</td><td data-l="Tahap"><small>${esc(d.tahap || '–')}<br>dicetak ${esc(d.dicetak_pada || '–')}</small></td>
+        <td data-l="Dampak"><small>${h.pagu_baru || 0} baru · ${h.pagu_diubah || 0} berubah · ${h.pagu_sama || 0} sama${h.pagu_dinolkan ? ' · ' + h.pagu_dinolkan + ' dinolkan' : ''}</small></td><td class="akr" data-l=""><button data-l2="${d.id}">Lihat rincian</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="mut">Belum ada unggahan untuk tahun ' + tahun + '.</td></tr>'}
+      </tbody></table></div>`;
+  const panel = $('#rka-panel'), fileEl = $('#rka-file');
+  let sasaran = null;
+  document.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { sasaran = +b.dataset.u; fileEl.value = ''; fileEl.click(); });
+  fileEl.onchange = () => { const f = fileEl.files[0]; if (f && sasaran) rkaProses(sasaran, f, panel, tahun, gab); };
+  document.querySelectorAll('[data-l2]').forEach(b => b.onclick = async () => {
+    const id = +b.dataset.l2, d = dok.find(x => x.id === id); panel.innerHTML = '<div class="card mut">Memuat rincian…</div>'; panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const r = await aman(db.from('rka_dokumen').select('data').eq('id', id).single());
+    if (!r || !r.data) { panel.innerHTML = '<div class="warn">Rincian tidak dapat dimuat.</div>'; return; }
+    rkaTampilTersimpan(panel, d, r.data, nama(d.sub_bagian_id));
+  });
+}
+
+function rkaTampilTersimpan(panel, d, data, namaSub) {
+  const H = data.header || {}, rek = data.rekening || [];
+  panel.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Hasil bacaan tersimpan · ${esc(namaSub)}</h2><button id="rka-tutup">Tutup</button></div>
+    <p class="mut" style="margin:4px 0 10px">${esc(d.nama_berkas)} · diunggah ${tgl(String(d.diunggah_pada).slice(0, 10))} · dicetak SIPD ${esc(d.dicetak_pada || '–')} · ${esc(d.tahap || '')}</p>
+    ${H.urusan ? rkaIdentitasHtml(H, null) : ''}<h3 style="margin:14px 0 6px;font-size:14px">Pemeriksaan saat dibaca</h3>${rkaCekHtml(data.cek)}
+    <h3 style="margin:14px 0 6px;font-size:14px">Kode rekening dan anggaran (${rek.length}) · total ${esc(rp(d.total))}</h3>${rkaTabelRekening(rek, null)}</div>`;
+  $('#rka-tutup').onclick = () => { panel.innerHTML = ''; };
+  rkaPasangRincian(panel, rek); panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function rkaTabelRekening(rek, banding) {   // banding: fungsi (kode, jumlah) -> {pagu, ter, label, kelas} atau null untuk tampilan tersimpan
+  const kolom = banding ? '<th class="n">Pagu sekarang</th><th class="n">Selisih</th><th>Status</th>' : '';
+  return `<div class="tbl"><table class="a2t kartu-m rka-t"><thead><tr><th>Kode rekening</th><th>Uraian</th><th class="n">Jumlah RKA</th>${kolom}<th></th></tr></thead><tbody>
+    ${rek.map(r => { const c = banding ? banding(r.kode, r.jumlah) : null;
+      return `<tr data-k="${esc(r.kode)}"><td class="k" data-l="Kode rekening">${esc(r.kode)}</td><td class="w u" data-l="">${esc(r.nama)}</td><td class="n" data-l="Jumlah RKA"><b>${angka(r.jumlah)}</b></td>
+        ${c ? `<td class="n" data-l="Pagu sekarang">${c.pagu === null ? '–' : angka(c.pagu)}</td><td class="n" data-l="Selisih">${c.selisih === null ? '–' : (c.selisih > 0 ? '+' : c.selisih < 0 ? '−' : '') + angka(Math.abs(c.selisih))}</td><td data-l="Status"><span class="badge ${c.kelas}">${esc(c.label)}</span>${c.catatan ? `<br><small class="neg">${esc(c.catatan)}</small>` : ''}</td>` : ''}
+        <td class="akr" data-l=""><button class="rka-lihat" data-r="${esc(r.kode)}">Rincian</button></td></tr><tr class="rka-rinci" data-rk="${esc(r.kode)}" hidden><td colspan="${banding ? 7 : 4}">${rkaRincianHtml(r)}</td></tr>`; }).join('')}</tbody>
+    <tfoot><tr class="tot"><td></td><td><b>Jumlah</b></td><td class="n">${angka(rek.reduce((a, r) => a + Number(r.jumlah || 0), 0))}</td>${banding ? '<td></td><td></td><td></td>' : ''}<td></td></tr></tfoot></table></div>`;
+}
+function rkaPasangRincian(panel) {
+  panel.querySelectorAll('.rka-lihat').forEach(b => b.onclick = () => {
+    const tr = panel.querySelector(`tr.rka-rinci[data-rk="${CSS.escape(b.dataset.r)}"]`); if (!tr) return;
+    tr.hidden = !tr.hidden; b.textContent = tr.hidden ? 'Rincian' : 'Sembunyikan';
+  });
+}
+
+async function rkaProses(sub, file, panel, tahunHalaman, gabHalaman) {
+  const namaSub = S.master.sub_by[sub]?.nama || ('#' + sub);
+  panel.innerHTML = `<div class="card"><b>Membaca ${esc(file.name)} untuk ${esc(namaSub)}…</b><div id="rka-pg" class="mut" style="margin-top:4px">Memuat pembaca PDF…</div></div>`;
+  panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  let sha, h;
+  try {
+    const r = await rkaBacaPdf(file, (i, n) => { const e = $('#rka-pg'); if (e) e.textContent = `Membaca halaman ${i} dari ${n}…`; });
+    sha = r.sha; h = rkaBaca(r.halaman);
+  } catch (e) { panel.innerHTML = `<div class="warn"><b>Berkas tidak dapat dibaca.</b> ${esc(e.message || String(e))}</div>`; return; }
+  if (!h.header || !h.header.subkeg || !h.rekening.length) { panel.innerHTML = `<div class="warn"><b>Berkas tidak dapat dibaca.</b> ${esc(h.galat || 'Format tidak dikenali.')}</div>`; return; }
+  const H = h.header, tahun = H.tahun;
+  const gab = tahun === tahunHalaman && gabHalaman ? gabHalaman : (await amanF(() => rkaMuatGabung(tahun))) || [];
+  const kl0 = (S.klas || []).find(x => Number(x.sub_bagian_id) === Number(sub) && x.tahun === tahun) || null;
+  const lain = (S.klas || []).find(x => x.tahun === tahun && Number(x.sub_bagian_id) !== Number(sub) && H.subkeg.kode && x.subkeg_kode === H.subkeg.kode);
+  const tglMaks = (await aman(db.from('pagu_rekening').select('tanggal').eq('tahun', tahun).eq('sub_bagian_id', sub).order('tanggal', { ascending: false }).limit(1)) || [])[0]?.tanggal || '';
+  const sudahAda = await aman(db.from('rka_dokumen').select('id,diunggah_pada').eq('tahun', tahun).eq('sub_bagian_id', sub).eq('sha256', sha).limit(1));
+  const ada = sub2 => gab.find(x => Number(x.sub) === Number(sub) && x.norm === normRek(sub2));
+  const banding = (kode, jml) => {
+    const x = ada(kode), pagu = x && x.pagu !== null && x.pagu !== undefined ? Number(x.pagu) : null, ter = x ? Number(x.ter || 0) : 0;
+    if (pagu === null) return jml > 0 ? { pagu, selisih: null, label: 'Baru', kelas: 'rka-baru', catatan: jml < ter ? `di bawah yang terpakai (${rp(ter)})` : '' } : { pagu, selisih: null, label: 'Rp 0, dilewati', kelas: '', catatan: '' };
+    const sel = jml - pagu; if (sel === 0) return { pagu, selisih: 0, label: 'Sama', kelas: '', catatan: '' };
+    return { pagu, selisih: sel, label: sel > 0 ? 'Naik' : 'Turun', kelas: sel > 0 ? 'rka-naik' : 'rka-turun', catatan: jml < ter ? `di bawah yang terpakai (${rp(ter)})` : '' };
+  };
+  const dibawah = h.rekening.filter(r => { const x = ada(r.kode); return x && Number(x.ter || 0) > r.jumlah; });
+  const hilang = gab.filter(x => Number(x.sub) === Number(sub) && x.pagu !== null && x.pagu > 0 && !h.rekening.some(r => r.kode === x.norm));
+  const salahSub = (kl0 && H.subkeg.kode && kl0.subkeg_kode && kl0.subkeg_kode !== H.subkeg.kode) ? `Sub kegiatan pada berkas (<b>${esc(gabungKN(H.subkeg.kode, H.subkeg.nama))}</b>) berbeda dengan yang tercatat untuk ${esc(namaSub)} tahun ${tahun} (<b>${esc(gabungKN(kl0.subkeg_kode, kl0.subkeg_nama))}</b>).` : '';
+  const salahLain = lain ? `Sub kegiatan ${esc(H.subkeg.kode)} sudah tercatat milik <b>${esc(S.master.sub_by[lain.sub_bagian_id]?.nama || '#' + lain.sub_bagian_id)}</b> pada tahun ${tahun}.` : '';
+  const perluYakin = !!(salahSub || salahLain);
+  const tahap = String(H.tahap || '').replace(/^Penyampaian\s+/i, '').replace(/\s+ke\s+DPRD$/i, '').trim();
+  const ketAwal = /perubahan/i.test(H.tahap || '') ? 'Perubahan APBD ' + tahun : ('RKA ' + (tahap || 'SIPD-RI') + ' (SIPD-RI)');
+  const hari = hariIni(), tglAwal = tglMaks && tglMaks > hari ? tglMaks : hari;
+  const sama = h.rekening.filter(r => banding(r.kode, r.jumlah).label === 'Sama').length, baru = h.rekening.filter(r => banding(r.kode, r.jumlah).label === 'Baru').length;
+  const ubah = h.rekening.filter(r => ['Naik', 'Turun'].includes(banding(r.kode, r.jumlah).label)).length, nol = h.rekening.filter(r => banding(r.kode, r.jumlah).label === 'Rp 0, dilewati').length;
+  const adaGalat = !h.ok, kembar = !!(sudahAda && sudahAda.length);
+  panel.innerHTML = `<div class="card rka-pv"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Pratinjau · ${esc(namaSub)}</h2><button id="rka-batal">Tutup</button></div>
+    <p class="mut" style="margin:4px 0 10px">${esc(file.name)} · ${h.ringkas.halaman} halaman · ${h.ringkas.rekening} kode rekening, ${h.ringkas.komponen} komponen, ${h.ringkas.baris} baris rincian · tahun anggaran <b>${tahun}</b>${H.tahap ? ' · ' + esc(H.tahap) : ''}${H.dicetak ? ' · dicetak ' + esc(H.dicetak) : ''}</p>
+    ${tahun !== tahunHalaman ? `<div class="warn">Tahun pada berkas (<b>${tahun}</b>) berbeda dengan tahun yang sedang dibuka (${tahunHalaman}). Data disimpan ke tahun <b>${tahun}</b>, sesuai berkas.</div>` : ''}
+    ${kembar ? `<div class="warn">Berkas yang sama persis sudah pernah diunggah untuk ${esc(namaSub)} (${tgl(String(sudahAda[0].diunggah_pada).slice(0, 10))}). Tidak ada yang perlu disimpan lagi.</div>` : ''}
+    <div class="dg-kpi" style="margin-top:0">${tileD('Total RKA', esc(rp(h.total)), `Alokasi ${tahun} pada berkas: ${H.alokasi && H.alokasi[tahun] !== undefined && H.alokasi[tahun] !== null ? esc(rp(H.alokasi[tahun])) : '–'}`)}${tileD('Pagu baru', baru, 'kode rekening belum berpagu')}${tileD('Pagu berubah', ubah, 'naik atau turun dari pagu berlaku')}${tileD('Pagu sama', sama, nol ? nol + ' rekening Rp 0 dilewati' : 'tidak diubah')}</div>
+    <h3 style="margin:10px 0 6px;font-size:14px">Pemeriksaan kecocokan</h3>${rkaCekHtml(h.cek)}
+    ${adaGalat ? `<div class="warn"><b>Belum dapat disimpan.</b> ${esc(h.galat)} Bila berkas ini asli dari SIPD-RI, unduh ulang cetakannya; bila tetap tidak cocok, kirim berkas ini kepada pengembang.</div>` : ''}
+    <h3 style="margin:14px 0 6px;font-size:14px">Jenjang kegiatan ${kl0 ? '(dibandingkan dengan yang tercatat)' : '(belum tercatat, akan dibuat)'}</h3>${rkaIdentitasHtml(H, kl0)}
+    <h3 style="margin:14px 0 6px;font-size:14px">Kode rekening dan anggaran</h3>${rkaTabelRekening(h.rekening, banding)}
+    ${dibawah.length ? `<div class="warn">Pagu baru di bawah jumlah yang sudah terpakai pada: ${dibawah.map(r => esc(r.kode)).join(', ')}. Penyimpanan akan ditolak oleh database sampai realisasinya disesuaikan.</div>` : ''}
+    ${hilang.length ? `<div class="warn"><b>${hilang.length} rekening punya pagu tetapi tidak ada di berkas ini:</b> ${hilang.map(x => esc(x.norm) + ' (' + angka(x.pagu) + ')').join(', ')}.<label style="display:flex;gap:8px;align-items:center;margin:6px 0 0;color:inherit"><input type="checkbox" id="rka-nol"> Nolkan pagu rekening tersebut (riwayat lama tetap tersimpan)</label></div>` : ''}
+    ${perluYakin ? `<div class="warn">${[salahSub, salahLain].filter(Boolean).join('<br>')}<label style="display:flex;gap:8px;align-items:center;margin:6px 0 0;color:inherit"><input type="checkbox" id="rka-yakin"> Saya yakin berkas ini milik ${esc(namaSub)}${salahSub ? ' dan sub kegiatan boleh diganti' : ''}</label></div>` : ''}
+    <div class="grid" style="margin-top:12px"><div><label>Tanggal berlaku pagu *</label><input id="rka-tgl" type="date" value="${esc(tglAwal)}" ${tglMaks ? `min="${esc(tglMaks)}"` : ''} style="width:100%"></div>
+      <div style="grid-column:span 2"><label>Keterangan pagu *</label><input id="rka-ket" list="rka-ket-l" value="${esc(ketAwal)}" style="width:100%"><datalist id="rka-ket-l"><option value="DPA awal"><option value="Perubahan APBD ${tahun}"><option value="${esc(ketAwal)}"></datalist></div></div>
+    <p class="mut" style="margin:6px 0 0;font-size:12.5px">Pagu yang berlaku adalah catatan bertanggal terbaru, sehingga tanggal tidak boleh lebih lama daripada catatan pagu terakhir ${esc(namaSub)}${tglMaks ? ' (' + tgl(tglMaks) + ')' : ''}.</p>
+    <div class="row" style="margin-top:12px"><button class="pri" id="rka-simpan" ${adaGalat || kembar || perluYakin ? 'disabled' : ''}>Simpan RKA</button><button id="rka-batal2">Batal</button></div></div>`;
+  rkaPasangRincian(panel);
+  const tutup = () => { panel.innerHTML = ''; };
+  $('#rka-batal').onclick = tutup; $('#rka-batal2').onclick = tutup;
+  const btn = $('#rka-simpan'), cb = $('#rka-yakin');
+  if (cb) cb.onchange = () => { btn.disabled = adaGalat || kembar || !cb.checked; };
+  btn.onclick = async () => {
+    const t = $('#rka-tgl').value, ket = $('#rka-ket').value.trim();
+    if (!t) return toast('Tanggal berlaku wajib diisi.', true);
+    if (tglMaks && t < tglMaks) return toast(`Tanggal berlaku tidak boleh lebih lama daripada catatan pagu terakhir (${tgl(tglMaks)}).`, true);
+    if (!ket) return toast('Keterangan pagu wajib diisi.', true);
+    const nolkan = !!$('#rka-nol')?.checked;
+    if (!confirm(`Simpan RKA ${namaSub} tahun ${tahun}?\n\n${baru} pagu baru, ${ubah} pagu berubah, ${sama} sama${nol ? `, ${nol} rekening Rp 0 dilewati` : ''}${nolkan ? `, ${hilang.length} pagu dinolkan` : ''}.\nTotal RKA ${rp(h.total)}.\nPagu berlaku mulai ${tgl(t)}.`)) return;
+    btn.disabled = true;
+    const muatan = rkaMuatan(h, { tahun, sub_bagian_id: sub, nama_berkas: file.name, sha256: sha, tanggal: t, keterangan: ket, nolkan_hilang: nolkan });
+    const r = await aksi(() => q(db.rpc('impor_rka', { p_data: muatan })));
+    if (r === undefined) { btn.disabled = false; return; }
+    S.rkaHasil = r; S.tahun = tahun;
+    try { await muatKlasifikasi(); } catch (_) { }
+    toast('RKA tersimpan'); halRka();
   };
 }
 
